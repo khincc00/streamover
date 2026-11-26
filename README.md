@@ -1,13 +1,36 @@
 # Streamover
 
-Overlay untuk OBS yang menampilkan chat, alert gift/follow/share, lagu Spotify, lirik, soundboard, auto caption, dan papan skor (top gifter dan top tap) dari live TikTok.
+Overlay untuk OBS dari live TikTok. Menampilkan chat, alert gift/follow/share, pembaca komentar dengan suara, lagu dan lirik dari Spotify, YT Music, dan Apple Music, permintaan lagu dari chat, running text, soundboard, auto caption, dan papan skor (top gifter dan top tap).
 
-Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan tidak ada data yang dikirim ke server lain selain koneksi ke TikTok.
+Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan tidak ada data yang dikirim ke server lain selain koneksi ke TikTok dan layanan yang kamu aktifkan sendiri (Spotify, YouTube, Apple Music, LRCLIB, dan layanan pengenalan suara browser).
+
+## Daftar isi
+
+- [Persiapan](#persiapan)
+- [Menu panel](#menu-panel)
+- [Dashboard](#dashboard)
+- [Template & Alert](#template--alert)
+- [Pembaca komentar (suara)](#pembaca-komentar-suara)
+- [Spotify Studio](#spotify-studio)
+- [YT Music Studio](#yt-music-studio)
+- [Apple Music](#apple-music-opsional)
+- [Running Text Studio](#running-text-studio)
+- [Soundboard](#soundboard)
+- [Auto Caption](#auto-caption)
+- [Papan Skor](#papan-skor)
+- [Settings dan tes overlay](#settings-dan-tes-overlay)
+- [Daftar overlay dan parameter URL](#daftar-overlay-dan-parameter-url)
+- [Pakai di OBS](#pakai-di-obs)
+- [Akun dan overlay key](#akun-dan-overlay-key)
+- [Pasang di VPS (Linux) untuk https://streamover.khincreator.com](#pasang-di-vps-linux-untuk-httpsstreamoverkhincreatorcom)
+- [Menjalankan di server (host lain)](#menjalankan-di-server-host-lain)
+- [Struktur](#struktur)
+- [Catatan penting](#catatan-penting)
 
 ## Persiapan
 
 - Node.js 20 atau lebih baru
-- Akun TikTok yang sedang live (atau gunakan tombol "Tes" di panel tanpa live)
+- Akun TikTok yang sedang live. Tanpa live, gunakan tombol tes di panel.
 
 ```bash
 npm install
@@ -15,11 +38,72 @@ cp .env.example .env   # opsional, bisa juga isi username lewat panel
 npm start
 ```
 
-Buka panel kontrol di http://127.0.0.1:3000
+Buka panel kontrol di http://127.0.0.1:3000. Pertama kali, daftarkan akun, lalu masuk.
 
-## Spotify (opsional)
+## Menu panel
 
-Menampilkan lagu yang sedang diputar di Spotify sebagai overlay.
+Menu di sisi kiri (di HP, menu ada di bagian atas):
+
+| Menu | Isinya |
+|---|---|
+| **Dashboard** | Koneksi TikTok, live overview, aktivitas penonton, dan link OBS utama |
+| **Template & Alert** | Template chat, pengaturan alert, pembaca komentar, dan Overlay Lab |
+| **Spotify Studio** | Lagu Spotify, antrean request, template lagu, lirik, dan pilihan lirik |
+| **YT Music Studio** | Mode pemutar, playlist, antrean request, daftar blokir |
+| **Running Text** | Sampai 6 running text, masing-masing dengan link OBS sendiri |
+| **Soundboard** | 10 slot suara |
+| **Auto Caption** | Caption suara realtime |
+| **Papan Skor** | Top gifter dan top tap |
+| **Settings** | Akun, key YouTube API, dan tes overlay |
+
+## Dashboard
+
+- **Koneksi TikTok:** isi username tanpa @, lalu klik **Hubungkan**. Akun harus sedang live. Status koneksi tampil di pojok kanan atas.
+- **Live overview:** jumlah penonton, chat, gift, follow, dan share sejak live dimulai.
+- **Live chat dan aktivitas:** daftar aktivitas terakhir. Bisa dibersihkan dengan tombol **Bersihkan**.
+- **Link untuk OBS:** link chat, alert, Spotify, YT Music, dan running text. Setiap link bisa disalin atau dibuka.
+
+## Template & Alert
+
+Halaman ini punya tiga tab.
+
+### Template chat
+
+- **Template:** 17 gaya chat, dari yang polos sampai bergaya (liquid glass, cyberpunk, Y2K, kawaii, vaporwave, grunge, esports, pixel, cottage, comic, dan lainnya). Pratinjau langsung di halaman.
+- **Mode:** **Riwayat chat** (daftar pesan terakhir) atau **1 pesan terbaru** (hanya satu pesan, hilang setelah beberapa detik).
+- **Posisi nama penonton:** di samping komentar atau di atas.
+- **Animasi:** naik, pudar, geser, zoom, pantul, atau tanpa animasi, dengan durasi yang bisa diatur.
+- **Warna:** pilih warna sendiri (teks, nama, latar), atau gradasi (senja, laut, hutan, malam).
+- **Perataan:** kiri, tengah, kanan, atau rata kiri-kanan. Bawaannya kiri. Rata kiri-kanan hanya terlihat pada pesan yang turun ke baris kedua.
+- **Perspektif:** miring kiri-kanan, miring atas-bawah, dan kedalaman, supaya chat terlihat 3D.
+
+### Alert
+
+- **Lama tampil**, **animasi**, dan **durasi animasi**.
+- **Perataan:** tengah (bawaan), kiri, kanan, atau rata kiri-kanan.
+- **Perspektif** alert.
+- Alert muncul untuk gift (setelah satu rangkaian gift selesai), follow, dan share. Alert diputar satu per satu, jadi tidak saling tumpang tindih.
+- Alert memakai template, animasi, dan warna yang sama dengan chat.
+
+### Overlay Lab
+
+Pratinjau semua overlay utama (chat, Spotify, YT Music) dalam kanvas 1920×1080, dengan link OBS masing-masing. Tombol **Muat ulang pratinjau** memperbarui tampilannya.
+
+## Pembaca komentar (suara)
+
+Panel membacakan komentar chat dan alert dengan suara. Pengaturan ada di halaman **Template & Alert** tab **Alert**, bagian **Pembaca komentar**.
+
+- **Baca komentar chat:** membacakan setiap komentar.
+- **Baca alert:** membacakan gift, follow, dan share.
+- **Hanya yang diawali !tts:** kalau aktif, hanya komentar yang diawali `!tts` yang dibacakan. Berguna supaya tidak semua komentar dibacakan.
+- **Kecepatan bicara:** 0,5 sampai 2 kali.
+- **Suara:** pilih dari suara yang tersedia di browser. Kosong berarti otomatis, dengan suara bahasa Indonesia kalau ada.
+
+Suara diputar oleh overlay di OBS, jadi ikut tertangkap OBS. Overlay: `http://127.0.0.1:3000/overlay/tts.html`. Parameter: `chat`, `alert`, `prefix`, `rate`, `voice`. Link lengkapnya disalin dari panel.
+
+## Spotify Studio
+
+Menampilkan lagu yang sedang diputar di Spotify sebagai overlay, termasuk lirik dan permintaan lagu.
 
 1. Buat aplikasi di https://developer.spotify.com/dashboard dan pilih API **Web API**. Di bagian Redirect URI, isi persis:
    `http://127.0.0.1:3000/api/spotify/callback` (jangan pakai `localhost`).
@@ -28,26 +112,54 @@ Menampilkan lagu yang sedang diputar di Spotify sebagai overlay.
 
 Catatan: mode development Spotify membatasi 5 pengguna per Client ID, dan pemilik aplikasi harus punya akun Spotify Premium. Tambahkan akun yang akan dipakai di bagian User Management pada dashboard. Client ID dan token disimpan di `.spotify.json` dan tidak ikut ter-commit.
 
-Overlay: `http://127.0.0.1:3000/overlay/nowplaying.html` (sama dengan `?source=spotify`)
+Bagian di halaman ini:
 
-Template **Custom** (di Spotify Studio, dipakai juga untuk YT Music): unggah background sendiri (PNG, JPG, atau WebP, maks 3 MB), lalu atur warna latar, teks, dan aksen, serta jenis huruf. Background disimpan per akun di server, dan hanya bisa dihapus lewat panel.
+- **Lagu dari Spotify:** pratinjau dan link overlay lagu. Overlay: `http://127.0.0.1:3000/overlay/nowplaying.html` (sama dengan `?source=spotify`).
+- **Antrean request:** daftar permintaan dari chat, lihat di bagian permintaan lagu di bawah.
+- **Template lagu:** pilih gaya tampilan lagu (klasik, retro, modern, neon, vinyl, Apple, sinematik, minimal, lirik, dan custom). Ada opsi ukuran (fit konten atau ukuran tetap, lebar, dan perataan kiri/tengah/kanan).
+- **Template Custom:** unggah background sendiri (PNG, JPG, atau WebP, maks 3 MB), lalu atur warna latar, teks, aksen, dan jenis huruf. Background disimpan per akun di server, dan hanya bisa dihapus lewat panel. Template ini juga dipakai di YT Music.
+- **Perspektif** lagu.
 
-Lirik: `http://127.0.0.1:3000/overlay/lyrics.html`. Lirik tersinkron diambil dari [LRCLIB](https://lrclib.net) setiap lagu berganti, tanpa login dan tanpa cookie Spotify. Lagu yang tidak punya lirik tersinkron di LRCLIB hanya menampilkan pesan kosong, dan podcast tidak punya lirik. Untuk menggeser waktu lirik, tambahkan `&offset=<ms>` (positif = lirik muncul lebih lambat, negatif = lebih cepat). Ukuran baris aktif bisa diubah dengan `&size=<px>` (bawaan 56).
+### Lirik
 
-Lirik YT Music: `http://127.0.0.1:3000/overlay/lyrics.html?source=youtube`. Judul YouTube dibersihkan dulu (keterangan seperti "(Official Video)" dibuang). Kalau LRCLIB tidak menemukan lirik dan akun Spotify sudah terhubung, judul dicari lewat Spotify untuk dicocokkan ulang. Kalau masih salah, pilih lirik yang benar di kartu **Pilih lirik lagu** di Spotify Studio. Pilihan itu disimpan per lagu. Untuk mode extension, posisi lagu dikirim oleh extension, jadi extension perlu di-reload di `chrome://extensions` setelah update ini.
+- **Lirik Spotify:** `http://127.0.0.1:3000/overlay/lyrics.html`. Lirik tersinkron diambil dari [LRCLIB](https://lrclib.net) setiap lagu berganti, tanpa login dan tanpa cookie Spotify. Lagu yang tidak punya lirik tersinkron hanya menampilkan pesan kosong, dan podcast tidak punya lirik.
+- Untuk menggeser waktu lirik, tambahkan `&offset=<ms>` (positif = lirik muncul lebih lambat, negatif = lebih cepat). Ukuran baris aktif bisa diubah dengan `&size=<px>` (bawaan 56).
+- Jenis huruf, warna teks, dan perspektif lirik bisa diatur di halaman ini.
+- **Pilih lirik lagu:** kalau lirik otomatis salah atau tidak ditemukan, cari lagu yang benar lalu pilih. Pilihan disimpan untuk lagu itu. Lagu harus sedang diputar dulu. Tombol **Kembali ke lirik otomatis** menghapus pilihan.
+- **Lirik YT Music:** `http://127.0.0.1:3000/overlay/lyrics.html?source=youtube`. Judul YouTube dibersihkan dulu (keterangan seperti "(Official Video)" dibuang). Kalau LRCLIB tidak menemukan lirik dan akun Spotify sudah terhubung, judul dicari lewat Spotify untuk dicocokkan ulang.
+- **Lirik Apple Music:** `http://127.0.0.1:3000/overlay/lyrics.html?source=applemusic` (lihat [Apple Music](#apple-music-opsional)).
 
-Permintaan lagu dari chat (`!req judul lagu`) masuk ke daftar, maksimal 5 permintaan dengan satu permintaan per penonton. Lagu dihapus dari daftar saat mulai diputar. Permintaan hanya masuk ke daftar kecuali opsi **Masukkan otomatis ke antrean Spotify** dinyalakan. Opsi itu butuh:
-- Akun Spotify yang Premium, dan Spotify sedang aktif di salah satu perangkat.
-- Izin antrean. Akun yang sudah terhubung sebelum fitur ini harus klik **Hubungkan Spotify** sekali lagi.
+### Permintaan lagu dari chat
 
-## YT Music (opsional)
+- Penonton menulis `!req judul lagu` di chat (2 sampai 100 karakter).
+- Daftar memuat maksimal **5** permintaan, dan **satu permintaan per penonton** pada satu waktu.
+- Lagu dihapus dari daftar saat mulai diputar.
+- Dari panel, setiap permintaan bisa dijadikan lagu berikutnya, ditandai selesai, atau dihapus.
+- Permintaan hanya masuk ke daftar, kecuali opsi **Masukkan otomatis ke antrean Spotify** dinyalakan. Opsi itu butuh:
+  - Akun Spotify Premium, dan Spotify sedang aktif di salah satu perangkat.
+  - Izin antrean. Akun yang sudah terhubung sebelum fitur ini harus klik **Hubungkan Spotify** sekali lagi.
 
-YT Music punya halaman sendiri, **YT Music Studio**, terpisah dari Spotify. Ada dua cara memutar lagu, dan bisa dipilih di kartu **YT Music**:
+## YT Music Studio
+
+YT Music punya halaman sendiri, terpisah dari Spotify. Ada dua cara memutar lagu, dan bisa dipilih di kartu **YT Music**:
 
 - **Player YouTube** (bawaan). Lagu diputar di dock bawah panel dengan player YouTube. Audionya keluar dari browser yang membuka panel. Tiap lagu di playlist perlu link YouTube. Kalau mau disiarkan, tangkap audio browser di OBS.
 - **Tab YT Music (extension)**. Lagu dicari dan diputar di tab `music.youtube.com` yang terbuka di Chrome. Cukup isi judul dan artis. Pasang extension dari folder `extension/` lewat `chrome://extensions` (Mode developer, Load unpacked). Buka panel di `http://127.0.0.1:3000` sekali agar kunci tersimpan, lalu biarkan tab YT Music terbuka. Kontrolnya bergantung pada struktur halaman YT Music, jadi bisa berhenti kalau YouTube mengubah halamannya. Extension mengirim ke server utama `https://streamover.khincreator.com` secara bawaan. Buka panel di alamat itu sekali (atau tempel link overlay dari panel di halaman **Options** extension), supaya alamat dan kunci tersimpan. Kalau server dijalankan di komputer sendiri, buka panel di `127.0.0.1:3000` dan extension akan mengikuti alamat itu. Setelah update extension, muat ulang extension di `chrome://extensions`.
 
-Request dari chat (`!req judul lagu`) dicari di YouTube, dan import playlist juga memakai YouTube API. Hubungkan key di halaman **Settings** panel, atau isi `YOUTUBE_API_KEY` di `.env`. Video yang dibatasi umur atau diblokir di wilayah siaran tidak dipilih; wilayahnya Indonesia, atau isi `YOUTUBE_REGION` (kode negara) di `.env`. Tanpa key, request tetap masuk ke daftar, tapi tidak bisa diputar otomatis. Lagu dari playlist tidak memerlukan key.
+Bagian di halaman ini:
+
+- **Mode putar:** pilih player YouTube atau tab YT Music (extension).
+- **Urutan putar:** **Berurutan** atau **Acak**.
+- **Playlist & antrian:**
+  - **Import playlist:** tempel link playlist YouTube (`?list=…`) lalu klik **Import playlist**. Import memakai YouTube API.
+  - Tambah, ubah nama, dan hapus playlist. Tambah atau hapus lagu di dalam playlist.
+  - Masukkan satu lagu atau seluruh playlist ke antrean dari panel. Lagu dari panel tidak kena batas request chat.
+- **Song Requests:** daftar permintaan dari chat, dengan status pencarian YouTube-nya.
+- **Blacklists:** blokir penonton tertentu atau lagu tertentu. Request dari penonton atau lagu yang diblokir diabaikan, dan tetap tampil di aktivitas.
+
+Request dari chat dicari di YouTube, dan import playlist juga memakai YouTube API. Hubungkan key di halaman **Settings** panel, atau isi `YOUTUBE_API_KEY` di `.env`. Video yang dibatasi umur atau diblokir di wilayah siaran tidak dipilih. Wilayahnya Indonesia, atau isi `YOUTUBE_REGION` (kode negara) di `.env`. Tanpa key, request tetap masuk ke daftar, tapi tidak bisa diputar otomatis. Lagu dari playlist yang memakai link tidak memerlukan key.
+
+Overlay YT Music: `http://127.0.0.1:3000/overlay/nowplaying.html?source=youtube`. Overlay player video (kalau mode player YouTube dipakai di OBS): `http://127.0.0.1:3000/overlay/player.html`, dengan `?video=0` untuk menyembunyikan video dan hanya memakai audionya.
 
 ## Apple Music (opsional)
 
@@ -60,56 +172,99 @@ Apple Music membutuhkan akun **Apple Developer** berbayar dan kunci MusicKit. Ta
 
 Catatan: Apple Music tidak punya API resmi untuk lagu yang sedang diputar, jadi data lagu datang dari halaman di browser, mirip mode extension YT Music. Lirik tetap dari LRCLIB. Cara ini belum diuji dengan akun Apple Music sungguhan.
 
+## Running Text Studio
+
+Running text adalah teks yang berjalan atau bergantian kata di layar. Sampai **6** running text, masing-masing punya link OBS sendiri.
+
+- **Nama dan kata:** daftar kata dipisah koma, misalnya `Photography,Videography,Streaming`.
+- **Template:** script, classic, neon, outline, pill, dan default.
+- **Jenis huruf:** pilih dari 10 font (Mr Dafoe, Pacifico, Lobster, Dancing Script, Bebas Neue, Anton, Bangers, Righteous, Playfair Display, Montserrat), atau huruf sesuai template.
+- **Ukuran, warna, dan lama tiap kata** (`hold`, dalam detik).
+- **Perspektif** tiap running text.
+
+Overlay: `http://127.0.0.1:3000/overlay/running-text.html`. Link tiap running text disalin dari halaman ini atau dari Dashboard.
+
 ## Soundboard
 
 Menu **Soundboard** punya 10 slot. Tiap slot bisa diberi nama, diisi suara sendiri (MP3, WAV, atau OGG, maksimal 5 MB), dimainkan, lalu dihapus. Isi file dicek sebelum disimpan, jadi file yang bukan audio ditolak. Suara dimainkan oleh overlay soundboard di OBS (link ada di halaman Soundboard), jadi audionya ikut tertangkap OBS. Volume dan tombol **Hentikan semua** juga ada di halaman itu.
 
-## Auto caption
+## Auto Caption
 
 Mengubah suara streamer menjadi teks realtime di layar. Menu **Auto Caption** di panel.
 
 - **Browser:** Google Chrome atau Microsoft Edge. Pengenalan suara memakai layanan Google (Chrome) atau Microsoft (Edge), jadi perlu internet.
 - **Cara jalan:** pengenalan suara berjalan di tab panel, bukan di OBS. Biarkan tab panel terbuka selama live, dan izinkan akses mikrofon saat diminta.
-- **Mikrofon:** pilih mikrofon dari daftar. Bar hijau menunjukkan mikrofon itu menangkap suara. Pilihan mikrofon tersimpan, dan kalau mikrofonnya tidak tersambung, caption memakai mikrofon default.
-- **Bahasa:** Bahasa Indonesia (bawaan), Inggris, Jawa, Sunda, Melayu, Jepang, dan Korea.
+- **Mikrofon:** pilih mikrofon dari daftar. Bar hijau menunjukkan mikrofon itu menangkap suara. Pilihan mikrofon tersimpan, dan kalau mikrofonnya tidak tersambung, caption memakai mikrofon default. Tombol **Muat ulang daftar** menampilkan mikrofon yang baru tersambung.
+- **Bahasa:** Bahasa Indonesia (bawaan), Inggris (US dan UK), Jawa, Sunda, Melayu, Jepang, dan Korea.
 - **Tampilan:** ukuran, jenis huruf, warna teks, lama tampil setelah kalimat selesai, dan kotak gelap di belakang teks. Teks yang belum final tampil sedikit lebih redup.
+- **Perspektif:** tidak ada. Caption selalu datar di bawah layar supaya mudah dibaca.
 - **Tes:** kolom **Kirim tes** mengirim teks ke overlay tanpa mikrofon.
 
 Overlay: `http://127.0.0.1:3000/overlay/captions.html`, dengan parameter `size`, `font`, `color`, `hold` (ms), dan `box` (`1` atau `0`). Link lengkapnya disalin dari panel.
 
-## Papan skor
+## Papan Skor
 
 Dua papan peringkat untuk satu sesi live. Menu **Papan Skor** di panel.
 
 - **Top gifter:** peringkat penonton berdasarkan total diamond gift yang dikirim.
 - **Top tap:** peringkat penonton berdasarkan jumlah tap layar (event like dari TikTok).
 - **Reset:** skor dimulai dari nol setiap kali live baru tersambung. Tombol **Mulai dari nol** di panel juga mereset. Skor hanya disimpan di memori server, jadi hilang kalau server dimulai ulang.
-- **Tampilan:** tema **Kaca** (blur), **Neon** (glow), **Emas** (bingkai emas), **Minimal** (tanpa latar), dan **Kustom**. Tema Kustom memakai warna latar, warna teks, warna judul, dan jenis huruf yang kamu pilih. Tema lain juga bisa mengubah jenis huruf dan warna judul.
-- **Posisi, jumlah baris (1–10), ukuran teks, dan judul** masing-masing papan bisa diubah. Papan tidak tampil di layar sampai ada data pertama.
-- **Pratinjau:** panel selalu menampilkan contoh di pratinjau. Tombol **Kirim contoh ke overlay** mengirim contoh ke overlay yang terbuka tanpa mengubah skor asli, jadi aman dipakai saat live.
+- **Tema:** **Kaca** (blur dan garis tepi), **Neon** (glow), **Emas** (bingkai emas), **Minimal** (tanpa latar), dan **Kustom**.
+- **Kustom:** warna latar dan transparansinya, warna teks, warna aksen, warna judul, jenis huruf daftar, dan jenis huruf judul. Tombol **Pakai warna tema** mengembalikan warna judul ke warna bawaan tema. Tema lain juga memakai jenis huruf dan warna judul yang kamu pilih. Yang berbeda hanya bentuk kotaknya.
+- **Tema Minimal** tidak punya latar, jadi warna dan transparansi latar tidak berlaku di sana.
+- **Posisi** di pojok layar (kiri atas, kanan atas, kiri bawah, kanan bawah), **jumlah peringkat** (1–10), **ukuran teks**, dan **judul** masing-masing papan.
+- **Perspektif** papan.
+- **Pratinjau:** panel selalu menampilkan contoh di pratinjau. Papan tidak tampil di layar OBS sampai ada data pertama.
+- **Kirim contoh ke overlay:** mengirim contoh ke overlay yang terbuka tanpa mengubah skor asli, jadi aman dipakai saat live.
 
-Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk top gifter, dan `?board=tappers` untuk top tap. Parameter lain: `theme`, `pos` (`tl`, `tr`, `bl`, `br`), `n`, `size`, `color`, `accent`, `bg`, `bga`, `font`, `titleFont`, `titleColor`, dan `title`. Link lengkapnya disalin dari panel.
+Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk top gifter, dan `?board=tappers` untuk top tap. Parameter lain ada di [daftar parameter](#daftar-overlay-dan-parameter-url). Link lengkapnya disalin dari panel.
 
-## Perataan chat dan alert
+## Settings dan tes overlay
 
-Teks chat dan alert bisa dibuat rata kiri, tengah, kanan, atau rata kiri-kanan (**Rata kiri-kanan**). Pilihannya ada di halaman Template chat untuk chat, dan di halaman Alert untuk alert. Parameter URL: `align=left|center|right|justify`. Bawaan chat rata kiri, dan alert di tengah.
+- **Akun Streamover:** nama akun dan tombol **Keluar**.
+- **Status koneksi:** TikTok, Spotify, dan YT Music.
+- **YouTube API:** tempel key dari Google Cloud (YouTube Data API v3). Dipakai untuk mencari request dan mengimpor playlist.
+- **Tes overlay:** kirim contoh chat, gift, follow, dan share ke overlay tanpa harus live. Tombol **+ Chat Manual** dan **Trigger Gift Manual** di Dashboard juga memakai contoh ini.
 
-Catatan: rata kiri-kanan hanya terlihat pada pesan yang turun ke baris kedua. Pesan satu baris tampak sama dengan rata kiri.
+## Daftar overlay dan parameter URL
+
+Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kunci overlay. Daftar di bawah untuk referensi. Parameter yang tidak disebut memakai nilai bawaan.
+
+| Overlay | File | Parameter utama |
+|---|---|---|
+| Chat | `overlay/chat.html` | `size`, `max`, `mode` (`history`/`latest`), `hold` (ms), `names` (`side`/`top`), `template`, `anim`, `dur`, `align` (`left`/`center`/`right`/`justify`), `custom`, `accent`, `text`, `bg`, `grad`, `rx`, `ry`, `pd` |
+| Alert | `overlay/alerts.html` | `duration` (ms), `template`, `anim`, `dur`, `align`, `custom`, `accent`, `text`, `bg`, `grad`, `rx`, `ry`, `pd` |
+| Spotify / YT Music | `overlay/nowplaying.html` | `source` (`spotify`/`youtube`/`applemusic`), `template`, `fit`, `align`, `width`, `font`, `bgc`, `tc`, `ac`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
+| Lirik | `overlay/lyrics.html` | `source`, `size`, `offset` (ms), `font`, `color`, `rx`, `ry`, `pd` |
+| Running text | `overlay/running-text.html` | `template`, `font`, `words`, `hold`, `size`, `color`, `rx`, `ry`, `pd` |
+| Pembaca komentar | `overlay/tts.html` | `chat`, `alert`, `prefix`, `rate`, `voice` |
+| Player YT Music | `overlay/player.html` | `video` (`0` = sembunyikan video) |
+| Soundboard | `overlay/soundboard.html` | (tidak ada tampilan, hanya suara) |
+| Auto caption | `overlay/captions.html` | `size`, `font`, `color`, `hold` (ms), `box` (`1`/`0`) |
+| Papan skor | `overlay/leaderboard.html` | `board` (`gifters`/`tappers`), `theme` (`glass`/`neon`/`gold`/`minimal`/`custom`), `pos` (`tl`/`tr`/`bl`/`br`), `n`, `size`, `color`, `accent`, `bg`, `bga`, `font`, `titleFont`, `titleColor`, `title`, `rx`, `ry`, `pd` |
+
+Keterangan:
+- Warna di URL ditulis 6 digit heks tanpa `#`, misalnya `accent=6ee7ff`.
+- `rx` dan `ry` adalah kemiringan dalam derajat (-60 sampai 60), dan `pd` adalah kedalaman perspektif (300 sampai 3000).
+- Template chat: `classic`, `glass`, `modern`, `vision`, `pill`, `light`, `apple`, `cyberpunk`, `y2k`, `kawaii`, `minimalis`, `vaporwave`, `grunge`, `esports`, `pixel`, `cottage`, `comic`.
+- Template lagu: `classic`, `retro`, `modern`, `neon`, `vinyl`, `apple`, `cinematic`, `minimal`, `lyrics`, `custom`.
+- Animasi chat: `up`, `fade`, `left`, `zoom`, `bounce`, `none`.
 
 ## Pakai di OBS
 
 1. Di panel kontrol, isi username TikTok (tanpa @) lalu klik **Hubungkan**.
-2. Di OBS, tambahkan **Browser Source** untuk tiap overlay:
-   - Chat: `http://127.0.0.1:3000/overlay/chat.html?size=22&max=15&template=classic&anim=up&dur=250&align=left` (template: `classic`, `glass`, `modern`, `vision`, `pill`, `light`; animasi: `up`, `fade`, `left`, `zoom`, `bounce`, `none`; perataan: `left`, `center`, `right`, `justify`; semua bisa diatur di panel kontrol)
-   - Warna sendiri (opsional, tambahkan `custom=1` lalu `accent`, `text`, `bg` berisi 6 digit heks tanpa `#`, misalnya `accent=6ee7ff`)
-   - Alert: `http://127.0.0.1:3000/overlay/alerts.html?duration=4000&align=center` (follow, share, dan gift; memakai template, animasi, dan warna yang sama dengan chat)
-   - Lirik, soundboard, auto caption, dan papan skor: salin link masing-masing dari panel. Link itu sudah berisi semua pengaturan dan kunci overlay.
-   - Spotify dan YT Music: link `nowplaying.html` dengan `?source=spotify` atau `?source=youtube`, masing-masing dari kartu di YT Music Studio atau Spotify Studio
-3. Ukuran yang disarankan: chat 500×700, alert 1280×720, caption dan papan skor 1920×1080 (sesuaikan dengan kanvas).
-   Setiap perubahan pengaturan menghasilkan link baru. Salin ulang link dari panel lalu tempel ke Browser Source, atau klik kanan source → **Refresh** setelah link diganti.
+2. Di OBS, tambahkan **Browser Source** untuk tiap overlay. Salin link dari panel, lalu tempel.
+3. Ukuran yang disarankan: chat 500×700, alert 1280×720, dan caption, papan skor, serta lirik 1920×1080 (sesuaikan dengan kanvas).
 4. Background overlay sudah transparan. Tidak perlu Chroma Key.
+5. Setiap perubahan pengaturan menghasilkan link baru. Salin ulang link dari panel lalu tempel ke Browser Source, atau klik kanan source → **Refresh** setelah link diganti.
 
-Link juga bisa disalin langsung dari panel kontrol.
+Overlay chat dan alert tidak butuh login. Kunci overlay di link sudah cukup.
+
+## Akun dan overlay key
+
+- Setiap akun punya koneksi TikTok, pengaturan, Spotify, dan kunci overlay sendiri. Perubahan di satu akun tidak mengubah akun lain.
+- Kunci overlay ada di setiap link dari panel. Siapa pun yang punya link itu bisa melihat overlay, tapi tidak bisa mengubah pengaturan. Kalau link bocor, daftar ulang atau minta kunci baru dari panel.
+- Halaman overlay hanya membaca data. Pengecualiannya pemutar YouTube dan extension YT Music, yang melaporkan status lagu dengan kunci yang sama. Mengubah pengaturan, mengirim caption, dan mengatur papan skor hanya bisa dari panel yang sudah login.
 
 ## Pasang di VPS (Linux) untuk https://streamover.khincreator.com
 
@@ -139,7 +294,7 @@ Catatan:
 - Update aplikasi: `cd /opt/streamover && sudo -u streamover git pull && sudo -u streamover npm ci --omit=dev && sudo systemctl restart streamover`.
 - Pendaftaran akun terbuka untuk siapa pun. Daftarkan akun Anda segera setelah server jalan, lalu pertimbangkan membatasi pendaftaran.
 
-## Menjalankan di server (Botkeep atau host lain)
+## Menjalankan di server (host lain)
 
 Secara bawaan server hanya bisa diakses dari komputer itu sendiri. Untuk dijalankan di server dan dibuka dari luar:
 
@@ -153,13 +308,12 @@ Secara bawaan server hanya bisa diakses dari komputer itu sendiri. Untuk dijalan
 5. Di OBS, pakai link overlay dari panel. Link itu sudah membawa kunci overlay milik akun itu, jadi tidak perlu login.
 
 Catatan:
-- Setiap akun punya koneksi TikTok, pengaturan, Spotify, dan kunci overlay sendiri. Perubahan di satu akun tidak mengubah akun lain.
 - Pendaftaran terbuka untuk siapa pun. Setiap orang hanya boleh menyambungkan akun TikTok yang ia kelola atau yang sudah memberi izin.
 - Tombol **Keluar** mencabut sesi di server, jadi sesi itu tidak bisa dipakai lagi dari perangkat mana pun.
 - Pengaturan dan token setiap akun disimpan di folder `data/`. Folder itu tidak ikut di-commit.
 - Satu akun TikTok hanya boleh terhubung di satu server pada satu waktu. Jangan jalankan di komputer dan di server bersamaan untuk akun yang sama.
 
-### Contoh: https://streamover.khincreator.com
+### Contoh: https://streamover.khincreator.com dengan Caddy
 
 Cara ini memakai Caddy, yang mengurus HTTPS dan sertifikatnya sendiri. Streamover tetap jalan di komputer atau server yang sama, dan hanya bisa diakses lewat Caddy.
 
@@ -178,21 +332,35 @@ Catatan untuk domain publik:
 ## Struktur
 
 ```
-server.js              server Express + WebSocket, rute API
-src/liveSession.js     koneksi ke live TikTok dan status koneksi
-src/normalize.js       mengubah event mentah TikTok jadi bentuk sederhana
-src/hub.js             WebSocket yang meneruskan event ke panel dan overlay
-src/leaderboard.js     papan skor top gifter dan top tap, per sesi live
-src/samples.js         event tes
-public/index.html      panel kontrol
-public/overlay/*.html  halaman overlay untuk OBS (chat, alert, lirik, caption, papan skor, dll.)
-public/shared/*.js     modul yang dipakai panel dan overlay bersama (ws, chat, perspektif, font)
+server.js                  server Express + WebSocket, rute API
+src/liveSession.js         koneksi ke live TikTok dan status koneksi
+src/normalize.js           mengubah event mentah TikTok (chat, gift, like, follow, share) jadi bentuk sederhana
+src/hub.js                 WebSocket yang meneruskan event ke panel dan overlay
+src/leaderboard.js         papan skor top gifter dan top tap, per sesi live
+src/queue.js               antrean permintaan lagu dari chat
+src/library.js             playlist, blacklist, dan daftar lagu
+src/lyrics.js              lirik dari LRCLIB dan pencocokan judul
+src/spotify.js             koneksi dan kontrol Spotify
+src/ytmusic.js             mode extension YT Music
+src/youtube.js             pencarian dan import playlist YouTube
+src/applemusic.js          token MusicKit untuk Apple Music
+src/feed.js                riwayat aktivitas penonton
+src/users.js               akun dan kunci overlay
+src/samples.js             event tes
+public/index.html          panel kontrol
+public/panel.js            logika panel kontrol
+public/overlay/*.html      halaman overlay untuk OBS
+public/shared/*.js         modul yang dipakai panel dan overlay bersama (ws, chat, perspektif, font, papan)
+extension/                 extension Chrome untuk mode Tab YT Music
+deploy/                    contoh service systemd dan Caddyfile
 ```
 
 ## Catatan penting
 
 - **Library tidak resmi.** `tiktok-live-connector` memakai API TikTok yang tidak didokumentasikan. Fitur bisa berhenti bekerja kalau TikTok mengubah sesuatu. Kalau koneksi gagal, cek dulu versi library dengan `npm update tiktok-live-connector`.
 - **Lisensi.** `tiktok-live-connector` berlisensi AGPL-3.0. Jika kamu menjalankan modifikasi ini sebagai layanan jaringan atau mendistribusikannya, kamu harus memenuhi syarat AGPL, termasuk menyediakan source code. Untuk pemakaian pribadi di komputer sendiri, syarat ini tidak berlaku.
-- **Gift.** Alert gift hanya muncul saat satu rangkaian gift selesai (`repeatEnd`), supaya combo tidak memunculkan puluhan alert. Perilaku ini belum diuji dengan live sungguhan. Jika ada gift yang tidak muncul, catat namanya dan kabari untuk diperbaiki.
+- **Gift.** Alert gift hanya muncul saat satu rangkaian gift selesai (`repeatEnd`), supaya combo tidak memunculkan puluhan alert. Skor top gifter dihitung dari diamond setiap gift. Perilaku ini belum diuji dengan live sungguhan. Jika ada gift yang tidak muncul, catat namanya dan kabari untuk diperbaiki.
+- **Tap layar.** Setiap tap dihitung di papan top tap, tapi tidak dikirim satu per satu ke overlay dan tidak masuk ke aktivitas, supaya tidak membanjiri.
 - **Chat lama.** Riwayat chat yang dikirim TikTok saat kamu join tidak ditampilkan (`processInitialData: false`).
+- **Auto caption dan pembaca komentar** memakai kemampuan browser (pengenalan suara dan sintesis suara). Hasilnya bisa berbeda antar browser dan sistem operasi.
 - **Ketentuan TikTok.** Pastikan pemakaian sesuai ketentuan layanan TikTok dan hanya untuk akun yang kamu kelola atau yang sudah memberi izin.
