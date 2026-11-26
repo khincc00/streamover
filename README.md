@@ -1,6 +1,6 @@
 # Streamover
 
-Overlay untuk OBS yang menampilkan chat, alert gift/follow/share, dan lagu Spotify dari live TikTok.
+Overlay untuk OBS yang menampilkan chat, alert gift/follow/share, lagu Spotify, lirik, soundboard, auto caption, dan papan skor (top gifter dan top tap) dari live TikTok.
 
 Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan tidak ada data yang dikirim ke server lain selain koneksi ke TikTok.
 
@@ -64,15 +64,49 @@ Catatan: Apple Music tidak punya API resmi untuk lagu yang sedang diputar, jadi 
 
 Menu **Soundboard** punya 10 slot. Tiap slot bisa diberi nama, diisi suara sendiri (MP3, WAV, atau OGG, maksimal 5 MB), dimainkan, lalu dihapus. Isi file dicek sebelum disimpan, jadi file yang bukan audio ditolak. Suara dimainkan oleh overlay soundboard di OBS (link ada di halaman Soundboard), jadi audionya ikut tertangkap OBS. Volume dan tombol **Hentikan semua** juga ada di halaman itu.
 
+## Auto caption
+
+Mengubah suara streamer menjadi teks realtime di layar. Menu **Auto Caption** di panel.
+
+- **Browser:** Google Chrome atau Microsoft Edge. Pengenalan suara memakai layanan Google (Chrome) atau Microsoft (Edge), jadi perlu internet.
+- **Cara jalan:** pengenalan suara berjalan di tab panel, bukan di OBS. Biarkan tab panel terbuka selama live, dan izinkan akses mikrofon saat diminta.
+- **Mikrofon:** pilih mikrofon dari daftar. Bar hijau menunjukkan mikrofon itu menangkap suara. Pilihan mikrofon tersimpan, dan kalau mikrofonnya tidak tersambung, caption memakai mikrofon default.
+- **Bahasa:** Bahasa Indonesia (bawaan), Inggris, Jawa, Sunda, Melayu, Jepang, dan Korea.
+- **Tampilan:** ukuran, jenis huruf, warna teks, lama tampil setelah kalimat selesai, dan kotak gelap di belakang teks. Teks yang belum final tampil sedikit lebih redup.
+- **Tes:** kolom **Kirim tes** mengirim teks ke overlay tanpa mikrofon.
+
+Overlay: `http://127.0.0.1:3000/overlay/captions.html`, dengan parameter `size`, `font`, `color`, `hold` (ms), dan `box` (`1` atau `0`). Link lengkapnya disalin dari panel.
+
+## Papan skor
+
+Dua papan peringkat untuk satu sesi live. Menu **Papan Skor** di panel.
+
+- **Top gifter:** peringkat penonton berdasarkan total diamond gift yang dikirim.
+- **Top tap:** peringkat penonton berdasarkan jumlah tap layar (event like dari TikTok).
+- **Reset:** skor dimulai dari nol setiap kali live baru tersambung. Tombol **Mulai dari nol** di panel juga mereset. Skor hanya disimpan di memori server, jadi hilang kalau server dimulai ulang.
+- **Tampilan:** tema **Kaca** (blur), **Neon** (glow), **Emas** (bingkai emas), **Minimal** (tanpa latar), dan **Kustom**. Tema Kustom memakai warna latar, warna teks, warna judul, dan jenis huruf yang kamu pilih. Tema lain juga bisa mengubah jenis huruf dan warna judul.
+- **Posisi, jumlah baris (1–10), ukuran teks, dan judul** masing-masing papan bisa diubah. Papan tidak tampil di layar sampai ada data pertama.
+- **Pratinjau:** panel selalu menampilkan contoh di pratinjau. Tombol **Kirim contoh ke overlay** mengirim contoh ke overlay yang terbuka tanpa mengubah skor asli, jadi aman dipakai saat live.
+
+Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk top gifter, dan `?board=tappers` untuk top tap. Parameter lain: `theme`, `pos` (`tl`, `tr`, `bl`, `br`), `n`, `size`, `color`, `accent`, `bg`, `bga`, `font`, `titleFont`, `titleColor`, dan `title`. Link lengkapnya disalin dari panel.
+
+## Perataan chat dan alert
+
+Teks chat dan alert bisa dibuat rata kiri, tengah, kanan, atau rata kiri-kanan (**Rata kiri-kanan**). Pilihannya ada di halaman Template chat untuk chat, dan di halaman Alert untuk alert. Parameter URL: `align=left|center|right|justify`. Bawaan chat rata kiri, dan alert di tengah.
+
+Catatan: rata kiri-kanan hanya terlihat pada pesan yang turun ke baris kedua. Pesan satu baris tampak sama dengan rata kiri.
+
 ## Pakai di OBS
 
 1. Di panel kontrol, isi username TikTok (tanpa @) lalu klik **Hubungkan**.
 2. Di OBS, tambahkan **Browser Source** untuk tiap overlay:
-   - Chat: `http://127.0.0.1:3000/overlay/chat.html?size=22&max=15&template=classic&anim=up&dur=250` (template: `classic`, `glass`, `modern`, `vision`, `pill`, `light`; animasi: `up`, `fade`, `left`, `zoom`, `bounce`, `none`; semua bisa diatur di panel kontrol)
+   - Chat: `http://127.0.0.1:3000/overlay/chat.html?size=22&max=15&template=classic&anim=up&dur=250&align=left` (template: `classic`, `glass`, `modern`, `vision`, `pill`, `light`; animasi: `up`, `fade`, `left`, `zoom`, `bounce`, `none`; perataan: `left`, `center`, `right`, `justify`; semua bisa diatur di panel kontrol)
    - Warna sendiri (opsional, tambahkan `custom=1` lalu `accent`, `text`, `bg` berisi 6 digit heks tanpa `#`, misalnya `accent=6ee7ff`)
-   - Alert: `http://127.0.0.1:3000/overlay/alerts.html?duration=4000` (follow, share, dan gift; memakai template, animasi, dan warna yang sama dengan chat)
+   - Alert: `http://127.0.0.1:3000/overlay/alerts.html?duration=4000&align=center` (follow, share, dan gift; memakai template, animasi, dan warna yang sama dengan chat)
+   - Lirik, soundboard, auto caption, dan papan skor: salin link masing-masing dari panel. Link itu sudah berisi semua pengaturan dan kunci overlay.
    - Spotify dan YT Music: link `nowplaying.html` dengan `?source=spotify` atau `?source=youtube`, masing-masing dari kartu di YT Music Studio atau Spotify Studio
-3. Ukuran yang disarankan: chat 500×700, alert 1280×720 (sesuaikan dengan kanvas).
+3. Ukuran yang disarankan: chat 500×700, alert 1280×720, caption dan papan skor 1920×1080 (sesuaikan dengan kanvas).
+   Setiap perubahan pengaturan menghasilkan link baru. Salin ulang link dari panel lalu tempel ke Browser Source, atau klik kanan source → **Refresh** setelah link diganti.
 4. Background overlay sudah transparan. Tidak perlu Chroma Key.
 
 Link juga bisa disalin langsung dari panel kontrol.
@@ -148,9 +182,11 @@ server.js              server Express + WebSocket, rute API
 src/liveSession.js     koneksi ke live TikTok dan status koneksi
 src/normalize.js       mengubah event mentah TikTok jadi bentuk sederhana
 src/hub.js             WebSocket yang meneruskan event ke panel dan overlay
+src/leaderboard.js     papan skor top gifter dan top tap, per sesi live
 src/samples.js         event tes
 public/index.html      panel kontrol
-public/overlay/*.html  halaman overlay untuk OBS
+public/overlay/*.html  halaman overlay untuk OBS (chat, alert, lirik, caption, papan skor, dll.)
+public/shared/*.js     modul yang dipakai panel dan overlay bersama (ws, chat, perspektif, font)
 ```
 
 ## Catatan penting
