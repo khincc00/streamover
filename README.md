@@ -185,6 +185,14 @@ Running text adalah teks yang berjalan atau bergantian kata di layar. Sampai **6
 
 Overlay: `http://127.0.0.1:3000/overlay/running-text.html`. Link tiap running text disalin dari halaman ini atau dari Dashboard.
 
+## Plane Launch (game)
+
+Game Plane Launch 3D (dari repo PLANE LAUNCH) ikut di Streamover, di `public/game/`.
+
+- **Link:** `http://127.0.0.1:3000/game/index.html?key=<kunci overlay>`. Pakai kunci overlay dari akun Anda. Tanpa kunci, game tetap tampil tapi tidak menerima gift.
+- **Gift TikTok:** dengan kunci, game menerima gift dari Streamover dan memakai preset Mode Live (gift naik dan turun sesuai jumlah koin).
+- **Panel Atur Gift:** tidak ada tombol dan tidak ada link di halaman. Ketuk 5 kali di pojok kiri atas dalam 2 detik untuk membukanya. Pengaturannya tersimpan di browser tempat game dibuka.
+
 ## Soundboard
 
 Menu **Soundboard** punya 10 slot. Tiap slot bisa diberi nama, diisi suara sendiri (MP3, WAV, atau OGG, maksimal 5 MB), dimainkan, lalu dihapus. Isi file dicek sebelum disimpan, jadi file yang bukan audio ditolak. Suara dimainkan oleh overlay soundboard di OBS (link ada di halaman Soundboard), jadi audionya ikut tertangkap OBS. Volume dan tombol **Hentikan semua** juga ada di halaman itu.
