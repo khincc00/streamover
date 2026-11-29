@@ -24,6 +24,10 @@ export const SAMPLES = {
     type: 'share',
     user: { uniqueId: 'rina_test', nickname: 'Rina', avatar: '' },
   }),
+  join: () => ({
+    type: 'join',
+    user: { uniqueId: 'joko_test', nickname: 'Joko', avatar: '' },
+  }),
   // A chat message that asks for a song, so the request list can be tested without going live.
   request: () => ({
     type: 'chat',

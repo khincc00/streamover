@@ -22,6 +22,7 @@
     const options = {
       chat: params.get('chat') === '1',
       alert: params.get('alert') === '1',
+      join: params.get('join') === '1',
       // Kalau aktif, hanya komentar yang diawali !tts yang dibacakan.
       prefix: params.get('prefix') === '1',
       rate: Math.min(2, Math.max(0.5, Number(params.get('rate')) || 1)),
@@ -31,6 +32,9 @@
     const PREFIX = '!tts';
     const MAX_CHARS = 200; // Komentar yang lebih panjang dipotong, supaya tidak berbicara terlalu lama
     const QUEUE_MAX = 6; // Komentar baru dibuang kalau antrean penuh
+    // Penonton yang bergabung bisa banyak sekali dalam semenit. Mereka hanya masuk antrean kalau masih ada ruang,
+    // supaya komentar dan alert tidak tertahan di belakang sapaan bergabung.
+    const JOIN_QUEUE_MAX = 2;
     const USER_COOLDOWN_MS = 3000; // Satu penonton hanya bisa masuk antrean sesekali
     const lastSpoken = new Map(); // id penonton -> waktu komentarnya diterima terakhir
 
@@ -77,8 +81,8 @@
       speechSynthesis.speak(utterance);
     }
 
-    function say(text) {
-      if (queue.length >= QUEUE_MAX) return;
+    function say(text, limit = QUEUE_MAX) {
+      if (queue.length >= limit) return;
       queue.push(text);
       speakNext();
     }
@@ -109,6 +113,12 @@
       return null;
     }
 
+    // Penonton yang bergabung ke live. Null kalau nama kosong.
+    function joinSentence(msg) {
+      const name = cleanText(msg.user?.nickname);
+      return name ? `${name} bergabung ke live ini` : null;
+    }
+
     connectHub((msg) => {
       if (msg.type === 'chat') {
         if (!options.chat) return;
@@ -117,6 +127,9 @@
       } else if (options.alert && ['gift', 'follow', 'share'].includes(msg.type)) {
         const sentence = alertSentence(msg);
         if (sentence) say(sentence);
+      } else if (options.join && msg.type === 'join') {
+        const sentence = joinSentence(msg);
+        if (sentence) say(sentence, JOIN_QUEUE_MAX);
       }
     });
   </script>

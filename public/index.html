@@ -402,8 +402,9 @@
                 <h2 class="text-[16px] font-bold tracking-tight">Pembaca komentar</h2>
                 <p class="hint mt-1">Suara dibuat oleh browser di komputer OBS, jadi pastikan Browser Source ikut menangkap audionya. Gunakan suara yang ada di komputer itu.</p>
               </div>
-              <label class="check"><input type="checkbox" id="ttsChat"> Baca komentar chat</label>
-              <label class="check"><input type="checkbox" id="ttsAlert"> Baca alert gift, follow, dan share</label>
+              <label class="check"><input type="checkbox" id="ttsChat"> Pembaca komentar: baca komentar chat</label>
+              <label class="check"><input type="checkbox" id="ttsAlert"> Pembaca alert: baca gift, follow, dan share</label>
+              <label class="check"><input type="checkbox" id="ttsJoin"> Pembaca bergabung: baca penonton yang masuk live</label>
               <label class="check"><input type="checkbox" id="ttsPrefix"> Hanya komentar yang diawali <code>!tts</code></label>
               <div class="field">
                 <div class="field-head"><label for="ttsRate">Kecepatan bicara</label><output id="ttsRateOut">1×</output></div>
@@ -415,6 +416,7 @@
               </div>
               <div class="flex gap-2 flex-wrap">
                 <button id="ttsTest" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Coba suara</button>
+                <button data-test="join" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes bergabung</button>
               </div>
               <p class="hint">Komentar dipotong 200 karakter, tautan dibacakan sebagai "tautan", dan satu penonton hanya bisa masuk antrean sekali setiap 3 detik. Antrean berisi maksimal 6 pesan.</p>
             </div>

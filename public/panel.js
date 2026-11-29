@@ -82,6 +82,7 @@ const settings = {
   npBgVer: 0, // template custom: versi background, berubah setiap upload agar overlay memuat ulang
   ttsChat: false, // baca komentar chat
   ttsAlert: false, // baca alert gift, follow, dan share
+  ttsJoin: false, // baca penonton yang bergabung ke live
   ttsPrefix: false, // kalau aktif, hanya komentar yang diawali !tts yang dibaca
   ttsRate: 1, // kecepatan bicara, 0.5 sampai 2
   ttsVoice: '', // nama suara. Kosong berarti otomatis, suara bahasa Indonesia kalau ada
@@ -173,6 +174,7 @@ function sanitizeSettings() {
   if (!/^#[0-9a-f]{6}$/i.test(settings.lyricsColor)) settings.lyricsColor = '#ffffff';
   settings.ttsChat = Boolean(settings.ttsChat);
   settings.ttsAlert = Boolean(settings.ttsAlert);
+  settings.ttsJoin = Boolean(settings.ttsJoin);
   settings.ttsPrefix = Boolean(settings.ttsPrefix);
   settings.ttsRate = clampTo(Number(settings.ttsRate) || 1, { min: 0.5, max: 2 });
   settings.ttsVoice = typeof settings.ttsVoice === 'string' ? settings.ttsVoice.slice(0, 100) : '';
@@ -458,6 +460,7 @@ function overlayUrl(key, item = selectedRunningText()) {
   if (key === 'tts') {
     params.set('chat', settings.ttsChat ? '1' : '0');
     params.set('alert', settings.ttsAlert ? '1' : '0');
+    params.set('join', settings.ttsJoin ? '1' : '0');
     params.set('prefix', settings.ttsPrefix ? '1' : '0');
     params.set('rate', settings.ttsRate);
     if (settings.ttsVoice) params.set('voice', settings.ttsVoice);
@@ -1644,7 +1647,7 @@ function bindLyricsStyle() {
 // ---- Pembaca komentar dan alert. Suaranya dibuat di overlay (OBS), jadi pilihan suara dibaca dari browser panel ----
 
 function bindTts() {
-  for (const [id, key] of [['ttsChat', 'ttsChat'], ['ttsAlert', 'ttsAlert'], ['ttsPrefix', 'ttsPrefix']]) {
+  for (const [id, key] of [['ttsChat', 'ttsChat'], ['ttsAlert', 'ttsAlert'], ['ttsJoin', 'ttsJoin'], ['ttsPrefix', 'ttsPrefix']]) {
     const input = $(id);
     input.checked = settings[key];
     input.addEventListener('change', () => {

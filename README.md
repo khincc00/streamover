@@ -93,13 +93,14 @@ Pratinjau semua overlay utama (chat, Spotify, YT Music) dalam kanvas 1920×1080,
 
 Panel membacakan komentar chat dan alert dengan suara. Pengaturan ada di halaman **Template & Alert** tab **Alert**, bagian **Pembaca komentar**.
 
-- **Baca komentar chat:** membacakan setiap komentar.
-- **Baca alert:** membacakan gift, follow, dan share.
+- **Pembaca komentar:** membacakan setiap komentar chat.
+- **Pembaca alert:** membacakan gift, follow, dan share.
+- **Pembaca bergabung:** membacakan penonton yang masuk live, misalnya "Joko bergabung ke live ini". Sapaan ini hanya masuk antrean kalau antrean masih longgar, supaya tidak menghalangi komentar dan alert. Tombol **Tes bergabung** mencobanya.
 - **Hanya yang diawali !tts:** kalau aktif, hanya komentar yang diawali `!tts` yang dibacakan. Berguna supaya tidak semua komentar dibacakan.
 - **Kecepatan bicara:** 0,5 sampai 2 kali.
 - **Suara:** pilih dari suara yang tersedia di browser. Kosong berarti otomatis, dengan suara bahasa Indonesia kalau ada.
 
-Suara diputar oleh overlay di OBS, jadi ikut tertangkap OBS. Overlay: `http://127.0.0.1:3000/overlay/tts.html`. Parameter: `chat`, `alert`, `prefix`, `rate`, `voice`. Link lengkapnya disalin dari panel.
+Suara diputar oleh overlay di OBS, jadi ikut tertangkap OBS. Overlay: `http://127.0.0.1:3000/overlay/tts.html`. Parameter: `chat`, `alert`, `join`, `prefix`, `rate`, `voice`. Link lengkapnya disalin dari panel.
 
 ## Spotify Studio
 
@@ -237,7 +238,7 @@ Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kun
 | Spotify / YT Music | `overlay/nowplaying.html` | `source` (`spotify`/`youtube`/`applemusic`), `template`, `fit`, `align`, `width`, `font`, `bgc`, `tc`, `ac`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
 | Lirik | `overlay/lyrics.html` | `source`, `size`, `offset` (ms), `font`, `color`, `rx`, `ry`, `pd` |
 | Running text | `overlay/running-text.html` | `template`, `font`, `words`, `hold`, `size`, `color`, `rx`, `ry`, `pd` |
-| Pembaca komentar | `overlay/tts.html` | `chat`, `alert`, `prefix`, `rate`, `voice` |
+| Pembaca komentar | `overlay/tts.html` | `chat`, `alert`, `join`, `prefix`, `rate`, `voice` |
 | Player YT Music | `overlay/player.html` | `video` (`0` = sembunyikan video) |
 | Soundboard | `overlay/soundboard.html` | (tidak ada tampilan, hanya suara) |
 | Auto caption | `overlay/captions.html` | `size`, `font`, `color`, `hold` (ms), `box` (`1`/`0`) |
