@@ -27,6 +27,8 @@
     import { DEFAULT_CHAT_TEMPLATE, isChatTemplate } from '/shared/chatTemplates.js';
     import { applyStyle, styleFromParams } from '/shared/chatStyle.js';
     import { applyPerspective, perspectiveFromParams } from '/shared/perspective.js';
+    import { applyOverlayBg } from '/shared/overlayBg.js';
+    import { notifierFromParams } from '/shared/notifySound.js';
 
     const params = new URLSearchParams(location.search);
     const max = Number(params.get('max')) || 15;
@@ -44,9 +46,13 @@
     if (params.get('names') === 'top') list.classList.add('names-top');
     applyStyle(list, styleFromParams(params));
     applyPerspective(list, perspectiveFromParams(params));
+    applyOverlayBg(list, params, 'chat');
+    // Bunyi saat ada pesan chat masuk. Mati kalau dipilih Mati di panel.
+    const playSound = notifierFromParams(params, 'chat');
 
     connectHub((msg) => {
       if (msg.type !== 'chat') return;
+      playSound();
 
       const row = chatRow({ nickname: msg.user.nickname, avatar: msg.user.avatar, text: msg.text });
       if (latestOnly) {

@@ -35,6 +35,8 @@
     import { DEFAULT_CHAT_TEMPLATE, isChatTemplate } from '/shared/chatTemplates.js';
     import { applyStyle, styleFromParams } from '/shared/chatStyle.js';
     import { applyPerspective, perspectiveFromParams } from '/shared/perspective.js';
+    import { applyOverlayBg } from '/shared/overlayBg.js';
+    import { notifierFromParams } from '/shared/notifySound.js';
 
     const params = new URLSearchParams(location.search);
     const SHOW_MS = Number(params.get('duration')) || 4000;
@@ -44,6 +46,9 @@
     stage.classList.add(`tpl-${template}`);
     applyStyle(stage, styleFromParams(params));
     applyPerspective(stage, perspectiveFromParams(params));
+    applyOverlayBg(stage, params, 'chat');
+    // Bunyi saat alert muncul (gift, follow, share). Mati kalau dipilih Mati di panel.
+    const playSound = notifierFromParams(params, 'alert');
 
     const queue = [];
     let busy = false;
@@ -102,6 +107,7 @@
       if (!item) return;
       busy = true;
       stage.replaceChildren(alertCard(item));
+      playSound();
       await new Promise((resolve) => setTimeout(resolve, SHOW_MS));
       stage.replaceChildren();
       busy = false;

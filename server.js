@@ -34,8 +34,9 @@ const appleToken = appleConfig ? developerTokenSource(appleConfig) : null;
 const PANEL_SETTING_KEYS = [
   'size', 'max', 'chatMode', 'chatHold', 'chatNames', 'duration', 'template', 'spotifyTemplate', 'youtubeTemplate', 'anim', 'dur',
   'custom', 'accent', 'text', 'bg', 'gradient', 'persp', 'username',
-  'runningTexts', 'runningSelected', 'npFit', 'npAlign', 'npWidth', 'lyricsFont', 'lyricsColor',
-  'npBgColor', 'npTextColor', 'npAccentColor', 'npFont', 'npBgVer',
+  'runningTexts', 'runningSelected', 'npFit', 'npAlign', 'npWidth', 'lyricsFont', 'lyricsColor', 'lyricsLines', 'lyricsShadow', 'lyricsStroke', 'lyricsStrokeColor', 'lyricsGlow',
+  'npBgColor', 'npTextColor', 'npAccentColor', 'npFont', 'npBgVer', 'chatBg', 'chatBgVer', 'runBgVer',
+  'chatSnd', 'chatSndVol', 'chatSndVer', 'alertSnd', 'alertSndVol', 'alertSndVer',
   'ttsChat', 'ttsAlert', 'ttsPrefix', 'ttsRate', 'ttsVoice', 'chatAlign', 'alertAlign',
   'capLang', 'capMic', 'capSize', 'capFont', 'capColor', 'capHold', 'capBox',
   'board',
@@ -342,6 +343,12 @@ function contextFor(userId) {
     npDir: path.join(dir, 'nowplaying'),
     npFile: path.join(dir, 'nowplaying.json'),
     npBg: readNowPlayingBg(path.join(dir, 'nowplaying.json')), // background of the custom song template: { file }
+    overlayBgDir: path.join(dir, 'overlaybg'),
+    overlayBgFile: path.join(dir, 'overlaybg.json'),
+    overlayBg: readOverlayBg(path.join(dir, 'overlaybg.json')), // chat and running text backgrounds: { chat, running } file names
+    overlaySndDir: path.join(dir, 'overlaysound'),
+    overlaySndFile: path.join(dir, 'overlaysound.json'),
+    overlaySnd: readOverlaySnd(path.join(dir, 'overlaysound.json')), // notification sounds for chat and alert: { chat, alert } file names
     youtubeKey: readYouTubeKey(dir), // connected in the panel; empty means use .env
     player: { current: null, history: [], cursor: null, bag: null }, // what the player page is playing, and its playlist position
     feed: new FeedBuffer(path.join(dir, 'feed.json')),
@@ -401,7 +408,7 @@ app.use('/api', (req, res, next) => {
 
   // The soundboard overlay in OBS plays the sound files with its overlay key instead of a login.
   // Only reading is allowed with an overlay key. Uploading and deleting still need the logged-in panel.
-  if (req.method === 'GET' && (pathname.startsWith('/api/soundboard/file/') || pathname === '/api/nowplaying/bg')) {
+  if (req.method === 'GET' && (pathname.startsWith('/api/soundboard/file/') || pathname === '/api/nowplaying/bg' || pathname.startsWith('/api/overlay-bg/') || pathname.startsWith('/api/overlay-sound/'))) {
     const user = store.byOverlayKey(req.query.key) || req.user;
     if (!user) return res.status(401).json({ error: 'Perlu kunci overlay' });
     req.ctx = contextFor(user.id);
@@ -1236,6 +1243,131 @@ app.get('/api/nowplaying/bg', (req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.set('X-Content-Type-Options', 'nosniff');
   res.sendFile(path.join(ctx.npDir, ctx.npBg.file));
+});
+
+// ---- Gambar latar chat, alert, dan running text ----
+// 'chat' dipakai chat dan alert (keduanya memakai gaya yang sama). 'running' dipakai semua overlay running text.
+const OVERLAY_BG_SLOTS = new Set(['chat', 'running']);
+
+function readOverlayBg(file) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return {
+      chat: typeof saved.chat === 'string' ? saved.chat : '',
+      running: typeof saved.running === 'string' ? saved.running : '',
+    };
+  } catch {
+    return { chat: '', running: '' };
+  }
+}
+
+function saveOverlayBg(ctx) {
+  const tmp = `${ctx.overlayBgFile}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(ctx.overlayBg, null, 2));
+  fs.renameSync(tmp, ctx.overlayBgFile);
+}
+
+app.post('/api/overlay-bg/:slot', express.raw({ type: '*/*', limit: NP_BG_MAX_BYTES }), (req, res) => {
+  const ctx = req.ctx;
+  const slot = req.params.slot;
+  if (!OVERLAY_BG_SLOTS.has(slot)) return res.status(404).json({ error: 'Overlay tidak dikenal' });
+  const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  const kind = imageKind(body);
+  if (!kind) return res.status(400).json({ error: 'Background harus PNG, JPG, atau WebP' });
+  fs.mkdirSync(ctx.overlayBgDir, { recursive: true });
+  const file = `${crypto.randomBytes(12).toString('hex')}.${NP_BG_EXT[kind]}`;
+  fs.writeFileSync(path.join(ctx.overlayBgDir, file), body);
+  if (ctx.overlayBg[slot]) fs.rm(path.join(ctx.overlayBgDir, ctx.overlayBg[slot]), () => {});
+  ctx.overlayBg[slot] = file;
+  saveOverlayBg(ctx);
+  res.json({ ok: true });
+});
+
+app.delete('/api/overlay-bg/:slot', (req, res) => {
+  const ctx = req.ctx;
+  const slot = req.params.slot;
+  if (!OVERLAY_BG_SLOTS.has(slot)) return res.status(404).json({ error: 'Overlay tidak dikenal' });
+  if (ctx.overlayBg[slot]) fs.rm(path.join(ctx.overlayBgDir, ctx.overlayBg[slot]), () => {});
+  ctx.overlayBg[slot] = '';
+  saveOverlayBg(ctx);
+  res.json({ ok: true });
+});
+
+// Read with the panel login or the overlay key. Revalidated each time, so a new upload shows at once.
+app.get('/api/overlay-bg/:slot', (req, res) => {
+  const ctx = req.ctx;
+  const file = OVERLAY_BG_SLOTS.has(req.params.slot) ? ctx.overlayBg[req.params.slot] : '';
+  if (!file) return res.status(404).json({ error: 'Belum ada background' });
+  res.set('Cache-Control', 'no-cache');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.sendFile(path.join(ctx.overlayBgDir, file));
+});
+
+// ---- Suara notifikasi chat dan alert (suara sendiri, MP3 / WAV / OGG, maks 1 MB) ----
+const OVERLAY_SND_SLOTS = new Set(['chat', 'alert']);
+const SND_MAX_BYTES = 1024 * 1024;
+const SND_EXT = { mp3: 'mp3', wav: 'wav', ogg: 'ogg' };
+
+function audioKind(buf) {
+  if (buf.length > 3 && buf.toString('ascii', 0, 3) === 'ID3') return 'mp3';
+  if (buf.length > 2 && buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0) return 'mp3';
+  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE') return 'wav';
+  if (buf.length > 4 && buf.toString('ascii', 0, 4) === 'OggS') return 'ogg';
+  return '';
+}
+
+function readOverlaySnd(file) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return {
+      chat: typeof saved.chat === 'string' ? saved.chat : '',
+      alert: typeof saved.alert === 'string' ? saved.alert : '',
+    };
+  } catch {
+    return { chat: '', alert: '' };
+  }
+}
+
+function saveOverlaySnd(ctx) {
+  const tmp = `${ctx.overlaySndFile}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(ctx.overlaySnd, null, 2));
+  fs.renameSync(tmp, ctx.overlaySndFile);
+}
+
+app.post('/api/overlay-sound/:slot', express.raw({ type: '*/*', limit: SND_MAX_BYTES }), (req, res) => {
+  const ctx = req.ctx;
+  const slot = req.params.slot;
+  if (!OVERLAY_SND_SLOTS.has(slot)) return res.status(404).json({ error: 'Overlay tidak dikenal' });
+  const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  const kind = audioKind(body);
+  if (!kind) return res.status(400).json({ error: 'Suara harus MP3, WAV, atau OGG' });
+  fs.mkdirSync(ctx.overlaySndDir, { recursive: true });
+  const file = `${crypto.randomBytes(12).toString('hex')}.${SND_EXT[kind]}`;
+  fs.writeFileSync(path.join(ctx.overlaySndDir, file), body);
+  if (ctx.overlaySnd[slot]) fs.rm(path.join(ctx.overlaySndDir, ctx.overlaySnd[slot]), () => {});
+  ctx.overlaySnd[slot] = file;
+  saveOverlaySnd(ctx);
+  res.json({ ok: true });
+});
+
+app.delete('/api/overlay-sound/:slot', (req, res) => {
+  const ctx = req.ctx;
+  const slot = req.params.slot;
+  if (!OVERLAY_SND_SLOTS.has(slot)) return res.status(404).json({ error: 'Overlay tidak dikenal' });
+  if (ctx.overlaySnd[slot]) fs.rm(path.join(ctx.overlaySndDir, ctx.overlaySnd[slot]), () => {});
+  ctx.overlaySnd[slot] = '';
+  saveOverlaySnd(ctx);
+  res.json({ ok: true });
+});
+
+// Read with the panel login or the overlay key, so OBS can play the sound without a login.
+app.get('/api/overlay-sound/:slot', (req, res) => {
+  const ctx = req.ctx;
+  const file = OVERLAY_SND_SLOTS.has(req.params.slot) ? ctx.overlaySnd[req.params.slot] : '';
+  if (!file) return res.status(404).json({ error: 'Belum ada suara' });
+  res.set('Cache-Control', 'no-cache');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.sendFile(path.join(ctx.overlaySndDir, file));
 });
 
 // ---- Live channel ----

@@ -1,0 +1,1958 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060b18">
+<title>Plane Launch 3D</title>
+<meta name="description" content="Game ketapel pesawat 3D berbasis web dengan fisika terbang realistis. Tanpa iklan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060b18; --panel:rgba(8,16,34,.94); --line:rgba(125,211,252,.2);
+  --text:#f2f7ff; --muted:#a7b8d4; --sky:#38bdf8; --yellow:#facc15; --green:#4ade80; --red:#fb7185;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#c:active{cursor:grabbing}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+#hud{position:fixed;left:0;right:0;top:0;padding:12px 16px;pointer-events:none;display:none}
+.hud-row{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:rgba(6,11,24,.62);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:7px 12px;min-width:86px}
+.stat span{display:block;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.stat b{font-family:'Sora',sans-serif;font-size:18px;font-weight:800}
+.stat.big b{font-size:24px;color:var(--yellow)}
+.stat.coin b{color:var(--yellow)}
+.hud-sub{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.chip{background:rgba(6,11,24,.6);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.prog{margin-top:8px;max-width:420px;background:rgba(6,11,24,.6);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:11px;letter-spacing:.08em}
+.prog i{display:block;margin-top:4px;height:7px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.prog i u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--green));border-radius:9px}
+.bars{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-width:240px}
+.bar{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.bar i{display:block;margin-top:3px;height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i u{display:block;height:100%;width:100%;border-radius:9px}
+
+#topBtns{position:fixed;top:12px;right:16px;display:none;gap:8px;z-index:5;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+.round{background:rgba(6,11,24,.7);border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700;backdrop-filter:blur(8px)}
+
+#aimInfo{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);display:none;gap:10px;pointer-events:none}
+#aimInfo .stat{text-align:center}
+#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;background:rgba(6,11,24,.72);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;pointer-events:none;display:none;transition:opacity .4s}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,80,60,0) 40%,rgba(255,60,40,.55));opacity:0;transition:opacity .5s}
+
+.pad{position:fixed;bottom:24px;display:none;gap:10px;z-index:4;align-items:flex-end}
+#padL{left:16px}#padR{right:16px}
+.pad .col{display:flex;flex-direction:column;gap:10px}
+.pad button{width:64px;height:64px;border-radius:20px;background:rgba(6,11,24,.7);border:1px solid var(--line);font-size:22px;font-weight:800;backdrop-filter:blur(8px);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.on{background:var(--yellow);color:#111}
+#bRocket{width:78px;height:78px;font-size:30px}
+
+.overlay{position:fixed;z-index:10;display:none}
+#garage{right:0;top:0;bottom:0;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:20px 18px 110px;backdrop-filter:blur(14px)}
+#garage .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;gap:10px;align-items:center}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--yellow);color:#111;display:grid;place-items:center;font-size:20px}
+.logo b{display:block;font-family:'Sora';font-size:17px;letter-spacing:-.01em}
+.logo span{font-size:10px;letter-spacing:.18em;color:var(--sky)}
+.wallet{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);color:var(--yellow);border-radius:999px;padding:8px 13px;font-family:'Sora';font-weight:800;white-space:nowrap}
+.sec{margin-top:20px}
+.kick{font-size:11px;letter-spacing:.2em;color:var(--yellow);font-weight:700;display:flex;align-items:center;gap:8px}
+.kick:before{content:"";width:22px;height:1px;background:var(--yellow)}
+.lvcard{margin-top:12px;border:1px solid rgba(250,204,21,.45);border-radius:20px;padding:15px;background:linear-gradient(145deg,rgba(250,204,21,.12),rgba(56,189,248,.06))}
+.lvcard .top{display:flex;gap:12px;align-items:center}
+.lvcard .em{font-size:44px;line-height:1}
+.lvcard small{display:block;font-size:10.5px;letter-spacing:.16em;color:var(--sky)}
+.lvcard h3{margin:2px 0 0;font-family:'Sora';font-size:19px;line-height:1.15}
+.lvcard p{margin:4px 0 0;font-size:12.5px;color:#cbd8ee}
+.road{display:flex;gap:5px;margin-top:12px}
+.road span{flex:1;text-align:center;border-radius:10px;padding:6px 0;font-size:18px;background:rgba(255,255,255,.05);border:1px solid transparent}
+.road span.done{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.4)}
+.road span.cur{background:rgba(250,204,21,.18);border-color:var(--yellow)}
+.road span.lock{opacity:.35}
+.pico{height:1.3em;width:auto;vertical-align:middle}
+.road .pico{height:24px}
+.em .pico{height:44px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:11.5px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:#cbd8ee}
+.btn{border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;background:#fff;color:#111}
+.btn.y{background:var(--yellow)}
+.tag{display:inline-block;text-align:center;border-radius:999px;padding:7px 10px;font-size:11.5px;font-weight:800}
+.tag.on{background:var(--yellow);color:#111}
+.ups{display:grid;gap:10px;margin-top:12px}
+.up{border:1px solid var(--line);border-radius:18px;padding:13px;background:rgba(255,255,255,.035)}
+.up.keep{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.06)}
+.up .t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.up h4{margin:0;font-family:'Sora';font-size:15px}
+.up p{margin:6px 0 4px;font-size:12px;color:var(--muted);line-height:1.45}
+.up .nx{margin:0 0 9px;font-size:12px;color:#fde68a}
+.lv{display:flex;gap:3px}
+.lv i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.1)}
+.lv i.f{background:var(--yellow)}
+.lvt{font-size:10.5px;color:var(--muted);margin-top:5px;letter-spacing:.08em}
+.note{margin-top:10px;font-size:12px;color:#fde68a;line-height:1.5}
+.statsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sg{border-radius:14px;background:rgba(255,255,255,.04);padding:9px 11px}
+.sg span{display:block;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.sg b{font-family:'JetBrains Mono';font-size:14px}
+.phys{margin-top:12px;font-size:12.5px;line-height:1.55;color:#cbd8ee;border-radius:16px;border:1px solid var(--line);padding:12px 14px;background:rgba(56,189,248,.06)}
+.phys b{color:#fff}
+.warn{margin-top:8px;font-size:12px;color:#fca5a5;line-height:1.5}
+.noads{margin-top:14px;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.noads span{border:1px solid rgba(251,113,133,.35);color:#fecdd3;border-radius:999px;padding:4px 9px}
+.go{position:fixed;right:18px;bottom:18px;width:min(444px,calc(100% - 36px));padding:16px;border-radius:18px;background:var(--yellow);color:#111;font-family:'Sora';font-weight:800;font-size:17px;z-index:11;display:none;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.reset{margin-top:18px;background:none;color:var(--muted);font-size:12px;text-decoration:underline}
+
+#result{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#result h2{margin:6px 0 2px;font-family:'Sora';font-size:26px}
+#result .dist{font-family:'Sora';font-size:46px;font-weight:800;color:var(--yellow);line-height:1.05;margin-top:8px}
+#result .rows{margin:16px 0;display:grid;gap:6px;text-align:left}
+#result .rows div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.04);border-radius:12px;padding:8px 12px;font-size:13.5px}
+#result .earn{font-family:'Sora';font-size:22px;font-weight:800;color:var(--yellow)}
+#result .acts{display:flex;gap:10px;margin-top:16px}
+#result .acts button{flex:1;padding:13px;border-radius:999px;font-weight:800}
+.rec{display:inline-block;background:var(--green);color:#052e16;font-weight:800;font-size:11px;letter-spacing:.14em;border-radius:999px;padding:5px 10px}
+.win{border:1px solid rgba(74,222,128,.5);background:rgba(74,222,128,.1);border-radius:16px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5}
+.win b{color:var(--green)}
+.miss{color:#fca5a5;font-weight:700;margin-top:6px;font-size:14px}
+.tip{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+
+.lline{display:flex;gap:8px;margin-top:5px}
+.lline input{flex:1}
+.lgrp{border-radius:16px;padding:12px;margin-top:14px}
+.lgrp h4{margin:0 0 4px;font-family:'Sora';font-size:14px}
+.lgrp.up{border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.06)}
+.lgrp.dn{border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.06)}
+.lrow{display:grid;grid-template-columns:1.5fr .8fr .8fr .8fr .7fr 52px;gap:6px;align-items:center;margin-top:6px}
+.lrow.lh{font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
+.lrow .btn{padding:8px 0}
+.lst{display:inline-block;margin-top:8px;font-size:12px;border-radius:999px;padding:4px 10px;border:1px solid var(--line)}
+.lst.on{border-color:var(--green);color:var(--green)} .lst.bad{border-color:var(--red);color:var(--red)}
+.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.lacts .btn{padding:10px 14px}
+.gf{background:rgba(6,11,24,.84);border:1px solid var(--line);border-radius:14px;padding:7px 11px;font-size:13px;line-height:1.35;transition:opacity .6s;animation:gfin .3s}
+.gf b{color:#fff} .gf.up{border-color:rgba(74,222,128,.7)} .gf.dn{border-color:rgba(251,113,133,.7)}
+.gf small{display:block;color:var(--muted);font-size:11.5px}
+@keyframes gfin{from{opacity:0;transform:translateX(-24px)}}
+@media (max-width:560px){ .lrow{grid-template-columns:1.35fr 1fr 1fr 1fr 48px;gap:5px} .lrow .nm{grid-column:1/-1;margin-top:6px} .lrow.lh .nm{display:none} .lrow input{padding:8px 6px} .lrow.lh{font-size:8.5px;letter-spacing:.04em} }
+
+#live{left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;z-index:20;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#live h3{margin:0;font-family:'Sora';font-size:18px}
+#live p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+#live label{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-top:12px}
+#live input,#live select{width:100%;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 9px;font:inherit;font-size:13px}
+#live select option{background:#0b1426}
+.lline{display:flex;gap:8px;margin-top:5px}
+.lline input{flex:1}
+.lgrp{border-radius:16px;padding:12px;margin-top:14px}
+.lgrp h4{margin:0 0 4px;font-family:'Sora';font-size:14px}
+.lgrp.up{border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.06)}
+.lgrp.dn{border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.06)}
+.lrow{display:grid;grid-template-columns:1.5fr .8fr .8fr .8fr .7fr 52px;gap:6px;align-items:center;margin-top:6px}
+.lrow.lh{font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
+.lrow .btn{padding:8px 0}
+.lst{display:inline-block;margin-top:8px;font-size:12px;border-radius:999px;padding:4px 10px;border:1px solid var(--line)}
+.lst.on{border-color:var(--green);color:var(--green)} .lst.bad{border-color:var(--red);color:var(--red)}
+.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.lacts .btn{padding:10px 14px}
+#giftFeed{position:fixed;left:16px;bottom:112px;display:flex;flex-direction:column-reverse;gap:6px;z-index:12;pointer-events:none;max-width:min(380px,calc(100% - 32px))}
+.gf{background:rgba(6,11,24,.84);border:1px solid var(--line);border-radius:14px;padding:7px 11px;font-size:13px;line-height:1.35;transition:opacity .6s;animation:gfin .3s}
+.gf b{color:#fff} .gf.up{border-color:rgba(74,222,128,.7)} .gf.dn{border-color:rgba(251,113,133,.7)}
+.gf small{display:block;color:var(--muted);font-size:11.5px}
+@keyframes gfin{from{opacity:0;transform:translateX(-24px)}}
+@media (max-width:560px){ .lrow{grid-template-columns:1fr 1fr 1fr 1fr 46px} .lrow .nm{grid-column:1/-1} .lrow.lh .nm,.lrow.lh .dd{display:none} .lrow .dd{display:none} }
+
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50;font-family:'Sora';font-size:15px;color:var(--muted)}
+
+/* ---- layar sentuh / smartphone ---- */
+#hud{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#topBtns{top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
+#padL{left:max(16px,env(safe-area-inset-left))} #padR{right:max(16px,env(safe-area-inset-right))}
+.pad{bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px))}
+.pad button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#garage{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.go{bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px))}
+#topBtns .lbl{display:inline}
+@media (max-width:760px){
+  #topBtns{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));max-width:none;gap:6px}
+  #topBtns .round{padding:7px 10px;font-size:12px}
+  #topBtns .lbl{display:none}
+  #hud{padding-top:calc(max(12px,env(safe-area-inset-top)) + 42px);padding-left:12px;padding-right:12px}
+  .hud-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .stat{border-radius:12px}
+  .stat span{font-size:9px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prog{max-width:none}
+  .hud-sub .chip{font-size:11px;padding:3px 8px}
+  .bars{max-width:180px}
+  #garage{top:auto;height:64vh;height:64dvh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 14px calc(110px + env(safe-area-inset-bottom))}
+  .go{right:16px;width:calc(100% - 32px)}
+  .stat{min-width:0;padding:6px 8px}
+  .stat b{font-size:15px}.stat.big b{font-size:17px}
+  #hint{bottom:calc(176px + env(safe-area-inset-bottom));font-size:12px}
+  #aimInfo{bottom:calc(246px + env(safe-area-inset-bottom));gap:6px}
+  #aimInfo .stat b{font-size:14px}
+  .pad button{width:60px;height:60px}
+  #bRocket{width:70px;height:70px}
+  .wallet{padding:7px 10px;font-size:14px}
+  .logo b{font-size:15px}
+  .gf{font-size:12px}
+  .gf:nth-last-child(n+4){display:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #hud{padding-top:max(8px,env(safe-area-inset-top))}
+  .hud-row{display:flex}
+  .stat{padding:4px 9px;min-width:0}
+  .stat span{font-size:8.5px}
+  .stat b{font-size:14px}.stat.big b{font-size:17px}
+  .prog{margin-top:5px;padding:4px 8px;max-width:340px}
+  .hud-sub{margin-top:5px}.hud-sub .chip{font-size:10.5px;padding:2px 8px}
+  .bars{margin-top:5px;gap:3px;max-width:160px}
+  #topBtns{top:max(8px,env(safe-area-inset-top));left:auto;max-width:45vw}
+  #topBtns .round{padding:6px 9px;font-size:12px}
+  #topBtns .lbl{display:none}
+  .pad{bottom:max(12px,env(safe-area-inset-bottom))}
+  .pad .col{gap:8px}
+  .pad button{width:52px;height:52px;font-size:19px;border-radius:16px}
+  #bRocket{width:62px;height:62px;font-size:24px}
+  #hint{bottom:12px;max-width:calc(100% - 300px);font-size:11.5px;padding:7px 12px}
+  #aimInfo{bottom:60px}
+  #aimInfo .stat b{font-size:14px}
+  .gf{font-size:11.5px;padding:5px 9px}
+  .gf:nth-last-child(n+3){display:none}
+  .gf:nth-last-child(n+2) small{display:none}
+  #garage{top:0;bottom:0;height:auto;width:min(420px,58%);border-radius:0;border-top:0;border-left:1px solid var(--line);padding:14px 14px 90px}
+  .go{right:12px;width:min(390px,calc(58% - 24px));padding:12px;font-size:15px}
+  #result{padding:14px;max-height:calc(100% - 16px)}
+  #result .dist{font-size:32px}
+  #result .rows{margin:8px 0}
+}
+#cheatPanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72);padding:16px}
+#cheatPanel .cp{width:min(440px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#cheatPanel h3{margin:0 0 2px;font-family:'Sora';font-size:18px}
+#cheatPanel .sub{font-size:11px;color:var(--muted);letter-spacing:.08em;margin-bottom:8px}
+#cheatPanel label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+#cheatPanel input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:#facc15;flex:none}
+#cheatPanel label b{display:block;font-size:14px}
+#cheatPanel label small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+#cheatPanel label.dis{opacity:.4;cursor:not-allowed}
+#cheatPanel .x{margin-top:12px;width:100%;padding:12px;border-radius:14px;border:0;background:var(--yellow);color:#111;font-weight:800}
+/* tampilan layar sentuh (Android): tombol roket besar di kanan bawah, panah atas-bawah disembunyikan */
+body.touch #padL{display:none!important}
+body.touch #padR .col{display:none}
+body.touch #padR{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+body.touch #bRocket{width:92px;height:92px;font-size:38px;border-radius:26px;opacity:.9}
+body.touch #hint{bottom:max(14px,env(safe-area-inset-bottom));font-size:12.5px;max-width:calc(100% - 200px);text-align:left;white-space:normal}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<div id="loading">Menyiapkan landasan…</div>
+
+<div id="hud">
+  <div class="hud-row">
+    <div class="stat big"><span>JARAK</span><b id="hDist">0 m</b></div>
+    <div class="stat"><span>TINGGI</span><b id="hAlt">0 m</b></div>
+    <div class="stat"><span>KECEPATAN</span><b id="hSpd">0</b></div>
+    <div class="stat coin"><span>KOIN</span><b id="hCoins">0</b></div>
+  </div>
+  <div class="prog"><span id="hLevel">LEVEL 1</span><i><u id="uProg"></u></i></div>
+  <div class="hud-sub"><span class="chip" id="hWind"></span><span class="chip" id="hBiome"></span><span class="chip" id="hStall" style="display:none;background:#b91c1c;border-color:#fb7185">⚠ STALL</span><span class="chip" id="hGift" style="display:none"></span><span class="chip" id="hLive" style="display:none;border-color:var(--green);color:var(--green)">● LIVE</span></div>
+  <div class="bars">
+    <div class="bar" id="barEng">MESIN<i><u id="uEng" style="background:var(--sky)"></u></i></div>
+    <div class="bar" id="barRkt">ROKET<i><u id="uRkt" style="background:#f97316"></u></i></div>
+  </div>
+</div>
+
+<div id="topBtns">
+  <button class="round" id="bFast" style="display:none">⏩ 1×</button>
+  <button class="round" id="bSkip" style="display:none">⏭ Selesai</button>
+  <button class="round" id="btnMute">🔊</button>
+    <button class="round" id="btnGarage" aria-label="Garasi">🔧<span class="lbl"> Garasi</span></button>
+</div>
+<div id="giftFeed"></div>
+
+<div id="aimInfo"><div class="stat"><span>TARIKAN</span><b id="aPow">0%</b></div><div class="stat"><span>SUDUT</span><b id="aAng">0°</b></div><div class="stat"><span>LAJU LEPAS</span><b id="aSpd">0</b></div></div>
+<div id="hint"></div>
+
+<div class="pad" id="padL"><button id="bLeft" aria-label="Belok kiri">◀</button><button id="bRight" aria-label="Belok kanan">▶</button></div>
+<div class="pad" id="padR">
+  <div class="col"><button id="bUp" aria-label="Hidung naik">▲</button><button id="bDown" aria-label="Hidung turun">▼</button></div>
+  <button id="bRocket" aria-label="Roket">🚀</button>
+</div>
+
+<div id="garage" class="overlay"></div>
+<button class="go" id="btnGo">▶ KE KETAPEL</button>
+<div id="result" class="overlay"></div>
+<div id="live" class="overlay"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
+
+/* ================= UTIL ================= */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString('id-ID');
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const smooth = (a,b,x) => { const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+const wrap = a => { if(!Number.isFinite(a)) return 0; a=(a+Math.PI)%(2*Math.PI); if(a<0) a+=2*Math.PI; return a-Math.PI; };
+let RNG=Math.random;   // generator acak aktif (dibuat tetap per potongan peta saat looping)
+const rand = (a,b) => a+RNG()*(b-a);
+const LOOP_M=11000;     // peta berulang setiap 11.000 m (hemat memori)
+// generator acak bibit tetap (mulberry32): potongan peta yang sama selalu identik
+const seededRNG=(s)=>()=>{ s=s+0x6D2B79F5|0; let q=Math.imul(s^s>>>15,1|s); q=q+Math.imul(q^q>>>7,61|q)^q; return ((q^q>>>14)>>>0)/4294967296; };
+const G = 9.81;
+
+/* ================= SAVE ================= */
+const SAVE_KEY = 'planeLaunch3d.v2';
+const DEF = {coins:0,level:1,cleared:0,wing:1,sling:1,prop:0,rocket:0,bonus:1,best:[0,0,0,0,0,0,0],flights:0,total:0,mute:false};
+function loadSave(){ try{ const r=localStorage.getItem(SAVE_KEY); if(r){ const s={...DEF,...JSON.parse(r)}; if(!Array.isArray(s.best)||s.best.length!==7) s.best=[...DEF.best]; return s; } }catch(e){} return {...DEF,best:[...DEF.best]}; }
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+let save = loadSave();
+
+/* ================= DATA PESAWAT, LEVEL & UPGRADE ================= */
+const BODIES = [
+  {name:'Pesawat Kertas',   emoji:'✈️', mass:0.9, cd0:0.050, area:0.24, ar:4.0, thrust:0,  fuel:0,  size:1.0, color:0xf8fafc, wheels:false},
+  {name:'Pesawat Kardus',   emoji:'📦', mass:1.1, cd0:0.040, area:0.26, ar:5.2, thrust:0,  fuel:0,  size:1.25,color:0xc8a165, wheels:false},
+  {name:'Mainan Kayu',      emoji:'🪵', mass:1.6, cd0:0.034, area:0.26, ar:6.0, thrust:6,  fuel:5,  size:1.5, color:0xb7793f, wheels:false},
+  {name:'Mainan RC',        emoji:'🎮', mass:2.2, cd0:0.030, area:0.24, ar:7.0, thrust:10, fuel:8,  size:1.7, color:0xef4444, wheels:true},
+  {name:'Biplan Ultralight', emoji:'🦋', mass:3.0, cd0:0.026, area:0.30, ar:10,  thrust:13, fuel:10, size:2.1, color:0x22c55e, wheels:true},
+  {name:'Jet Bisnis',       emoji:'🛩️', mass:4.4, cd0:0.023, area:0.26, ar:8.5, thrust:24, fuel:10, size:2.5, color:0x38bdf8, wheels:true},
+  {name:'Jet Penumpang',    emoji:'🛫', mass:6.5, cd0:0.019, area:0.22, ar:9.0, thrust:50, fuel:12, size:3.2, color:0xe5e7eb, wheels:true},
+];
+const LEVELS = [
+  {plane:1, target:135, biomes:[0],       obst:0.6, alt:30,  wind:2.0, pf:1,   name:'Lapangan Latihan'},
+  {plane:2, target:720, biomes:[0,1],     obst:0.8, alt:40,  wind:2.5, pf:3,   name:'Lembah Berangin'},
+  {plane:3, target:1900, biomes:[1],       obst:1.0, alt:55,  wind:3.0, pf:8,   name:'Canyon Merah'},
+  {plane:4, target:3350, biomes:[1,2],     obst:1.1, alt:80,  wind:3.0, pf:14,  name:'Pinggiran Kota'},
+  {plane:5, target:5900, biomes:[2,3],     obst:1.2, alt:100, wind:3.5, pf:30,  name:'Pelabuhan'},
+  {plane:6, target:9400, biomes:[3,2],     obst:1.3, alt:120, wind:4.0, pf:60,  name:'Teluk Metropolitan'},
+  {plane:7, target:10900, biomes:[0,1,2,3], obst:1.5, alt:150, wind:4.5, pf:120, name:'Lintas Benua'},
+];
+// mode bebas (terbuka setelah level 7 selesai): lokasi & pesawat dipilih pemain, progres karier tidak berubah
+const FREE={on:false,loc:1,plane:1};
+const curLevel = () => LEVELS[(FREE.on?FREE.loc:save.level)-1];
+const round10 = n => n<1000 ? Math.round(n/10)*10 : Math.round(n/50)*50;
+const PRICE = {
+  wing:   l => round10(60*Math.pow(1.6,l-1)*curLevel().pf),
+  sling:  l => round10(60*Math.pow(1.6,l-1)*curLevel().pf),
+  prop:   l => round10(90*Math.pow(1.6,l)*curLevel().pf),
+  rocket: l => round10(150*Math.pow(1.6,l)*curLevel().pf),
+  bonus:  l => round10(150*Math.pow(1.45,l-1)),
+};
+// Bagian fisik yang bertambah tiap level upgrade (level ke-n = bagian ke-n)
+const PARTS = {
+  wing:  ['Bodi saja (tanpa sayap)','Sayap depan kiri','Sayap depan kanan','Sirip belakang','Sayap belakang horizontal','Roda pendaratan','Permukaan sayap halus (drag −)','Sayap lebih luas (lift +)','Profil sayap efisien','Sayap terbaik (lift maks)'],
+  prop:  ['Tanpa mesin (bodi saja)','Baling-baling (dari model)','Mesin kedua (jet) & tenaga +','Tangki lebih besar','Tenaga ++','Tangki besar','Tenaga +++','Tangki ekstra','Tenaga maks','Tangki maks','Turbo (tenaga & tangki maks)'],
+  jet:   null,   // sama dengan daftar mesin (prop) di atas
+  rocket:['Tanpa roket','1 booster tengah','2 booster','2 booster + sirip','Booster lebih besar','4 booster','Ujung kerucut merah','Nozzle krom','Booster jumbo','Garis api','Booster emas'],
+  sling: ['Ketapel kayu','Karet lebih tebal','Alas kayu','Karet ganda hitam','Ring baja','Rangka besi','Alas berbaut','Piston hidrolik','Lampu bidik','Ketapel emas'],
+};
+const ICON=n=>`<img class="pico" src="assets/icons/p${n}.png" alt="">`;
+const BIOMES = [
+  {name:'🌱 Lapangan Rumput', mu:0.50, color:0x5fae4e},
+  {name:'🏜️ Canyon',          mu:0.60, color:0xd9a066},
+  {name:'🏙️ Kota',            mu:0.40, color:0x6b7280},
+  {name:'🌊 Laut',             mu:1.80, color:0x2b7bb9},
+];
+function biomeAt(x){ const L=curLevel(), n=L.biomes.length, xm=x%LOOP_M; return L.biomes[clamp(Math.floor(xm/L.target*n),0,n-1)]; }
+// status cheat (dalam memori; toggle lewat cheat)
+const CHT={money:false,coinsBefore:0,unlock:false,x2:false,free:false,pick:0,turbo:false,god:false,stall:false,dewa:false,santai:false,size:1};
+// saat cheat aktif, tidak ada batas tarikan ketapel (kecepatan lepas) & batas jarak kamera
+const anyCheat=()=>CHT.money||CHT.unlock||CHT.free||CHT.turbo||CHT.god||CHT.stall||CHT.dewa||CHT.santai||CHT.size!==1;
+const coinMult = () => (1+0.3*(save.bonus-1))*Math.pow(2,save.cleared)*(CHT.x2?2:1);
+function stats(){
+  const L=curLevel(), tier=FREE.on?FREE.plane:(CHT.free&&CHT.pick?CHT.pick:L.plane), B=BODIES[tier-1], SZ=B.size*CHT.size;
+  const s=planeStats(tier, SZ, save.wing, save.prop, save.rocket);
+  s.hb=(B.wheels?0.2:0.12)*SZ; s.muMul=B.wheels?0.3:1; s.pr=0.35*SZ;
+  // Ketapel = pegas: v = √(η·k·x² / m). Konstanta & massa seperti versi awal game, naik tiap upgrade ketapel.
+  const l=save.sling-1, w=save.wing, p=save.prop, r=save.rocket, k=650*Math.pow(1.06,l), maxX=1.3+0.09*l, eff=0.62+0.02*l;
+  const mSling=B.mass*(1+0.02*(w-1))+0.03*p*B.mass+(r>0?(0.12+0.02*r+0.005*r)*Math.sqrt(B.mass):0);
+  const vFroude=s.vLaunch;
+  s.vLaunch=frac=>Math.max(Math.sqrt(eff*k*Math.pow(maxX*frac,2)/(mSling+0.15)), vFroude(frac)*(1+0.06*l));
+  return Object.assign(s,{L,B,maxX:1.3+0.09*(save.sling-1),mult:coinMult()});
+}
+const launchSpeed = (s,frac) => s.vLaunch(frac)*(CHT.dewa?3:1);
+const ldMax = s => 0.5*Math.sqrt(Math.PI*s.e*s.AR/s.cd0);   // rasio luncur maksimum (teori)
+
+/* ================= RENDERER & SCENE ================= */
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+document.body.classList.toggle('touch',TOUCH);
+let dpr=Math.min(devicePixelRatio||1,TOUCH?1.75:2);
+renderer.setPixelRatio(dpr);
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xd6eeff,140,850);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,3000);
+camera.position.set(-3,4,14);
+
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1800,32,16),new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false, toneMapped:false,
+  uniforms:{top:{value:new THREE.Color(0x2b74d6)},bot:{value:new THREE.Color(0xd6eeff)}},
+  vertexShader:`varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float h=clamp(vP.y*1.6+0.12,0.0,1.0); gl_FragColor=vec4(mix(bot,top,h),1.0);
+  #include <colorspace_fragment>
+  }`
+}));
+scene.add(sky);
+const hemi=new THREE.HemisphereLight(0xe0f2ff,0x557744,1.1); scene.add(hemi);
+// langit: siang → malam bertahap sesuai ketinggian (0 → 750 m), bintang muncul di malam hari
+const SKY_DAY={top:new THREE.Color(0x2b74d6), bot:new THREE.Color(0xd6eeff)};
+const SKY_NIGHT={top:new THREE.Color(0x010208), bot:new THREE.Color(0x0a1028)};
+const _sc=new THREE.Color();
+const starGeo=new THREE.BufferGeometry(); const SN=1400, sPos=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){ const a=rand(0,6.283), e=rand(0.05,1.45), r=1500;
+  sPos[i*3]=r*Math.cos(e)*Math.cos(a); sPos[i*3+1]=r*Math.sin(e); sPos[i*3+2]=r*Math.cos(e)*Math.sin(a); }
+starGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));
+stars.frustumCulled=false; scene.add(stars);
+function updateSky(alt){
+  const n=clamp(alt/750,0,1);                      // 0 = siang, 1 = malam (750 m ke atas)
+  sky.material.uniforms.top.value.copy(_sc.copy(SKY_DAY.top).lerp(SKY_NIGHT.top,n));
+  sky.material.uniforms.bot.value.copy(_sc.copy(SKY_DAY.bot).lerp(SKY_NIGHT.bot,n));
+  scene.fog.color.copy(_sc.copy(SKY_DAY.bot).lerp(SKY_NIGHT.bot,n));
+  hemi.intensity=1.1-0.85*n; sun.intensity=2.2-1.9*n;
+  // lantai tetap terlihat di malam hari: pendar tipis dari warna bioma (tidak menyatu dengan kabut gelap)
+  MAT.ground.forEach((m,i)=>{ m.emissive.setHex(BIOMES[i].color).multiplyScalar(0.35*n); });
+  stars.material.opacity=clamp((n-0.3)/0.7,0,1);
+  stars.position.copy(camera.position);
+}
+const sun=new THREE.DirectionalLight(0xfff3dd,2.2);
+sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:700});
+sun.shadow.bias=-0.0005;
+scene.add(sun); scene.add(sun.target);
+function placeSun(x,y,z){ sun.position.set(x+40,y+80,z+45); sun.target.position.set(x,y,z); }
+function onResize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(typeof setView==='function') setView(); }
+addEventListener('resize',onResize);
+addEventListener('orientationchange',()=>{ setTimeout(onResize,150); setTimeout(onResize,600); });
+// Kualitas adaptif: kalau HP berat (< ~25 fps), turunkan resolusi lalu matikan bayangan
+let perfT=0, perfN=0, perfLast=performance.now();
+function adaptQuality(){
+  const n=performance.now(), d=n-perfLast; perfLast=n; if(d>250||document.hidden) return;
+  perfT+=d; perfN++; if(perfT<2500) return;
+  const avg=perfT/perfN; perfT=0; perfN=0;
+  if(avg>40 && dpr>1){ dpr=Math.max(1,dpr-0.25); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth,innerHeight); }
+  else if(avg>45 && renderer.shadowMap.enabled){ renderer.shadowMap.enabled=false;
+    scene.traverse(o=>{ const m=o.material; if(m) (Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true); }); }
+}
+
+/* ================= MATERIAL & GEOMETRI ================= */
+const std = (c,o={}) => new THREE.MeshStandardMaterial({color:c,roughness:0.75,metalness:0.05,flatShading:true,...o});
+const dotTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  const g=x.createRadialGradient(32,32,0,32,32,30); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.55,'rgba(255,255,255,.85)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+// tekstur tanah, jalan, dan bentuk batu menjulang (dibuat dari kode)
+function noiseTex(base,dark,light){
+  const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
+  g.fillStyle=base; g.fillRect(0,0,256,256);
+  for(let i=0;i<2600;i++){ g.fillStyle=Math.random()<0.5?dark:light; g.globalAlpha=0.25+Math.random()*0.35; g.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*3,2+Math.random()*3); }
+  g.globalAlpha=1;
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3,30); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+function roadTex(road,edge,dashed){
+  const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
+  g.fillStyle=edge; g.fillRect(0,0,512,128);
+  g.fillStyle=road; g.fillRect(0,14,512,100);
+  g.fillStyle='rgba(255,255,255,0.85)'; g.fillRect(0,13,512,2); g.fillRect(0,113,512,2);
+  if(dashed){ g.fillStyle='rgba(250,250,240,0.95)'; for(let x=0;x<512;x+=64) g.fillRect(x+6,62,36,4); }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+function makeSpire(){ const g=new THREE.CylinderGeometry(0.5,1,1,9,6).translate(0,0.5,0); const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){ const j=0.85+0.3*Math.abs(Math.sin(i*7.13)); p.setX(i,p.getX(i)*j); p.setZ(i,p.getZ(i)*j); }
+  g.computeVertexNormals(); return g; }
+
+const GEO = {
+  ground:new THREE.PlaneGeometry(100,1000).rotateX(-Math.PI/2),
+  trunk:new THREE.CylinderGeometry(0.25,0.35,2,6).translate(0,1,0),
+  leaf:new THREE.ConeGeometry(1.7,4,7).translate(0,3.8,0),
+  mesa:new THREE.CylinderGeometry(1,1.15,1,7).translate(0,0.5,0),
+  bld:new THREE.BoxGeometry(1,1,1).translate(0,0.5,0),
+  cloud:new THREE.IcosahedronGeometry(1,1),
+  coin:new THREE.CylinderGeometry(0.9,0.9,0.22,24),
+  ball:new THREE.SphereGeometry(1,16,12),
+  post:new THREE.BoxGeometry(0.15,1.6,0.15).translate(0,0.8,0),
+  thermal:new THREE.CylinderGeometry(1,1,1,20,1,true).translate(0,0.5,0),
+  unitCyl:new THREE.CylinderGeometry(1,1,1,8),
+  tower:new THREE.CylinderGeometry(0.7,1,1,10).translate(0,0.5,0),
+  bird:new THREE.ConeGeometry(0.35,1.1,5).rotateZ(-Math.PI/2),
+  wingB:new THREE.BoxGeometry(0.4,0.05,1.8),
+  road:new THREE.PlaneGeometry(100,30).rotateX(-Math.PI/2),
+  spire:makeSpire(),
+};
+const MAT = {
+  ground:BIOMES.map((b,i)=> i===3 ? new THREE.MeshPhongMaterial({color:b.color,shininess:90,specular:0x9fd3ff}) : new THREE.MeshLambertMaterial({color:b.color})),
+  trunk:std(0x7c4a24), leaf:[std(0x2f8f46),std(0x3aa357),std(0x23703a)],
+  mesa:[std(0xc2703d),std(0xb45f30),std(0xd88a50)],
+  bld:[0x94a3b8,0x64748b,0xcbd5e1,0x7dd3fc,0xa5b4fc,0xfcd34d].map(c=>std(c,{flatShading:false})),
+  cloud:new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x8899aa,emissiveIntensity:0.25}),
+  coin:new THREE.MeshStandardMaterial({color:0xfacc15,roughness:0.4,metalness:0.3}),
+  ball:[0xef4444,0xf97316,0xa855f7,0x22d3ee,0xfacc15].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.35})),
+  post:new THREE.MeshLambertMaterial({color:0xffffff}),
+  road:new THREE.MeshLambertMaterial({color:0x374151}),
+  stripe:new THREE.MeshBasicMaterial({color:0xfde047}),
+  thermal:new THREE.MeshBasicMaterial({color:0xfde047,transparent:true,opacity:0.2,depthWrite:false,side:THREE.DoubleSide}),
+  storm:new THREE.MeshBasicMaterial({color:0x334155,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide}),
+  stormCloud:new THREE.MeshLambertMaterial({color:0x475569}),   // boost peta: kolom kuning (naik gratis)
+  boat:std(0xffffff), basket:std(0x7c4a24), bird:std(0x1f2937),
+  light:std(0xf8fafc), lightRed:std(0xdc2626),
+  danger:new THREE.MeshBasicMaterial({color:0xff3b30}),
+};
+MAT.roadCity=new THREE.MeshLambertMaterial({map:roadTex('#3f4650','#9ca3af',true)});
+MAT.roadDirt=new THREE.MeshLambertMaterial({map:roadTex('#8b6b4a','#a8906f',false)});
+[['#5fae4e','#3f8a35','#86c96a'],['#d9a066','#b9824e','#efc08a'],['#6b7280','#4b5260','#8a92a0']].forEach((c,i)=>{
+  MAT.ground[i].map=noiseTex(c[0],c[1],c[2]); MAT.ground[i].color.set(0xffffff); MAT.ground[i].needsUpdate=true; });
+
+const labelCache=new Map();
+function label(text,bg='#0b1428',fg='#facc15'){
+  const key=text+bg+fg; if(labelCache.has(key)) return labelCache.get(key);
+  const c=document.createElement('canvas'); c.width=256; c.height=96;
+  const x=c.getContext('2d');
+  x.fillStyle=bg; x.beginPath(); if(x.roundRect) x.roundRect(6,10,244,76,22); else x.rect(6,10,244,76); x.fill();
+  x.fillStyle=fg; x.font='800 44px Sora, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,128,50);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.SpriteMaterial({map:t,fog:true}); labelCache.set(key,m); return m;
+}
+
+/* ================= DUNIA (chunk prosedural per level) ================= */
+const DECOR=true;      // dekorasi peta dari aset baru (rumah, gedung, pohon, batu) di sisi jalur
+const EMPTY_MAP=false;  // dekorasi & rintangan peta aktif
+const CH=100; const chunks=new Map();
+let rings=[], obstacles=[], thermals=[], storms=[];
+const LANE=22; // lebar jalur terbang (±m)
+
+function makeChunk(i){
+  const savedRNG=RNG, ci=((i%(LOOP_M/CH))+(LOOP_M/CH))%(LOOP_M/CH); RNG=seededRNG(ci*7919+13);
+  const L=curLevel(), x0=i*CH, b=biomeAt(Math.max(0,x0+1)), grp=new THREE.Group(), items={rings:[],obstacles:[],thermals:[],storms:[]};
+  const ground=new THREE.Mesh(GEO.ground,MAT.ground[b]); ground.position.set(x0+CH/2,0,0); ground.receiveShadow=true; grp.add(ground);
+  if(b===2||b===0){ const rd=new THREE.Mesh(GEO.road,b===2?MAT.roadCity:MAT.roadDirt); rd.position.set(x0+CH/2,0.04,0); grp.add(rd); }
+  const add=(geo,mat,x,y,z,sx,sy,sz,ry=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.scale.set(sx,sy??sx,sz??sx); m.rotation.y=ry; grp.add(m); return m; };
+  const solid=o=>{ if(Object.values(o).every(v=>typeof v!=='number'||Number.isFinite(v))) items.obstacles.push(o); };
+
+  // Semua dekorasi peta dari tile aset (hutan & kota). Setiap tile SOLID: kotak tabrakan = bounding box geometri aslinya.
+  const pick=pack=>pack[(RNG()*pack.length)|0].clone(true);
+  const solidTile=t=>{ t.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(t), c=bb.getCenter(new THREE.Vector3()), s=bb.getSize(new THREE.Vector3());
+    solid({type:'box',x:c.x,z:c.z,hx:s.x/2,hz:s.z/2,h:bb.max.y}); };
+  // dekorasi di sisi jalur: geser keluar bila menyentuh jalur terbang (LANE)
+  const tiles=(pack,n,near,far,smin,smax)=>{ if(!pack.length) return; for(const sd of [-1,1]) for(let k=0;k<n;k++){
+    const t=pick(pack); t.scale.setScalar(rand(smin,smax)); t.rotation.y=((RNG()*4)|0)*Math.PI/2; t.position.set(x0+rand(0,CH),0,sd*rand(near,far)); grp.add(t);
+    t.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(t), clr=LANE+4;
+    if(sd>0 && bb.min.z<clr) t.position.z+=clr-bb.min.z; if(sd<0 && bb.max.z>-clr) t.position.z-=bb.max.z+clr;
+    /* dekorasi sisi jalur tidak punya kotak tabrakan (menghindari dinding tak terlihat) */ } };
+  // rintangan di jalur: tile diskalakan agar tinggi & lebar tapaknya sesuai, lalu solid
+  const prop=(pack,x,z,h,fp)=>{ if(!pack.length) return; const t=pick(pack); const sz=t.userData.size||{x:10,y:10,z:10};
+    const s=clamp(Math.min(h/Math.max(0.5,sz.y), (fp||1e9)/Math.max(0.5,sz.x,sz.z)),0.2,8);
+    t.scale.setScalar(s); t.rotation.y=((RNG()*4)|0)*Math.PI/2; t.position.set(x,0,z); grp.add(t); solidTile(t); };
+  // dekorasi per bioma: desa (rumput) = rumah & pohon, canyon = batu, kota = rumah & gedung; laut tanpa dekorasi
+  if(DECOR){
+    if(b===0){ tiles(ASSET.rumah,2,36,120,1,1.1); tiles(ASSET.pohon,9,30,220,0.9,1.4); tiles(ASSET.pohon,4,40,90,0.7,1); }
+    else if(b===1){ tiles(ASSET.batu,6,30,160,1.2,2.4); tiles(ASSET.pohon,1,60,180,0.8,1);
+      for(const sd of [-1,1]){ const r=rand(8,14), h=rand(14,40); add(GEO.mesa,MAT.mesa[(RNG()*3)|0],x0+rand(10,90),0,sd*rand(60,160),r,h,r); } }
+    else if(b===2){ tiles(ASSET.rumah,6,36,120,1,1.1); tiles(ASSET.gedung,3,110,280,0.6,0.7); tiles(ASSET.pohon,3,36,90,0.9,1.2); }
+  }
+  for(let d=0; d<CH; d+=50){ const x=x0+d; if(x<=0) continue;
+    for(const z of [-LANE-6,LANE+6]) add(GEO.post,MAT.post,x,0,z,1.4);
+    if(x%100===0){ const sp=new THREE.Sprite(label(fmt(x)+' m')); sp.position.set(x,3.6,-LANE-6); sp.scale.set(5,1.9,1); grp.add(sp); } }
+
+  const balloon=(x,z,k)=>{ const y=rand(10,L.alt*1.3), r=rand(3,5); const m=add(GEO.ball,MAT.ball[k%5],x,y,z,r,r*1.15,r); const bk=add(GEO.bld,MAT.basket,x,y-r*1.3,z,1.2,1,1.2); solid({type:'sph',x,y,z,r,m,m2:bk,vx:rand(-1,1)}); };
+  if(x0>=60 && !EMPTY_MAP){
+    const dens=L.obst*(0.6+0.8*clamp(x0/L.target,0,1.3));
+    const n=Math.round(dens*rand(1,3));
+    for(let k=0;k<n;k++){
+      const x=x0+rand(5,95), z=rand(-LANE,LANE), kind=RNG();
+      if(b===0){
+        if(kind<0.5){ const h=rand(18,Math.max(30,L.alt*1.1)); prop(ASSET.pohon,x,z,h,6); }
+        else balloon(x,z,k);
+      } else if(b===1){
+        // batuan tinggi menjulang: terbang di atasnya atau belok menghindar
+        const r=rand(4,7), h=rand(Math.max(36,L.alt*0.9),Math.max(60,L.alt*1.9));
+        add(GEO.spire,MAT.mesa[(RNG()*3)|0],x,0,z,r,h,r);
+        solid({type:'col',x,z,r:r*0.85,h});
+      } else if(b===2){
+        // gedung & rumah di jalur kota
+        const pk=kind<0.6?ASSET.rumah:ASSET.gedung, h=rand(22,Math.max(40,L.alt*1.5));
+        prop(pk,x,z,h,rand(14,24));
+      } else balloon(x,z,k);
+    }
+    if(RNG()<0.35*L.obst){
+      const bx=x0+rand(10,90), by=rand(8,L.alt*1.2), bz=rand(-LANE,LANE);
+      for(let j=0;j<5;j++){ const g=new THREE.Group(); g.add(new THREE.Mesh(GEO.bird,MAT.bird)); const wg=new THREE.Mesh(GEO.wingB,MAT.bird); g.add(wg);
+        const o={type:'sph',bird:true,x:bx+rand(-4,4),y:by+rand(-3,3),z0:bz+rand(-4,4),z:bz,r:0.9,amp:rand(4,9),ph:rand(0,6),m:g,wg,vx:-rand(5,10)};
+        g.position.set(o.x,o.y,o.z0); grp.add(g); solid(o); }
+    }
+  }
+  if(RNG()<0.55){   // awan putih melayang di atas jalur (tanpa tabrakan)
+    const cg=new THREE.Group(), n=4+((RNG()*4)|0);
+    for(let k=0;k<n;k++){ const m=new THREE.Mesh(GEO.cloud,MAT.cloud); const sc=rand(9,16); m.scale.set(sc*rand(1.3,2.1),sc*rand(0.55,0.85),sc*rand(1.1,1.6)); m.position.set(rand(-24,24),rand(-2,3),rand(-12,12)); cg.add(m); }
+    cg.position.set(x0+rand(0,CH),rand(110,220),rand(-190,190)); grp.add(cg);
+  }
+  if(x0>=20 && RNG()<0.5){
+    // rangkaian koin lurus di udara (sederhana)
+    const cy=rand(4,L.alt), cz=rand(-LANE*0.7,LANE*0.7), cx0=x0+rand(8,30), cnt=5;
+    for(let k=0;k<cnt;k++){ const x=cx0+k*6, y=cy, z=cz;
+      const cg=new THREE.Group(); const disc=new THREE.Mesh(GEO.coin,MAT.coin); disc.rotation.x=Math.PI/2; cg.add(disc);
+      cg.position.set(x,y,z); grp.add(cg);
+      items.rings.push({x,y,z,m:cg,taken:false}); }
+  }
+  if(x0>=60 && RNG()<0.4){
+    const x=x0+rand(15,85), z=rand(-LANE,LANE), r=rand(9,16), w=rand(2.5,5.5)*(b===3?1.3:1), top=rand(50,170);
+    add(GEO.thermal,MAT.thermal,x,0,z,r,top,r);
+    const N=26, pos=new Float32Array(N*3);
+    for(let k=0;k<N;k++){ const a=rand(0,6.28), rr=Math.sqrt(RNG())*r*0.9; pos[k*3]=x+Math.cos(a)*rr; pos[k*3+1]=rand(0,top); pos[k*3+2]=z+Math.sin(a)*rr; }
+    const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xfff7d6,size:0.7,map:dotTex,transparent:true,opacity:0.7,depthWrite:false}));
+    grp.add(pts); items.thermals.push({x,z,r,w,top,pts,N});
+  }
+  // pesawat lain melintas dari depan (rintangan bergerak)
+  if(x0>=150 && RNG()<0.3){
+    const pz=rand(-LANE,LANE), py=rand(12,L.alt+40), px=x0+rand(10,90);
+    const pg=new THREE.Group();
+    const pc=[0xef4444,0x38bdf8,0xf8fafc][Math.floor(rand(0,3))];
+    pg.add(new THREE.Mesh(new THREE.BoxGeometry(3.2,0.6,0.6),std(pc)));
+    pg.add(new THREE.Mesh(new THREE.BoxGeometry(0.6,0.08,4.2),std(0xe5e7eb)));
+    pg.position.set(px,py,pz); grp.add(pg);
+    solid({type:'sph',plane:true,x:px,y:py,z:pz,r:2.4,m:pg,vx:-rand(16,26)});
+  }
+  // badai: kolom gelap, di dalamnya angin & turbulensi (lihat stormAt)
+  if(x0>=300 && RNG()<0.2){
+    const sx=x0+rand(20,80), sz=rand(-LANE*1.6,LANE*1.6), sr=rand(45,80), top=L.alt*2+60;
+    items.storms.push({x:sx,z:sz,r:sr,top});   // badai tidak ditampilkan (hanya efek fisika)
+  }
+  scene.add(grp);
+  rings.push(...items.rings); obstacles.push(...items.obstacles); thermals.push(...items.thermals); storms.push(...items.storms);
+  chunks.set(i,{grp,items});
+  RNG=savedRNG;
+}
+function dropChunk(i){
+  const c=chunks.get(i); if(!c) return;
+  scene.remove(c.grp);
+  c.items.thermals.forEach(t=>{ t.pts.geometry.dispose(); t.pts.material.dispose(); });
+  rings=rings.filter(r=>!c.items.rings.includes(r));
+  obstacles=obstacles.filter(r=>!c.items.obstacles.includes(r));
+  thermals=thermals.filter(r=>!c.items.thermals.includes(r));
+  storms=storms.filter(s=>!c.items.storms.includes(s));
+  chunks.delete(i);
+}
+function ensureChunks(x){
+  const a=Math.floor((x-200)/CH), b=Math.floor((x+800)/CH);
+  for(let i=a;i<=b;i++) if(!chunks.has(i)){
+    // chunk yang gagal dibuat dilewati agar permainan & gambar tetap jalan
+    try{ makeChunk(i); }
+    catch(e){ console.error('chunk '+i+' gagal dibuat:',e); chunks.set(i,{grp:new THREE.Group(),items:{rings:[],obstacles:[],thermals:[],storms:[]}}); }
+  }
+  for(const i of [...chunks.keys()]) if(i<a-1||i>b+1) dropChunk(i);
+}
+function resetWorld(){ for(const i of [...chunks.keys()]) dropChunk(i); ensureChunks(0); finish.position.x=curLevel().target; placeBest(); }
+
+const finish=new THREE.Group();
+{ const pm=std(0x111827), cm=new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:0.12,side:THREE.DoubleSide,depthWrite:false});
+  for(const z of [-LANE-4,LANE+4]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,60,10).translate(0,30,0),pm); p.position.z=z; finish.add(p); }
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(2*LANE+8,700),cm); wall.rotation.y=Math.PI/2; wall.position.y=350; finish.add(wall);
+  const c=document.createElement('canvas'); c.width=512; c.height=128; const x=c.getContext('2d');
+  for(let i=0;i<16;i++) for(let j=0;j<4;j++){ x.fillStyle=(i+j)%2?'#111':'#fff'; x.fillRect(i*32,j*32,32,32); }
+  x.fillStyle='rgba(250,204,21,.95)'; x.fillRect(96,24,320,80); x.fillStyle='#111'; x.font='900 60px Sora, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('FINISH',256,66);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  const banner=new THREE.Mesh(new THREE.PlaneGeometry(2*LANE+8,(2*LANE+8)/4),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));
+  banner.rotation.y=Math.PI/2; banner.position.y=60; finish.add(banner);
+  const strip=new THREE.Mesh(new THREE.PlaneGeometry(4,2*LANE+8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t})); strip.position.y=0.05; finish.add(strip);
+  scene.add(finish); }
+
+const bestFlag=new THREE.Group();
+{ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,7,6).translate(0,3.5,0),std(0xffffff));
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),new THREE.MeshLambertMaterial({color:0xef4444,side:THREE.DoubleSide}));
+  flag.position.set(1.1,6.3,0); const sp=new THREE.Sprite(label('REKOR','#ef4444','#ffffff')); sp.position.set(0,8,0); sp.scale.set(3.6,1.35,1);
+  bestFlag.add(pole,flag,sp); bestFlag.position.z=-LANE-3; scene.add(bestFlag); }
+function placeBest(){ const b=save.best[save.level-1]; bestFlag.visible=b>0; bestFlag.position.x=b; }
+
+/* ================= ANGIN & THERMAL ================= */
+const wind={base:0,cross:0,gust:1,ph:0};
+const air=[0,0,0];
+/* ================= FISIKA (data pesawat nyata, diskalakan Froude ke ukuran model) =================
+   Massa ∝ λ³, luas sayap ∝ λ², kecepatan lepas ∝ √λ (λ = panjang model di game / panjang asli).
+   Gaya: berat mg, lift ½ρv²S·CL, drag ½ρv²S·CD (CD = CD0 + CL²/(πe·AR)), dorong = rasio dorong×berat,
+   ρ turun dengan ketinggian, angin profil pangkat (naik dengan tinggi) + hembusan + thermal.
+   Pilot hanya mengatur pitch (tanpa autopilot yang mengimbangi lift). */
+const REAL=[
+  {L:0.21, b:0.21, S:0.022,  m:0.005,  cd0:0.050, e:0.70, tw:0.00, vl:7,  as:0.42, fuel:0, fm:1},  // kertas (origami)
+  {L:8.2,  b:11.0, S:16.2,   m:1100,   cd0:0.018, e:0.75, tw:0.00, vl:22, as:0.30, fuel:0, fm:1},  // kardus (ringan, Cessna-type)
+  {L:7.3,  b:8.9,  S:22.2,   m:580,    cd0:0.025, e:0.70, tw:0.20, vl:20, as:0.30, fuel:5, fm:12},  // mainan kayu (biplan kayu)
+  {L:1.0,  b:1.4,  S:0.25,   m:1.4,    cd0:0.040, e:0.75, tw:0.60, vl:12, as:0.30, fuel:8, fm:5},  // mainan RC
+  {L:5.7,  b:8.5,  S:21.5,   m:530,    cd0:0.040, e:0.70, tw:0.35, vl:25, as:0.30, fuel:10, fm:14}, // biplan ultralight
+  {L:15.0, b:14.0, S:30,     m:4600,   cd0:0.022, e:0.80, tw:0.35, vl:50, as:0.30, fuel:12, fm:6}, // jet bisnis
+  {L:37.6, b:35.8, S:122.6,  m:60000,  cd0:0.025, e:0.80, tw:0.31, vl:75, as:0.30, fuel:12, fm:6}, // jet penumpang
+];
+const WING_AREA=[0.22,0.55,1.0,1.06,1.12,1.22,1.32,1.45,1.6,1.78];
+// s: keadaan pesawat untuk satu terbang (dihitung sekali per pemasangan)
+function planeStats(tier, size, wing, prop, rocket){
+  const R=REAL[tier-1], lam=(1.3*size)/R.L;
+  const S=R.S*lam*lam*WING_AREA[wing-1];                    // luas sayap model (m²)
+  const AR=R.b*R.b/R.S;                                     // rasio aspek (tidak berubah skala)
+  const mass=R.m*Math.pow(lam,3)*(1+0.02*(wing-1))*(1+0.03*prop)*(1+0.02*rocket);
+  const CLA=2*Math.PI*AR/(AR+2);                            // kemiringan lift (lifting-line)
+  const thrust = prop>0 ? R.tw*mass*G*(0.5+0.05*prop) : 0;  // dorong = rasio dorong × berat
+  const fuel   = prop>0 && R.tw>0 ? R.fuel*R.fm*(0.5+0.05*prop) : 0;   // durasi mesin (aturan permainan, bukan fisika)
+  const rThrust= rocket>0 ? mass*G*(0.5+0.1*rocket) : 0;    // roket tambahan (dorongan = ½–1,5 berat)
+  const rBurn  = rocket>0 ? 1+0.25*rocket : 0;
+  return {
+    R, lam, S, AR, mass, CL0:0.2, CLA, aStall:R.as, e:R.e, cd0:R.cd0*(wing<4?1.25:1)*(1-0.01*(wing-1)),
+    thrust, fuel, rThrust, rBurn, rFuelMass:0.03*mass*rBurn,
+    vLaunch:(frac)=>R.vl*Math.sqrt(lam)*frac,               // kecepatan lepas (Froude)
+    stab: wing>=4?1:0.4, yawStab: wing>=5?1:0.4, asym: wing===2?1:0,
+    size, hb:(R.tw>0||R.fuel>0?0.2:0.12)*size,
+    muMul: R.tw>0?0.3:1,
+  };
+}
+const lift0=(a,s,as)=>{ const lin=s.CL0+s.CLA*clamp(a,-as,as); const f=smooth(as,as+0.2,Math.abs(a)); return lin*(1-f)+0.9*Math.sin(2*a)*f; };
+// angin: profil pangkat ke atas (ketinggian 10 m jadi acuan), plus hembusan
+// kekuatan badai di posisi pesawat (0 = di luar, 1 = pusat badai)
+function stormAt(x,y,z){ let s=0; for(const w of storms){ if(y>w.top) continue; const d=Math.hypot(x-w.x,z-w.z); if(d<w.r) s=Math.max(s,smooth(w.r,w.r*0.2,d)); } return s; }
+function windAt(p,t){
+  const k=Math.pow(Math.max(p.y,1)/10,0.143);
+  const g=Math.sin(t*0.9+wind.ph)*Math.sin(t*0.37+1.3);
+  air[0]=(wind.base+wind.gust*g)*k;
+  air[1]=0.25*wind.gust*Math.sin(t*1.3+wind.ph*2)*k*0.5;
+  air[2]=(wind.cross+0.6*wind.gust*Math.sin(t*0.53+wind.ph))*k;
+  const sw=stormAt(p.x,p.y,p.z);   // badai: angin kencang berubah arah (melambatkan & membelokkan pesawat)
+  if(sw>0){ air[0]+=sw*(-7+4*Math.sin(t*1.9)); air[2]+=sw*5*Math.sin(t*1.3+1.0); air[1]+=sw*4*Math.sin(t*2.7); }
+  for(const th of thermals){ const dx=p.x-th.x, dz=p.z-th.z, d2=dx*dx+dz*dz;
+    if(d2<th.r*th.r && p.y<th.top) air[1]+=th.w*(1-d2/(th.r*th.r))*Math.min(1,(th.top-p.y)/20); }
+  return air;
+}
+// satu langkah fisika. u: kendali pitch (-1..1). Tanpa autopilot: pitch berubah hanya karena input.
+function stepPhys(p,s,dt,u,lr,rocketOn,t){
+  const A=windAt(p,t);
+  const sS=stormAt(p.x,p.y,p.z);   // kekuatan badai di sini
+  const AS=CHT.stall?1.9:s.aStall;   // antijatuh: stall baru terjadi di atas ~109°
+  const vrx=p.vx-A[0], vry=p.vy-A[1], vrz=p.vz-A[2];          // kecepatan relatif udara
+  const V=Math.hypot(vrx,vry,vrz)+1e-6, ux=vrx/V, uy=vry/V, uz=vrz/V;
+  const gam=Math.asin(clamp(uy,-1,1));
+  const phiT = p.onGround||p.crashed ? 0 : lr*1.0 + s.asym*0.25;   // sudut miring maks ~57° (belok tajam)
+  p.phi+=(phiT-p.phi)*(1-Math.exp(-10*dt));
+  const cphi=Math.cos(p.phi), sphi=Math.sin(p.phi);
+  const rho=1.225*Math.exp(-Math.max(0,p.y)/8500);           // kerapatan udara ISA
+  const q=0.5*rho*V*V;
+  if(p.crashed) u=-0.3;
+  // pitch: laju putar ~1,2 rad/s (kendali penuh); di tanah sudut ditahan
+  if(p.onGround && !p.crashed) p.theta+=(gam+0.02-p.theta)*(1-Math.exp(-6*dt));
+  else {
+    const a0=Math.abs(wrap(p.theta-gam)), ex=Math.max(0,a0-AS);
+    // di atas sudut stall: elevator kehilangan efektivitas saat menarik hidung naik
+    const authority = (ex>0 && u>0 ? 0.3 : 1)*(1-0.6*sS);   // di badai kendali pitch melemah
+    // efektivitas elevator ∝ tekanan dinamis: pada kecepatan rendah pitch tidak bisa diputar liar
+    const elev=Math.min(1,(V/8)*(V/8));
+    p.theta+=clamp(u,-1,1)*0.9*authority*elev*dt*s.stab;
+    // stall break: wing yang stall membuat hidung turun sendiri ke arah aliran udara
+    if(ex>0) p.theta-=Math.sign(wrap(p.theta-gam))*Math.min(1.6,1.5*ex+0.5)*dt;
+  }
+  if(sS>0 && !p.onGround){ p.theta+=sS*0.9*(Math.random()-0.5)*dt; p.phi+=sS*1.4*(Math.random()-0.5)*dt; }   // turbulensi acak
+  p.theta=wrap(p.theta);
+  const a=wrap(p.theta-gam); p.alpha=a;
+  const cl=lift0(a,s,AS)*(p.crashed?0.4:1), f=smooth(AS,AS+0.2,Math.abs(a));
+  const cd=s.cd0*(p.crashed?3:1)+(cl*cl/(Math.PI*s.e*s.AR))*(1-f)+1.28*Math.sin(a)**2*f;
+  const lm=p.lm||1;   // pengali daya angkat dari gift live
+  const L=q*s.S*cl*lm, D=q*s.S*cd;
+  let upx=-uy*ux, upy=1-uy*uy, upz=-uy*uz; const ul=Math.hypot(upx,upy,upz)||1; upx/=ul; upy/=ul; upz/=ul;
+  const sx=uy*upz-uz*upy, sy=uz*upx-ux*upz, sz=ux*upy-uy*upx;
+  const lx=upx*cphi+sx*sphi, ly=upy*cphi+sy*sphi, lz=upz*cphi+sz*sphi;
+  let fx=-D*ux+L*lx, fy=-D*uy+L*ly, fz=-D*uz+L*lz, T=0;
+  if(s.yawStab<1 && !p.onGround) fz+=(1-s.yawStab)*q*s.S*0.12*Math.sin(t*1.7+0.4);
+  if(p.fuel>0 && !p.crashed){ T+=s.thrust; p.fuel-=dt; }
+  p.burning=false;
+  if(rocketOn && p.rfuel>0 && !p.crashed){ T+=s.rThrust; p.rfuel-=dt; p.m-=s.rFuelMass/s.rBurn*dt; p.burning=true; }
+  const hv=Math.hypot(p.vx,p.vz), hx=hv>0.1?p.vx/hv:1, hz=hv>0.1?p.vz/hv:0;
+  fx+=T*Math.cos(p.theta)*hx; fz+=T*Math.cos(p.theta)*hz; fy+=T*Math.sin(p.theta)-p.m*G;
+  let dvx=fx/p.m*dt, dvy=fy/p.m*dt, dvz=fz/p.m*dt;
+  const dvm=Math.hypot(dvx,dvy,dvz), dvLim=Math.max(V,5)*0.5;   // perubahan kecepatan per langkah tidak melebihi setengah kecepatan
+  if(dvm>dvLim){ const k=dvLim/dvm; dvx*=k; dvy*=k; dvz*=k; }
+  p.vx+=dvx; p.vy+=dvy; p.vz+=dvz;
+  p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt;
+  p.impact=0;
+  if(p.y<=s.hb){
+    p.y=s.hb;
+    if(p.vy<0){ const imp=-p.vy; p.impact=imp; if(imp>2.5){ p.vy=imp*0.25; p.vx*=0.88; p.vz*=0.88; } else p.vy=0; }
+    const bi=biomeAt(p.x), mu=BIOMES[bi].mu*(bi===3?1:s.muMul)*(p.crashed?2.5:1);
+    const N=Math.max(0,p.m*G-Math.max(0,L*ly));
+    const dec=mu*N/p.m*dt, hs=Math.hypot(p.vx,p.vz);
+    if(hs<=dec){ p.vx=0; p.vz=0; } else { const k=(hs-dec)/hs; p.vx*=k; p.vz*=k; }
+    p.onGround=true;
+  } else if(p.y>s.hb+0.05) p.onGround=false;
+}
+
+/* ================= MODEL PESAWAT (realistis, bagian bertambah tiap upgrade) ================= */
+const ASSET={plane:[],kota:[],hutan:[]};
+// Muat semua aset GLB (7 pesawat + 2 paket peta). Gagal muat → pesawat kotak sederhana.
+function loadAssets(){
+  const gl=new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
+  const one=url=>new Promise(res=>gl.load(url,g=>res(g.scene),undefined,()=>res(null)));
+  // tiap tile dibungkus Group agar transform bawaan node (hasil kuantisasi) tidak tertimpa saat ditempatkan
+  const pack=url=>new Promise(res=>gl.load(url,g=>res([...g.scene.children].map(c=>{ const h=new THREE.Group(); h.add(c); return h; })),undefined,()=>res([])));
+  $('loading').textContent='Memuat pesawat & peta…';
+  // aset baru: setiap objek dipusatkan di xz dan alasnya di y=0 agar pas ditempatkan di tanah
+  const packN=url=>new Promise(res=>gl.load(url,g=>res([...g.scene.children].map(c=>{ const h=new THREE.Group(); h.add(c);
+    const bb=new THREE.Box3().setFromObject(h); c.position.x-=(bb.min.x+bb.max.x)/2; c.position.y-=bb.min.y; c.position.z-=(bb.min.z+bb.max.z)/2;
+    h.userData.size=new THREE.Box3().setFromObject(h).getSize(new THREE.Vector3()); h.userData.name=c.name||''; return h; })),undefined,()=>res([])));
+  return Promise.all([
+    Promise.all([1,2,3,4,5,6,7].map(i=>one(`assets/planes/p${i}.glb`))),
+    pack('assets/map/kota.glb'), pack('assets/map/hutan.glb'),
+    packN('assets/map/gedung.glb'), packN('assets/map/pohon.glb')
+  ]).then(([planes,kota,hutan,gedung,pohon])=>{
+    for(const pk of [kota,hutan]) for(const h of pk) h.userData.size=new THREE.Box3().setFromObject(h).getSize(new THREE.Vector3());
+    ASSET.plane=planes; ASSET.kota=kota; ASSET.hutan=hutan;
+    // buang objek lempeng raksasa (dasar/platform) yang bisa jadi dinding tak terlihat
+    const okB=h=>{ const z=h.userData.size; return Number.isFinite(z.x)&&Number.isFinite(z.z)&&Math.max(z.x,z.z)<=150 && z.y>=4; };
+    ASSET.rumah=gedung.filter(h=>okB(h)&&h.userData.size.y<30);            // bangunan rendah / rumah
+    ASSET.gedung=gedung.filter(h=>okB(h)&&h.userData.size.y>=30);          // gedung tinggi
+    const fin=h=>{ const z=h.userData.size; return Number.isFinite(z.x)&&Number.isFinite(z.y)&&Number.isFinite(z.z)&&z.x>0&&z.y>0&&z.z>0; };
+    ASSET.pohon=pohon.filter(h=>fin(h)&&h.userData.name.startsWith('Background_Tree_Atlas'));   // pohon utuh
+    ASSET.batu=pohon.filter(h=>fin(h)&&h.userData.name.startsWith('Rocks'));                    // batuan canyon
+  });
+}
+
+function lathe(len,R,profile,mat,seg=28){
+  const pts=profile.map(([t,f])=>new THREE.Vector2(Math.max(0.0005,f*R),(t-0.5)*len));
+  const geo=new THREE.LatheGeometry(pts,seg); geo.rotateZ(-Math.PI/2);
+  return new THREE.Mesh(geo,mat);
+}
+// Panel sayap/ekor meruncing dengan penampang airfoil sederhana
+// Badan = model GLB yang sudah dinormalkan (hidung +X, bawah roda di y=-hb).
+// Upgrade sayap/ekor mengikuti ukuran model. Mesin (baling-baling/jet) dan roket = tambahan.
+// Pesawat dibangun dari bagian asli model (body, sayap, ekor, sirip, mesin, roda, baling-baling).
+// Level upgrade menampilkan bagian satu per satu; sisi yang hilang dicerminkan dari sisi lainnya.
+function buildPlane(s){
+  const g=new THREE.Group(); g.rotation.order='YZX';
+  const sz=s.size, tier=s.L.plane, w=save.wing, p=save.prop, r=save.rocket, hb=s.hb, hasEng=s.thrust>0;
+  const parts={group:g,prop:null,props:[],propL:null,propR:null,flames:[],nozzles:[],noseX:0};
+  const gold=new THREE.MeshStandardMaterial({color:0xfacc15,metalness:0.9,roughness:0.25});
+  const dark=new THREE.MeshStandardMaterial({color:0x1f2937,roughness:0.6}), chrome=new THREE.MeshStandardMaterial({color:0xe5e7eb,metalness:0.95,roughness:0.15});
+  const acc=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.1,side:THREE.DoubleSide});
+  const add=(m,x,y,z)=>{ m.position.set(x,y,z); g.add(m); return m; };
+  const box=(a,b,c,mat,x,y,z)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat); m.castShadow=true; return add(m,x,y,z); };
+  const bboxOf=o=>new THREE.Box3().setFromObject(o);
+
+  let L=1.3*sz, hL=L/2;
+  let model=null, W=[null,null], T=[null,null], E=[null,null], fin=null, gear=null, prop=null, body=null, extraL=null, extraR=null, yC=-hb+0.3*sz;
+  const src=ASSET.plane[tier-1];
+  if(src){
+    // 1. skala dari seluruh model (semua bagian), pusat sumbu di tengah
+    model=cloneRig(src); g.add(model); model.updateMatrixWorld(true);
+    const d0=bboxOf(model).getSize(new THREE.Vector3());
+    const k=L/d0.x; model.scale.setScalar(k); model.updateMatrixWorld(true);
+    const c1=bboxOf(model).getCenter(new THREE.Vector3());
+    model.position.set(-c1.x,0,-c1.z); model.updateMatrixWorld(true);
+    L=d0.x*k; hL=L/2;
+    model.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+    // 2. ambil bagian; sisi yang tidak ada dicerminkan dari sisi lain
+    const pair=(a,b)=>[model.getObjectByName(a),model.getObjectByName(b)];   // apa adanya, tanpa cermin
+    W=pair('wingL','wingR'); T=pair('tailL','tailR'); E=pair('engineL','engineR');
+    fin=model.getObjectByName('fin'); gear=model.getObjectByName('gear'); body=model.getObjectByName('body'); extraL=model.getObjectByName('extraL'), extraR=model.getObjectByName('extraR');
+    prop=model.getObjectByName('prop');
+    if(prop){ // baling-baling berputar pada pusatnya, sumbu = arah tegak lurus cakram (varians terkecil)
+      g.updateMatrixWorld(true);
+      const pts=[]; prop.traverse(o=>{ if(o.isMesh && o.geometry.attributes.position){ const pos=o.geometry.attributes.position, v=new THREE.Vector3();
+        for(let i=0;i<pos.count;i++) pts.push(v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).clone()); } });
+      const cen=new THREE.Vector3(); pts.forEach(q=>cen.add(q)); if(pts.length) cen.divideScalar(pts.length);
+      let axis=new THREE.Vector3(1,0,0), best=Infinity;
+      for(let k=0;k<400 && pts.length;k++){ const phi=Math.acos(1-2*(k+0.5)/400), th=Math.PI*(1+Math.sqrt(5))*k;
+        const d=new THREE.Vector3(Math.sin(phi)*Math.cos(th),Math.sin(phi)*Math.sin(th),Math.cos(phi)); let s=0,s2=0;
+        for(const q of pts){ const x=q.clone().sub(cen).dot(d); s+=x; s2+=x*x; } const vr=s2/pts.length-(s/pts.length)**2;
+        if(vr<best){ best=vr; axis=d; } }
+      const pv=new THREE.Group(); pv.name='propPivot'; pv.position.copy(cen); pv.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),axis);
+      const spin=new THREE.Group(); spin.name='propSpin'; pv.add(spin); g.add(pv); pv.updateMatrixWorld(true); spin.attach(prop); spin.visible=false;   // baling-baling model disembunyikan; yang dipakai baling-baling awal
+    }
+  } else { box(L,0.2*sz,0.2*sz,acc(0xf8fafc),0,0,0); }
+
+  // 3. tampilkan bagian sesuai upgrade
+  const eng=[E[0],E[1]];
+  const setVis=()=>{
+    if(W[0]) W[0].visible=w>=2; if(W[1]) W[1].visible=w>=3;
+    if(fin) fin.visible=w>=4;                       // upgrade 3: sirip belakang
+    T.forEach(o=>{ if(o) o.visible=w>=5; });        // upgrade 4: sayap belakang horizontal
+    if(gear) gear.visible=w>=6;
+    if(extraL) extraL.visible=w>=2; if(extraR) extraR.visible=w>=3;   // strut & pangkal sayap ikut sisi sayapnya
+    if(eng[0]) eng[0].visible=p>=1; if(eng[1]) eng[1].visible=p>=2;   // tampilan mesin ikut upgrade (dorongan tetap dihitung di fisika)
+    if(parts.prop) parts.prop.visible=p>=1;
+  };
+  setVis();
+  // 4. letakkan model: bagian terbawah yang terlihat tepat di -hb (roda atau badan)
+  if(model){
+    g.updateMatrixWorld(true);
+    // baling-baling tidak ikut menentukan titik terbawah (saat diam bilahnya tidak menyentuh tanah)
+    const vis=[body,extraL,extraR,W[0],W[1],T[0],T[1],fin,gear,eng[0],eng[1]].filter(o=>o&&o.visible);
+    const bx=new THREE.Box3(); vis.forEach(o=>bx.union(bboxOf(o)));
+    model.position.y=-hb-bx.min.y; g.updateMatrixWorld(true);
+    bx.makeEmpty(); vis.forEach(o=>bx.union(bboxOf(o)));
+    yC=(bx.min.y+bx.max.y)/2;   // tinggi hidung (pusat baling-baling)
+  }
+  parts.noseX=hL;
+
+  // 5. posisi knalpot mesin jet (untuk asap), tanpa menambah bagian
+  const engPos=[];
+  eng.forEach(o=>{ if(o&&o.visible&&hasEng){ const b=bboxOf(o), c=b.getCenter(new THREE.Vector3()), rr=Math.max(0.02*sz,(b.max.y-b.min.y)/2); engPos.push({c,rr,rear:new THREE.Vector3(b.min.x,c.y,c.z)}); } });
+  engPos.forEach(e=>parts.nozzles.push(e.rear));   // titik asap knalpot jet (efek partikel, bukan bagian)
+
+  // 6b. baling-baling seperti versi awal game: menempel di hidung, bilah & aksesori bertambah tiap upgrade
+  parts.prop=null; parts.props=[];
+  if(tier>=2 && tier<=5){
+    const ps=tier===5?1.5:1;   // pesawat 5: moncong & bilah dibesarkan agar sesuai bodi
+    // pusat baling-baling: pesawat 4 mengikuti tinggi hidung badan (0,215 panjang dari dasar); pesawat 5 seperti sebelumnya
+    const pyc=tier===4?(-hb+0.215*L):tier===5?yC-0.05*sz:yC;
+    const cr=tier===4?1.4:1;   // pesawat 4: cowling sebanding dengan jari-jari hidung
+    const pm = p>=9?gold:new THREE.MeshStandardMaterial({color:0x1f2937,roughness:0.35,metalness:0.3});
+    const blades = p>=8?5:p>=6?4:p>=3?3:2, len=(0.16+0.012*p)*sz*ps;
+    const pr=new THREE.Group(); pr.name='propProc';
+    for(let i=0;i<blades;i++){ const holder=new THREE.Group(); holder.rotation.x=i/blades*Math.PI*2;
+      const bl=new THREE.Mesh(new THREE.BoxGeometry(0.012*sz*ps,len,0.045*sz*ps),pm); bl.position.y=len/2; bl.rotation.y=0.35; holder.add(bl);
+      if(p>=6){ const tip=new THREE.Mesh(new THREE.BoxGeometry(0.013*sz*ps,0.03*sz*ps,0.046*sz*ps),new THREE.MeshBasicMaterial({color:0xfacc15})); tip.position.y=len-0.015*sz; tip.rotation.y=0.35; holder.add(tip); }
+      pr.add(holder); }
+    if(p>=2){ const sp=new THREE.Mesh(new THREE.ConeGeometry(0.04*sz*ps,0.09*sz*ps,16),p>=9?gold:new THREE.MeshStandardMaterial({color:0xdc2626,metalness:0.3,roughness:0.3})); sp.rotation.z=-Math.PI/2; sp.position.x=0.04*sz*ps; pr.add(sp); }
+    else { const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.02*sz*ps,0.02*sz*ps,0.03*sz*ps,10),dark); hub.rotation.z=Math.PI/2; pr.add(hub); }
+    pr.position.set(hL+0.015*sz,pyc,0); pr.visible=p>=1; g.add(pr);
+    if(p>=4){ const cw=lathe(0.16*sz*ps,0.085*sz*ps*cr,[[0,1],[.6,.95],[1,.6]],p>=10?gold:chrome,20); cw.position.set(hL-0.07*sz*ps,pyc,0); pr.parent.add(cw); cw.visible=p>=1; }
+    if(p>=5) for(const sd of [-1,1]){ const ex=new THREE.Mesh(new THREE.CylinderGeometry(0.01*sz,0.012*sz,0.12*sz,8),chrome); ex.rotation.z=-Math.PI/2; ex.position.set(hL-0.2*sz,yC-0.05*sz,sd*0.075*sz); g.add(ex); ex.visible=p>=1; }
+    if(p>=7){ const intake=new THREE.Mesh(new THREE.BoxGeometry(0.12*sz,0.035*sz,0.07*sz),dark); intake.position.set(hL-0.14*sz,yC-0.08*sz,0); g.add(intake); intake.visible=p>=1; }
+    parts.prop=pr; parts.props=[pr];
+  }
+
+  // 7. roket: tambahan di bawah badan (tidak mengikuti bentuk model)
+  if(r>0){
+    const rm = r>=10?gold:r>=7?chrome:new THREE.MeshStandardMaterial({color:0xdc2626,roughness:0.4,metalness:0.2});
+    const fm=new THREE.MeshBasicMaterial({color:0xffa53a,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false});
+    const k=(r>=8?1.5:r>=4?1.25:1)*sz, by=-hb+0.1*k+0.01*sz, bx=-0.1*L;   // sirip roket (turun 0,09·k) tetap di atas tanah
+    const slots = r===1?[[0,by]]:r>=5?[[-0.13,by],[0.13,by],[-0.28,by+0.04*sz],[0.28,by+0.04*sz]]:[[-0.12,by],[0.12,by]];
+    for(const [zz,y] of slots){ const z=zz*sz;
+      const body2=lathe(0.38*k,0.045*k,[[0,.8],[.1,1],[.8,1],[.92,.8],[1,.05]],rm,16); body2.position.set(bx,y,z); g.add(body2);
+      if(r>=6){ const cone=new THREE.Mesh(new THREE.ConeGeometry(0.044*k,0.09*k,16),new THREE.MeshStandardMaterial({color:0xef4444})); cone.rotation.z=-Math.PI/2; cone.position.set(bx+0.2*k,y,z); g.add(cone); }
+      if(r>=3) for(let i=0;i<4;i++){ const a=i*Math.PI/2; const fin2=new THREE.Mesh(new THREE.BoxGeometry(0.08*k,0.06*k,0.006*k),dark); fin2.position.set(bx-0.15*k,y+Math.cos(a)*0.06*k,z+Math.sin(a)*0.06*k); fin2.rotation.x=a; g.add(fin2); }
+      if(r>=9){ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.047*k,0.047*k,0.04*k,16),new THREE.MeshBasicMaterial({color:0xfacc15})); st.rotation.z=Math.PI/2; st.position.set(bx+0.05*k,y,z); g.add(st); }
+      const nz=new THREE.Mesh(new THREE.CylinderGeometry(0.03*k,0.04*k,0.05*k,12),dark); nz.rotation.z=Math.PI/2; nz.position.set(bx-0.21*k,y,z); g.add(nz);
+      const fl=new THREE.Mesh(new THREE.ConeGeometry(0.04*k,0.4*k,12),fm); fl.rotation.z=Math.PI/2; fl.position.set(bx-0.43*k,y,z); fl.visible=false; g.add(fl); parts.flames.push(fl);
+    }
+  }
+  g.traverse(o=>{ if(o.isMesh && !parts.flames.includes(o)) o.castShadow=true; });
+  return parts;
+}
+
+/* ================= MODEL KETAPEL (berubah tiap level) ================= */
+const UP=new THREE.Vector3(0,1,0), _v=new THREE.Vector3(), _w=new THREE.Vector3();
+function between(m,a,b){ _v.subVectors(b,a); const len=_v.length(); m.position.addVectors(a,b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,_v.normalize()); m.scale.set(m.userData.r,len,m.userData.r); }
+function buildSling(s){
+  const g=new THREE.Group(), l=save.sling, sc=Math.max(1,s.size*0.75)*(1+0.04*(l-1));
+  const gold=std(0xfacc15,{metalness:0.8,roughness:0.25});
+  const frame = l>=10?gold : l>=6?std(0x64748b,{metalness:0.6,roughness:0.35}) : std(0x8b5a2b);
+  const mk=(r,mat)=>{ const m=new THREE.Mesh(GEO.unitCyl,mat); m.userData.r=r; m.castShadow=true; g.add(m); return m; };
+  const joint=new THREE.Vector3(0,1.4*sc,0);
+  between(mk((l>=6?0.18:0.15)*sc,frame),new THREE.Vector3(0,0,0),joint);
+  const tips=[new THREE.Vector3(0,2.4*sc,0.85*sc),new THREE.Vector3(0,2.4*sc,-0.85*sc)];
+  tips.forEach(t=>between(mk((l>=6?0.11:0.09)*sc,frame),joint,t));
+  const box=(w,h,d,mat,x,y,z)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=true; g.add(m); return m; };
+  if(l>=3) box(1.4*sc,0.15*sc,1.4*sc,l>=7?std(0x374151):std(0x6b4423),0,0.07*sc,0);
+  if(l>=5) for(const t of tips){ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.13*sc,0.035*sc,6,14),std(0x9ca3af,{metalness:0.8,roughness:0.3})); ring.position.copy(t).setY(t.y-0.25*sc); ring.rotation.x=Math.PI/2; g.add(ring); }
+  if(l>=7) for(const a of [0.55,-0.55]) for(const b of [0.55,-0.55]) box(0.1*sc,0.08*sc,0.1*sc,std(0xd1d5db,{metalness:0.8}),a*sc,0.18*sc,b*sc);
+  if(l>=8) for(const z of [0.5,-0.5]) between(mk(0.06*sc,std(0xd1d5db,{metalness:0.9,roughness:0.2})),new THREE.Vector3(-0.5*sc,0.15*sc,z*sc),new THREE.Vector3(0,1.6*sc,z*0.6*sc));
+  if(l>=9) for(const t of tips){ const lt=new THREE.Mesh(new THREE.SphereGeometry(0.07*sc,8,6),new THREE.MeshBasicMaterial({color:0x22ff88})); lt.position.copy(t).setY(t.y+0.1*sc); g.add(lt); }
+  const rubber=std(l>=4?0x111827:0xd97706,{flatShading:false});
+  const br=(l>=2?0.042:0.03)*sc;
+  const bands=[mk(br,rubber),mk(br,rubber)];
+  if(l>=4){ bands.push(mk(br*0.8,rubber),mk(br*0.8,rubber)); }
+  const pouch=new THREE.Mesh(new THREE.BoxGeometry(0.16*sc,0.26*sc,0.34*sc),std(0x3f2a1d)); pouch.castShadow=true; g.add(pouch);
+  scene.add(g);
+  const tipsAll = l>=4 ? [...tips, tips[0].clone().setY(tips[0].y-0.12*sc), tips[1].clone().setY(tips[1].y-0.12*sc)] : tips;
+  return {g,tips:tipsAll,bands,pouch,fork:new THREE.Vector3(0,2.4*sc,0),sc};
+}
+
+/* ================= PARTIKEL & JEJAK ================= */
+const PN=700, pPos=new Float32Array(PN*3), pCol=new Float32Array(PN*3), pVel=new Float32Array(PN*3), pLife=new Float32Array(PN), pMax=new Float32Array(PN), pBase=new Float32Array(PN*3);
+for(let i=0;i<PN;i++) pPos[i*3+1]=-9999;
+const pGeo=new THREE.BufferGeometry();
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3)); pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:0.6,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+pts.frustumCulled=false; scene.add(pts);
+let pIdx=0; const _c=new THREE.Color();
+function emit(x,y,z,vx,vy,vz,hex,life,n=1,spread=1){
+  _c.set(hex);
+  for(let k=0;k<n;k++){ const i=pIdx; pIdx=(pIdx+1)%PN;
+    pPos[i*3]=x; pPos[i*3+1]=y; pPos[i*3+2]=z;
+    pVel[i*3]=vx+rand(-spread,spread); pVel[i*3+1]=vy+rand(-spread,spread); pVel[i*3+2]=vz+rand(-spread,spread);
+    pBase[i*3]=_c.r; pBase[i*3+1]=_c.g; pBase[i*3+2]=_c.b; pLife[i]=pMax[i]=life*rand(0.7,1.2); }
+}
+function updParticles(dt){
+  for(let i=0;i<PN;i++){ if(pLife[i]<=0) continue;
+    pLife[i]-=dt; const k=Math.max(0,pLife[i]/pMax[i]);
+    pPos[i*3]+=pVel[i*3]*dt; pPos[i*3+1]+=pVel[i*3+1]*dt; pPos[i*3+2]+=pVel[i*3+2]*dt;
+    pVel[i*3+1]-=1.5*dt;
+    pCol[i*3]=pBase[i*3]*k; pCol[i*3+1]=pBase[i*3+1]*k; pCol[i*3+2]=pBase[i*3+2]*k;
+    if(pLife[i]<=0) pPos[i*3+1]=-9999; }
+  pGeo.attributes.position.needsUpdate=true; pGeo.attributes.color.needsUpdate=true;
+}
+const TN=180, tPos=new Float32Array(TN*3);
+const tGeo=new THREE.BufferGeometry(); tGeo.setAttribute('position',new THREE.BufferAttribute(tPos,3));
+const trail=new THREE.Line(tGeo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.45}));
+trail.frustumCulled=false; scene.add(trail);
+let tCount=0, tTimer=0;
+function trailReset(){ tCount=0; tGeo.setDrawRange(0,0); }
+function trailPush(x,y,z){ tPos.copyWithin(3,0,(TN-1)*3); tPos[0]=x; tPos[1]=y; tPos[2]=z; tCount=Math.min(TN,tCount+1); tGeo.setDrawRange(0,tCount); tGeo.attributes.position.needsUpdate=true; }
+
+const PRE=26, prePos=new Float32Array(PRE*3);
+const preGeo=new THREE.BufferGeometry(); preGeo.setAttribute('position',new THREE.BufferAttribute(prePos,3));
+const preview=new THREE.Points(preGeo,new THREE.PointsMaterial({color:0xfacc15,size:0.4,map:dotTex,transparent:true,opacity:0.95,depthWrite:false}));
+preview.frustumCulled=false; preview.visible=false; scene.add(preview);
+
+/* ================= AUDIO ================= */
+let AC=null, master=null, rocketGain=null, windGain=null, noiseBuf=null;
+function audio(){
+  if(AC) return AC;
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=save.mute?0:0.55; master.connect(AC.destination);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const loop=(type,freq,gainNode)=>{ const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const f=AC.createBiquadFilter(); f.type=type; f.frequency.value=freq; s.connect(f).connect(gainNode).connect(master); s.start(); };
+    rocketGain=AC.createGain(); rocketGain.gain.value=0; loop('lowpass',700,rocketGain);
+    windGain=AC.createGain(); windGain.gain.value=0; loop('bandpass',900,windGain);
+  }catch(e){ AC=null; }
+  return AC;
+}
+function tone(f0,f1,dur,type='sine',vol=0.25){ const a=audio(); if(!a) return; const t=a.currentTime, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.05); }
+function burst(dur,freq,vol){ const a=audio(); if(!a) return; const t=a.currentTime, s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+  s.buffer=noiseBuf; f.type='bandpass'; f.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t+dur+0.05); }
+
+/* ================= STATE ================= */
+let state='garage', st=stats(), plane=null, sling=null;
+const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,theta:0,phi:0,alpha:0,m:1,fuel:0,rfuel:0,onGround:false,burning:false,impact:0,crashed:false};
+let flight={t:0,maxAlt:0,maxSpd:0,rings:0,ringCoins:0,rest:0,hits:0,crashes:0,won:false,orbitT:0,orbitSpd:0,orbitBonus:0,orbitDone:false};
+const aim={active:false,sx:0,sy:0,frac:0,ang:0.6,dx:Math.cos(0.6),dy:Math.sin(0.6)};
+let release={t:-1,from:new THREE.Vector3()};
+const keys={up:false,down:false,left:false,right:false,rocket:false}, btn={up:false,down:false,left:false,right:false,rocket:false};
+// joystick tak terlihat (layar sentuh): x = belok (−1..1), y = hidung (+1 = naik)
+const JOY={pid:-1,ox:0,oy:0,x:0,y:0}, RKT={pid:-1};
+let inputU=0, inputLR=0, acc=0, orbit=0, camLook=new THREE.Vector3(4,3,0), camDir=new THREE.Vector3(1,0,0), resultTimer=0, last=null, timeScale=1, shake=0;
+const H=1/240;
+
+function rebuildModels(){
+  st=stats();
+  if(plane) plane.group.removeFromParent();
+  if(sling) scene.remove(sling.g);
+  plane=buildPlane(st);
+  if(ORB.on){ orbitScene.add(plane.group); plane.group.scale.setScalar(ORB.k); } else scene.add(plane.group);
+  sling=buildSling(st);
+  restPose();
+  if(state==='garage') showroomPose();
+}
+// Di garasi pesawat dipajang terpisah dari ketapel supaya semua bagiannya kelihatan
+function showroomPose(){ plane.group.position.set(-3-2*st.size, 1.2+0.5*st.size, 0); plane.group.rotation.set(0,0,0.05); }
+function setView(){
+  if(state==='garage'){ if(innerWidth>760) camera.setViewOffset(innerWidth,innerHeight,Math.min(240,innerWidth*0.19),0,innerWidth,innerHeight); else camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.28,innerWidth,innerHeight); }
+  else camera.clearViewOffset();
+}
+function pouchPos(out){ const x=aim.frac*st.maxX; return out.set(sling.fork.x-aim.dx*x, sling.fork.y-aim.dy*x, 0); }
+function restPose(){
+  const pp=pouchPos(_w); pp.y=Math.max(pp.y,st.hb+0.1);
+  sling.pouch.position.copy(pp); sling.pouch.rotation.z=aim.ang;
+  plane.group.position.set(pp.x+aim.dx*0.55*st.size, Math.max(st.hb+0.05,pp.y+aim.dy*0.55*st.size), 0);
+  plane.group.rotation.set(0,0,aim.ang);
+  updBands();
+}
+function updBands(){ sling.bands.forEach((b,i)=>between(b,sling.tips[i],sling.pouch.position)); }
+function setAng(a){ aim.ang=a; aim.dx=Math.cos(a); aim.dy=Math.sin(a); }
+function newWind(){ const W=curLevel().wind; wind.base=Math.round(rand(-W,W)*10)/10; wind.cross=Math.round(rand(-W,W)*0.5*10)/10; wind.gust=rand(0.4,W*0.5); wind.ph=rand(0,6); }
+
+function show(id,on){ $(id).style.display=on?'block':'none'; }
+function releaseInputs(){ for(const k in keys) keys[k]=false; for(const k in btn) btn[k]=false; JOY.pid=-1; JOY.x=0; JOY.y=0; RKT.pid=-1; document.querySelectorAll('.pad button.on').forEach(b=>b.classList.remove('on')); }
+function setPads(on){ const show=on&&!TOUCH; $('padL').style.display=show?'flex':'none'; $('padR').style.display=on?'flex':'none'; if(!on) releaseInputs(); }
+let hintT=null;
+function hint(html,ms=0){ const h=$('hint'); h.innerHTML=html; h.style.display='block'; h.style.opacity=1; clearTimeout(hintT); if(ms) hintT=setTimeout(()=>{h.style.opacity=0;},ms); }
+
+/* ===== MODE ORBIT BUMI: dimensi terpisah (adegan sendiri, jarak dijeda) ===== */
+const SUN_ALT=5000;   // tinggi (m) pemicu orbit matahari (neraka, koin ×500)
+const ORB_ALT=1200;  // tinggi (m di atas tanah) pemicu mode orbit bumi
+const ORB={kind:'earth',R:760,dur:30,tilt:0.35,ang:0,left:0,lastSec:-1,mode:null,t:0,k:1,on:false,sw:false,s0:null};
+const TSW=0.7, TIN=1.4, TX=0.8, TOUT=1.4;           // waktu transisi masuk/keluar (detik)
+const orbitScene=new THREE.Scene();
+orbitScene.background=new THREE.Color(0x02030a);
+orbitScene.add(new THREE.HemisphereLight(0xbfdbfe,0x1e293b,0.8));
+const orbitSun=new THREE.DirectionalLight(0xffffff,1.4); orbitSun.position.set(900,400,900); orbitScene.add(orbitSun);
+const orbitCam=new THREE.PerspectiveCamera(50,1,1,20000); orbitCam.position.set(0,150,2100); orbitCam.lookAt(0,0,0);
+function makeEarthTex(){
+  const W=1024,H=512, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  const sea=g.createLinearGradient(0,0,0,H); sea.addColorStop(0,'#1d64ad'); sea.addColorStop(0.5,'#2f98d8'); sea.addColorStop(1,'#1c5ea3');
+  g.fillStyle=sea; g.fillRect(0,0,W,H);
+  let s=11; const r=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+  const land=['#6fae4f','#8cc25f','#b9a46a','#4f9a4a','#c9b07a'];
+  for(let i=0;i<70;i++){ g.fillStyle=land[(r()*land.length)|0]; g.beginPath(); const x=r()*W, y=H*0.12+r()*H*0.76, rr0=16+r()*40;
+    for(let k=0;k<8;k++){ const a=k/8*Math.PI*2, rr=rr0*(0.6+r()*0.7); g.lineTo(x+Math.cos(a)*rr*1.7, y+Math.sin(a)*rr*0.85); } g.closePath(); g.fill(); }
+  g.fillStyle='rgba(255,255,255,0.93)';
+  for(let i=0;i<36;i++){ const x=r()*W, y=r()*H; for(let k=0;k<4;k++){ g.beginPath(); g.ellipse(x+(r()-0.5)*44, y+(r()-0.5)*18, 14+r()*22, 8+r()*8, 0, 0, Math.PI*2); g.fill(); } }
+  g.fillStyle='#f1f8ff'; g.fillRect(0,0,W,22); g.fillRect(0,H-22,W,22);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const earthMesh=new THREE.Mesh(new THREE.SphereGeometry(600,64,48),new THREE.MeshLambertMaterial({map:makeEarthTex()}));
+orbitScene.add(earthMesh);
+const glowMat=new THREE.ShaderMaterial({
+  vertexShader:'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader:'varying vec3 vN; void main(){ float i=pow(0.72-dot(vN,vec3(0.0,0.0,1.0)),2.0); gl_FragColor=vec4(0.45,0.88,1.0,1.0)*clamp(i,0.0,1.0)*0.9; }',
+  side:THREE.BackSide, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false});
+const glowMesh=new THREE.Mesh(new THREE.SphereGeometry(650,64,48),glowMat); orbitScene.add(glowMesh);
+const sunGroup=new THREE.Group(); sunGroup.visible=false; orbitScene.add(sunGroup);
+{ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); const gr=g.createRadialGradient(128,128,40,128,128,128);
+  gr.addColorStop(0,'rgba(255,240,180,0.95)'); gr.addColorStop(0.35,'rgba(255,140,40,0.6)'); gr.addColorStop(1,'rgba(255,60,0,0)');
+  g.fillStyle=gr; g.fillRect(0,0,256,256);
+  const cor=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); cor.scale.set(1500,1500,1); sunGroup.add(cor); }
+sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(330,64,48),new THREE.MeshBasicMaterial({color:0xffa23a})));
+const oStarPos=new Float32Array(900*3);
+for(let i=0;i<900;i++){ const u=Math.random()*2-1, th=Math.random()*6.283, q=Math.sqrt(1-u*u), R=4000+Math.random()*3000; oStarPos[i*3]=R*q*Math.cos(th); oStarPos[i*3+1]=R*u; oStarPos[i*3+2]=R*q*Math.sin(th); }
+const oStarGeo=new THREE.BufferGeometry(); oStarGeo.setAttribute('position',new THREE.BufferAttribute(oStarPos,3));
+orbitScene.add(new THREE.Points(oStarGeo,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false})));
+/* ---- dekorasi orbit gaya kartun: jejak putus-putus, bintang berkilau, satelit, panah, hati, percikan bonus ---- */
+const rv=R=>{ const u=Math.random()*2-1, th=Math.random()*6.2832, q=Math.sqrt(1-u*u); return new THREE.Vector3(R*q*Math.cos(th),R*u,R*q*Math.sin(th)); };
+const SKY=new THREE.Group(); orbitScene.add(SKY);
+const sparkTex=col=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+  const gr=g.createRadialGradient(32,32,0,32,32,30); gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.22,col); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr; g.fillRect(0,0,64,64);
+  g.fillStyle='#ffffff'; g.beginPath(); g.moveTo(32,0); g.quadraticCurveTo(36,28,64,32); g.quadraticCurveTo(36,36,32,64); g.quadraticCurveTo(28,36,0,32); g.quadraticCurveTo(28,28,32,0); g.fill();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
+const heartTex=col=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle=col; g.beginPath(); g.moveTo(32,58); g.bezierCurveTo(-6,30,10,2,32,18); g.bezierCurveTo(54,2,70,30,32,58); g.fill(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
+const arrowTex=col=>{ const c=document.createElement('canvas'); c.width=256; c.height=64; const g=c.getContext('2d'); const gr=g.createLinearGradient(0,0,200,0); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(1,col); g.fillStyle=gr; g.fillRect(0,27,200,10); g.fillStyle=col; g.beginPath(); g.moveTo(256,32); g.lineTo(186,6); g.lineTo(196,32); g.lineTo(186,58); g.closePath(); g.fill(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
+const spr=(tex,sc)=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); s.scale.setScalar(sc); SKY.add(s); return s; };
+const SPK=[sparkTex('#fde68a'),sparkTex('#a5f3fc'),sparkTex('#fdba74')];
+const DECO={clk:0,dashes:[],twink:[],hearts:[],sats:[],arrows:[],oIdx:0};
+for(let i=0;i<48;i++){ const s=spr(SPK[i%3],60+Math.random()*70); s.position.copy(rv(3000+Math.random()*900)); DECO.twink.push({s,ph:Math.random()*6.28,f:1+Math.random()*2.5,b:s.scale.x}); }
+const HRT=[heartTex('#f9a8d4'),heartTex('#a5f3fc')];
+for(let i=0;i<7;i++){ const s=spr(HRT[i%2],44); s.position.set((Math.random()-0.5)*1800,-1200+Math.random()*2600,-600-Math.random()*1200); DECO.hearts.push({s,ph:Math.random()*6.28}); }
+for(let i=0;i<3;i++){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(14,14,22),new THREE.MeshBasicMaterial({color:0xe2e8f0})); const pm=new THREE.MeshBasicMaterial({color:0x60a5fa}); const p1=new THREE.Mesh(new THREE.BoxGeometry(44,2,14),pm), p2=p1.clone(); p1.position.x=36; p2.position.x=-36; g.add(body,p1,p2); SKY.add(g);
+  DECO.sats.push({g,R:1000+i*160,sp:0.05+0.02*i,ph:i*2.1,ct:Math.cos(0.5+i*0.4),sn:Math.sin(0.5+i*0.4)}); }
+for(let c=0;c<3;c++){ const base=rv(3300), pts=[]; for(let k=0;k<5;k++) pts.push(base.clone().add(rv(320)));
+  SKY.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xbfdbfe,transparent:true,opacity:0.45})));
+  pts.forEach(p=>spr(SPK[1],34).position.copy(p)); }
+const planet=new THREE.Mesh(new THREE.SphereGeometry(170,40,28),new THREE.MeshLambertMaterial({color:0xf9a8d4})); planet.position.set(-2700,800,-2500); SKY.add(planet);
+const pRing=new THREE.Mesh(new THREE.TorusGeometry(290,20,4,90),new THREE.MeshBasicMaterial({color:0xfde68a,transparent:true,opacity:0.75})); pRing.position.copy(planet.position); pRing.rotation.set(1.1,0.3,0); SKY.add(pRing);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(100,36,24),new THREE.MeshLambertMaterial({color:0xe2e8f0})); moon.position.set(2600,1200,-2000); SKY.add(moon);
+const ARW=[arrowTex('#fb923c'),arrowTex('#ffffff'),arrowTex('#5eead4')];
+for(let i=0;i<4;i++){ const s=spr(ARW[i%3],1); s.scale.set(280,70,1); DECO.arrows.push({s,p:rv(1600),v:rv(1).multiplyScalar(700),life:Math.random()*2.2}); }
+// jejak orbit putus-putus yang bergerak (teal searah pesawat, oranye berlawanan)
+const DASH=new THREE.BoxGeometry(1,1,1), TRAILS=[{c:0x5eeadf,R:ORB.R,ti:0.35,dir:1,n:44},{c:0xfb923c,R:ORB.R*1.14,ti:-0.25,dir:-1,n:40}];
+for(const T of TRAILS){ const mat=new THREE.MeshBasicMaterial({color:T.c,transparent:true,opacity:0.95,depthWrite:false}); const seg=2*Math.PI*T.R/T.n;
+  for(let i=0;i<T.n;i++){ const m=new THREE.Mesh(DASH,mat); m.scale.set(seg*0.55,4,4); orbitScene.add(m); DECO.dashes.push({m,T,i}); } }
+const _dT=new THREE.Vector3(), _dN=new THREE.Vector3(), _dZ=new THREE.Vector3(), _dM=new THREE.Matrix4();
+function placeDash(m,R,ti,a){ const ca=Math.cos(a), sa=Math.sin(a), ct=Math.cos(ti), sn=Math.sin(ti);
+  m.position.set(R*ca,R*sa*ct,R*sa*sn); _dT.set(-sa,ca*ct,ca*sn); _dN.set(ca,sa*ct,sa*sn); _dZ.crossVectors(_dT,_dN);
+  _dM.makeBasis(_dT,_dN,_dZ); m.quaternion.setFromRotationMatrix(_dM); }
+// percikan bintang (muncul tiap detik orbit, seperti bonus)
+const OPN=170, oPos=new Float32Array(OPN*3), oCol=new Float32Array(OPN*3), oVel=new Float32Array(OPN*3), oLife=new Float32Array(OPN);
+const oGeo=new THREE.BufferGeometry(); oGeo.setAttribute('position',new THREE.BufferAttribute(oPos,3)); oGeo.setAttribute('color',new THREE.BufferAttribute(oCol,3));
+orbitScene.add(new THREE.Points(oGeo,new THREE.PointsMaterial({size:18,vertexColors:true,map:sparkTex('#ffffff'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true})));
+const SPARK_COLS=[[0.98,0.8,0.2],[0.37,0.92,0.87],[0.98,0.58,0.24],[1,1,1]];
+function burstSpark(){ const o=plane.group.position;
+  for(let k=0;k<28;k++){ const i=DECO.oIdx; DECO.oIdx=(DECO.oIdx+1)%OPN; const v=rv(1), j=i*3;
+    oPos[j]=o.x; oPos[j+1]=o.y; oPos[j+2]=o.z; oVel[j]=v.x*180; oVel[j+1]=v.y*180; oVel[j+2]=v.z*180; oLife[i]=0.9;
+    const c=SPARK_COLS[k%4]; oCol[j]=c[0]; oCol[j+1]=c[1]; oCol[j+2]=c[2]; }
+  oGeo.attributes.position.needsUpdate=true; oGeo.attributes.color.needsUpdate=true; }
+function decoUpdate(dt){
+  const c=(DECO.clk+=dt);
+  for(const d of DECO.dashes) placeDash(d.m,d.T.R,d.T.ti,d.i/d.T.n*Math.PI*2+c*0.2*d.T.dir);
+  for(const t of DECO.twink){ const k=Math.sin(c*t.f+t.ph); t.s.scale.setScalar(t.b*(0.7+0.3*k)); t.s.material.opacity=0.6+0.4*k; }
+  for(const h of DECO.hearts){ h.s.position.y+=dt*12; if(h.s.position.y>1400) h.s.position.y=-1200; h.s.material.opacity=0.55+0.45*Math.sin(c*1.4+h.ph); }
+  for(const q of DECO.sats){ const a=c*q.sp+q.ph, ca=Math.cos(a), sa=Math.sin(a); q.g.position.set(q.R*ca,q.R*sa*q.ct,q.R*sa*q.sn); q.g.rotation.set(0,-a,0); }
+  for(const ar of DECO.arrows){ ar.life-=dt; if(ar.life<=0){ ar.p.copy(rv(1600)); ar.v.copy(rv(1)).multiplyScalar(700); ar.life=2.2; }
+    ar.p.addScaledVector(ar.v,dt); ar.s.position.copy(ar.p); ar.s.material.opacity=Math.min(1,ar.life*2)*0.9; ar.s.material.rotation=Math.atan2(ar.v.y,ar.v.x); }
+  const damp=Math.pow(0.9,dt*60);
+  for(let i=0;i<OPN;i++){ if(oLife[i]<=0) continue; oLife[i]-=dt; const j=i*3;
+    oPos[j]+=oVel[j]*dt; oPos[j+1]+=oVel[j+1]*dt; oPos[j+2]+=oVel[j+2]*dt; oVel[j]*=damp; oVel[j+1]*=damp; oVel[j+2]*=damp;
+    if(oLife[i]<=0) oPos[j+1]=-1e6; }
+  oGeo.attributes.position.needsUpdate=true;
+}
+const warp=document.createElement('div');
+warp.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(125,211,252,.45),#02030a 72%)';
+document.body.appendChild(warp);
+const orbCoin=document.createElement('div');
+orbCoin.style.cssText="position:fixed;top:22%;left:50%;transform:translateX(-50%);font:800 26px 'Sora',sans-serif;color:#fde047;text-shadow:0 0 14px rgba(250,204,21,.75);z-index:45;pointer-events:none;display:none;white-space:nowrap";
+document.body.appendChild(orbCoin);
+const _om=new THREE.Matrix4(), _ot=new THREE.Vector3(), _ou=new THREE.Vector3(), _oz=new THREE.Vector3();
+function measureLen(){
+  const g=plane.group, p=g.position.clone(), q=g.quaternion.clone(), s=g.scale.clone();
+  g.position.set(0,0,0); g.quaternion.identity(); g.scale.set(1,1,1); g.updateMatrixWorld(true);
+  const bb=new THREE.Box3().setFromObject(g);
+  g.position.copy(p); g.quaternion.copy(q); g.scale.copy(s); g.updateMatrixWorld(true);
+  return Math.max(0.01,bb.max.x-bb.min.x);
+}
+// posisi pesawat di lintasan orbit (hidung searah gerak, perut menghadap bumi)
+function placeOrbitPlane(){
+  const a=ORB.ang, ca=Math.cos(a), sa=Math.sin(a), ct=Math.cos(ORB.tilt), sn=Math.sin(ORB.tilt), R=ORB.R;
+  _ot.set(-sa, ca*ct, ca*sn); _ou.set(ca, sa*ct, sa*sn); _oz.crossVectors(_ot,_ou);
+  _om.makeBasis(_ot,_ou,_oz);
+  plane.group.position.set(R*ca, R*sa*ct, R*sa*sn);
+  plane.group.quaternion.setFromRotationMatrix(_om);
+}
+function toOrbitParent(){
+  ORB.on=true; orbitScene.add(plane.group); plane.group.scale.setScalar(ORB.k);
+  plane.flames.forEach(f=>f.visible=false); placeOrbitPlane();
+}
+function toMainParent(){
+  ORB.on=false; scene.add(plane.group); plane.group.scale.copy(ORB.s0);
+  plane.group.position.set(P.x,P.y,P.z);
+  const hv=Math.hypot(P.vx,P.vz), yaw=hv>0.3?Math.atan2(-P.vz,P.vx):0;
+  plane.group.rotation.set(P.phi,yaw,P.theta);
+}
+function orbitDist(){ return Math.max(1950, 900/(Math.tan(orbitCam.fov*Math.PI/360)*Math.min(camera.aspect,1))); }
+function enterOrbit(kind='earth'){
+  const sun=kind==='sun';
+  ORB.kind=kind; ORB.mode='enter'; ORB.t=0; ORB.left=ORB.dur; ORB.ang=0; ORB.sw=false; ORB.lastSec=-1;
+  earthMesh.visible=!sun; glowMesh.visible=!sun; sunGroup.visible=sun; orbitScene.background.set(sun?0x1f0604:0x02030a);
+  ORB.k=110/measureLen(); ORB.s0=plane.group.scale.clone();
+  flight.orbitT=ORB.dur; flight.orbitSpd=Math.max(0,P.vx); flight.orbitMul=sun?500:50;
+  flight.orbitBonus=Math.floor(flight.orbitSpd*ORB.dur*flight.orbitMul*coinMult());
+  tone(300,900,0.6,'sine',0.25);
+  hint(sun?'🔥 <b>NERAKA</b> — menuju orbit matahari!':'🌀 <b>Memasuki dimensi orbit…</b>',TIN*1000);
+}
+function beginExit(){
+  ORB.mode='exit'; ORB.t=0; ORB.sw=false;
+  tone(700,250,0.5,'sine',0.2);
+  hint('Orbit selesai • bonus orbit +'+flight.orbitBonus+' koin (dihitung saat mendarat)',3000);
+}
+function finishExit(){
+  ORB.mode=null; flight.orbitT=0;
+  hint('📏 Kembali ke penerbangan — jarak dihitung lagi',2500);
+}
+// dipanggil setiap frame selama mode orbit (fisika dan jarak berhenti)
+const _oC=new THREE.Vector3(), _oL=new THREE.Vector3(), _oW=new THREE.Vector3(), _oO=new THREE.Vector3();
+function orbitFrame(dt){
+  ORB.t+=dt; decoUpdate(dt);
+  const D=orbitDist(), eo=u=>1-Math.pow(1-u,3);
+  orbitCam.aspect=camera.aspect; orbitCam.updateProjectionMatrix();
+  let inOrb=true, ov=0, dolly=D, chase=0;
+  if(ORB.mode==='enter'){
+    if(ORB.t<TSW){ inOrb=false; ov=ORB.t/TSW; }
+    else { if(!ORB.sw){ ORB.sw=true; toOrbitParent(); }
+      const e=eo(Math.min(1,(ORB.t-TSW)/(TIN-TSW))); dolly=D*(2.2-1.2*e); chase=e; ov=1-e; }
+    if(ORB.t>=TIN){ ORB.mode='orbit'; ORB.t=0; ov=0; dolly=D; }
+  }
+  if(ORB.mode==='orbit'){ chase=1;
+    ORB.left-=dt; ORB.ang+=dt*Math.PI*2/ORB.dur;
+    placeOrbitPlane();
+    const left=Math.max(0,Math.ceil(ORB.left));
+    if(left!==ORB.lastSec){ ORB.lastSec=left; burstSpark(); const got=Math.floor(flight.orbitBonus*(ORB.dur-left)/ORB.dur); hint((ORB.kind==='sun'?'🔥 <b>ORBIT MATAHARI</b>':'🌍 <b>ORBIT BUMI</b>')+' — sisa '+left+' detik<br>✨ Bonus orbit +'+got+' koin'); }
+    if(ORB.left<=0) beginExit();
+  }
+  if(ORB.mode==='exit'){
+    if(ORB.t<TX){ const e=eo(ORB.t/TX); chase=1-e; ov=ORB.t/TX; }
+    else { if(!ORB.sw){ ORB.sw=true; toMainParent(); } inOrb=false; ov=1-(ORB.t-TX)/(TOUT-TX); }
+    if(ORB.t>=TOUT){ ov=0; finishExit(); }
+  }
+  if(ORB.on){ plane.flames.forEach(f=>f.visible=false); }
+  plane.props.forEach(pr=>{ if(pr.visible) pr.rotation.x+=dt*60; });
+  earthMesh.rotation.y+=dt*0.04;
+  if(inOrb){
+    // kamera mengikuti pesawat dari belakang-atas; bumi berputar di latar belakang
+    const ca=Math.cos(ORB.ang), sa=Math.sin(ORB.ang), ct=Math.cos(ORB.tilt), sn=Math.sin(ORB.tilt), pp=plane.group.position;
+    _oC.set(pp.x+ca*300+sa*420, pp.y+sa*ct*300-ca*ct*420+120, pp.z+sa*sn*300-ca*sn*420);
+    _oW.set(0,dolly*0.0714,dolly);
+    orbitCam.position.copy(_oW).lerp(_oC,chase);
+    _oO.set(0,0,0); _oL.copy(_oO).lerp(pp,chase);
+    orbitCam.lookAt(_oL);
+  }
+  orbCoin.style.display=ORB.mode==='orbit'?'block':'none';
+  if(ORB.mode==='orbit') orbCoin.textContent='🪙 +'+Math.floor(flight.orbitBonus*(ORB.dur-Math.max(0,ORB.left))/ORB.dur).toLocaleString('id-ID');
+  warp.style.opacity=Math.max(0,Math.min(1,ov)).toFixed(3);
+  renderer.render(inOrb?orbitScene:scene, inOrb?orbitCam:camera);
+}
+function enterAim(){
+  state='aim'; aim.active=false; aim.frac=0; setAng(0.6);
+  rebuildModels(); newWind(); resetWorld();
+  trailReset(); preview.visible=false; release.t=-1;
+  show('garage',false); show('result',false); $('btnGo').style.display='none';
+  $('hud').style.display='block'; $('topBtns').style.display='flex'; $('aimInfo').style.display='flex';
+  $('btnGarage').style.display='inline-block'; $('bFast').style.display='none'; $('bSkip').style.display='none';
+  setPads(false); setView();
+  hint('👆 Tarik layar ke <b>kiri-bawah</b> untuk menarik karet, lalu <b>lepas</b>. Makin jauh tarik, makin kencang.');
+  P.x=0;P.y=0;P.z=0;P.vx=P.vy=P.vz=0; flight.ringCoins=0;
+  updateHud(); updateAimInfo();
+}
+function launch(){
+  const v=launchSpeed(st,aim.frac);
+  P.x=plane.group.position.x; P.y=plane.group.position.y; P.z=0; P.vx=v*aim.dx; P.vy=v*aim.dy; P.vz=0;
+  P.theta=aim.ang; P.phi=0; P.m=st.mass; P.fuel=st.fuel; P.rfuel=st.rBurn; P.onGround=false; P.burning=false; P.crashed=false;
+  flight={t:0,maxAlt:0,maxSpd:v,rings:0,ringCoins:0,rest:0,hits:0,crashes:0,won:false,orbitT:0,orbitSpd:0,orbitBonus:0,orbitDone:false};
+  ORB.mode=null; ORB.on=false;
+  release.t=0; release.from.copy(sling.pouch.position);
+  acc=0; inputU=0; inputLR=0; state='flight'; preview.visible=false; camDir.set(1,0,0);
+  trailReset();
+  $('aimInfo').style.display='none'; $('btnGarage').style.display='none';
+  setPads(true); $('bRocket').style.display=save.rocket>0?'block':'none';
+  $('bFast').style.display='inline-block'; $('bSkip').style.display='none';
+  hint(TOUCH ? 'Geser <b>kiri layar</b>: belok & hidung'+(save.rocket>0?' • tekan 🚀 kanan bawah':'')
+             : '◀ ▶ / A D: belok hindari rintangan • ▲ ▼ / W S: hidung'+(save.rocket>0?' • tahan 🚀 / SPASI: roket':''), 5000);
+  tone(160,50,0.35,'triangle',0.35); burst(0.5,1400,0.25*aim.frac+0.05);
+  liveFx=[]; P.lm=1; for(const fx of liveQueue.splice(0)) startFx(fx,true);
+}
+function bounceOff(o){
+  let nx=0,nz=0;
+  if(o.type==='col'){ const dx=P.x-o.x, dz=P.z-o.z, d=Math.hypot(dx,dz)||1, rr=o.r+st.pr+0.05; nx=dx/d; nz=dz/d; P.x=o.x+nx*rr; P.z=o.z+nz*rr; }
+  else if(Math.abs(P.x-o.x)/o.hx > Math.abs(P.z-o.z)/o.hz){ nx=P.x<o.x?-1:1; P.x=o.x+nx*(o.hx+st.pr+0.05); }
+  else { nz=P.z<o.z?-1:1; P.z=o.z+nz*(o.hz+st.pr+0.05); }
+  const vn=P.vx*nx+P.vz*nz; if(vn<0){ P.vx-=1.5*vn*nx; P.vz-=1.5*vn*nz; }
+  P.vy=Math.max(P.vy,3);
+  shake=0.3; burst(0.3,160,0.5); tone(600,900,0.25,'triangle',0.2);
+  hint('💫 Mantul! (tahan banting)',1500);
+}
+function crashInto(o){
+  if(CHT.god){ bounceOff(o); return; }
+  P.crashed=true; flight.crashes++;
+  if(o.type==='col'){ const dx=P.x-o.x, dz=P.z-o.z, d=Math.hypot(dx,dz)||1, rr=o.r+st.pr+0.05; P.x=o.x+dx/d*rr; P.z=o.z+dz/d*rr; }
+  else { if(Math.abs(P.x-o.x)/o.hx > Math.abs(P.z-o.z)/o.hz) P.x=o.x+(P.x<o.x?-1:1)*(o.hx+st.pr+0.05); else P.z=o.z+(P.z<o.z?-1:1)*(o.hz+st.pr+0.05); }
+  P.vx=-Math.sign(P.vx)*Math.min(4,Math.abs(P.vx)*0.15); P.vz*=0.3; P.vy=Math.min(P.vy,0)-1; P.fuel=0; P.rfuel=0;
+  shake=0.6; burst(0.5,220,0.6); tone(200,40,0.5,'sawtooth',0.2);
+  emit(P.x,P.y,P.z,0,2,0,0xff7a45,0.9,40,5); emit(P.x,P.y,P.z,0,1,0,0x777777,1.5,30,3);
+  $('flash').style.opacity=1; setTimeout(()=>$('flash').style.opacity=0,180);
+  hint('💥 Nabrak! Mesin mati — pesawat jatuh. Lain kali belok lebih awal.',3000);
+}
+function endFlight(){
+  if(state!=='flight') return;
+  state='landed'; resultTimer=0.9; liveFx=[]; P.lm=1;
+  const lvIdx=save.level-1, L=curLevel(), dist=Math.max(0,P.x), mult=coinMult();
+  const dCoins=Math.floor(dist*mult), orbitExtra=flight.orbitBonus||0, earned=dCoins+flight.ringCoins+orbitExtra;
+  flight.orbitT=0;
+  const won=!FREE.on&&(flight.won||dist>=L.target), record=!FREE.on&&dist>save.best[lvIdx];
+  save.coins+=earned; save.flights++; save.total+=dist; if(record) save.best[lvIdx]=dist;
+  last={dist,dCoins,earned,record,won,mult,level:save.level,L,final:false};
+  if(won){
+    save.cleared++;
+    if(save.level<LEVELS.length) save.level++; else { save.level=1; last.final=true; save.best=[...DEF.best]; save.freeOK=true; }
+    save.wing=1; save.sling=1; save.prop=0; save.rocket=0;
+    tone(523,1046,0.5,'square',0.15); setTimeout(()=>tone(659,1318,0.6,'square',0.15),180);
+  }
+  persist();
+  setPads(false); $('bFast').style.display='none'; $('bSkip').style.display='none';
+  if(rocketGain) rocketGain.gain.value=0;
+}
+function showResult(){
+  state='result';
+  const r=last, B=BODIES[r.L.plane-1];
+  const tips=[
+    'Sudut 30–45° biasanya paling jauh. Angin depan? Coba sedikit lebih rendah.',
+    'Masuk kolom thermal (kolom kuning samar) = naik gratis tanpa bahan bakar.',
+    'Tarik hidung terlalu tinggi = STALL. Lift hilang, pesawat jatuh.',
+    'Belok bikin pesawat miring — lift terbagi, jadi sedikit turun. Belok secukupnya.',
+    'Cuma punya sayap kiri? Pesawat miring ke kanan — tahan ◀ untuk mengimbangi.',
+    'Belum ada ekor = pesawat mengangguk-angguk. Upgrade sayap sampai ekor terpasang!',
+    'Roket paling efektif dipakai saat kecepatan mulai turun, bukan di awal.',
+    'Angin samping menggeser pesawat — koreksi pakai ◀ ▶ biar tetap di jalur.',
+  ];
+  let body='';
+  if(r.won){
+    const next=LEVELS[save.level-1], nb=BODIES[next.plane-1];
+    body=`<span class="rec">LEVEL ${r.level} SELESAI!</span><h2>🏆 ${r.L.name}</h2><div class="dist">${fmt(r.dist)} m</div>
+      <div class="win">Bonus koin <b>×2 permanen</b> — sekarang <b>×${fmt(coinMult()*10)/10}</b> per meter.<br>
+      ${r.final?'🎉 <b>Semua 7 level tamat!</b> Main lagi dari Level 1 — bonus terus berlipat.':`Level berikutnya: <b>${ICON(next.plane)} ${nb.name}</b> — ${next.name}, finish ${fmt(next.target)} m.`}<br>
+      <span style="color:#fde68a">Sayap, baling-baling, ketapel & roket kembali ke awal (bodi saja). Koin & Bonus Koin tetap.</span></div>`;
+  } else {
+    body=`${r.record?'<span class="rec">REKOR LEVEL!</span>':`<span class="kick" style="justify-content:center">LEVEL ${r.level} • ${ICON(r.L.plane)} ${B.name}</span>`}
+      <h2>${BIOMES[biomeAt(r.dist)].name}</h2><div class="dist">${fmt(r.dist)} m</div>
+      <div class="miss">Kurang ${fmt(r.L.target-r.dist)} m lagi ke finish (${fmt(r.L.target)} m)</div>`;
+  }
+  $('result').innerHTML=`${body}
+    <div class="rows">
+      <div><span>Tinggi • Kecepatan maks</span><b class="mono">${fmt(flight.maxAlt)} m • ${fmt(flight.maxSpd*3.6)} km/j</b></div>
+      <div><span>Jarak × bonus ×${fmt(r.mult*10)/10}</span><b class="mono">${fmt(r.dCoins)} 🪙</b></div>
+      <div><span>Koin (${flight.rings})</span><b class="mono">${fmt(flight.ringCoins)} 🪙</b></div>
+      ${flight.crashes?`<div><span>Tabrakan keras</span><b class="mono">${flight.crashes}</b></div>`:''}
+      ${flight.hits?`<div><span>Balon / burung kena</span><b class="mono">${flight.hits}</b></div>`:''}
+    </div>
+    <div class="earn">+${fmt(r.earned)} koin</div>
+    <div class="acts">${r.won?`<button class="btn y" id="rGarage">🔧 Garasi Level ${save.level} ▶</button>`:`<button class="btn y" id="rAgain">🔁 Coba Lagi</button><button class="btn" id="rGarage">🔧 Upgrade</button>`}</div>
+    <div class="tip">💡 ${tips[Math.floor(Math.random()*tips.length)]}</div>`;
+  show('result',true);
+  if($('rAgain')) $('rAgain').onclick=enterAim;
+  $('rGarage').onclick=openGarage;
+}
+
+/* ================= GARASI ================= */
+function openGarage(){
+  state='garage'; show('result',false); $('hud').style.display='none'; $('aimInfo').style.display='none';
+  setPads(false); $('hint').style.display='none'; $('topBtns').style.display='none';
+  aim.frac=0; setAng(0.35); rebuildModels(); resetWorld(); preview.visible=false; trailReset();
+  renderGarage(); show('garage',true); $('btnGo').style.display='block'; setView();
+}
+function lvBar(l,max){ return `<div class="lv">${Array.from({length:max},(_,i)=>`<i class="${i<l?'f':''}"></i>`).join('')}</div>`; }
+function renderGarage(){
+  const s=stats(), c=save.coins, L=curLevel(), B=s.B, best=save.best[save.level-1];
+  const pList = PARTS.prop;
+  const ups=[
+    {k:'wing',  ic:'🪶', n:'Sayap & Ekor', l:save.wing-1, max:9,  now:PARTS.wing[save.wing-1], next:PARTS.wing[save.wing]},
+    {k:'prop',  ic:L.plane>=6?'🔥':'🌀', n:L.plane>=6?'Mesin Jet':'Baling-baling', l:save.prop, max:10, now:pList[save.prop], next:pList[save.prop+1]},
+    {k:'sling', ic:'🎯', n:'Ketapel',      l:save.sling-1,max:9,  now:PARTS.sling[save.sling-1], next:PARTS.sling[save.sling]},
+    {k:'rocket',ic:'🚀', n:'Booster Roket',l:save.rocket, max:10, now:PARTS.rocket[save.rocket], next:PARTS.rocket[save.rocket+1]},
+  ];
+  const warns=[];
+  if(save.wing<2) warns.push('Belum ada sayap — pesawat hampir tidak punya gaya angkat.');
+  else if(save.wing===2) warns.push('Cuma sayap kiri — pesawat miring ke kanan.');
+  if(save.wing<4) warns.push('Belum ada ekor — pesawat mengangguk-angguk, susah stabil.');
+  else if(save.wing<5) warns.push('Belum ada sirip tegak — pesawat melenceng ke samping.');
+  $('garage').innerHTML=`
+    <div class="head"><div class="logo"><div class="ic">✈</div><div><b>PLANE LAUNCH 3D</b><span>FISIKA NYATA • TANPA IKLAN</span></div></div><div class="wallet">${fmt(c)} 🪙</div></div>
+    <div class="lvcard">
+      <div class="top"><div class="em">${ICON(L.plane)}</div><div><small>LEVEL ${save.level} / ${LEVELS.length}</small><h3>${L.name}</h3><p>Pesawat: <b>${B.name}</b> • Finish <b>${fmt(L.target)} m</b></p></div></div>
+      <div class="road">${LEVELS.map((lv,i)=>`<span class="${i+1<save.level?'done':i+1===save.level?'cur':'lock'}" title="Level ${i+1}">${ICON(lv.plane)}</span>`).join('')}</div>
+      <div class="chips">${L.biomes.map(b=>`<span>${BIOMES[b].name}</span>`).join('')}<span>💨 Angin s/d ${L.wind} m/s</span><span>🏁 Rekor: ${fmt(best)} m</span><span>🪙 Bonus ×${fmt(coinMult()*10)/10}</span></div>
+    </div>
+    <div class="sec"><div class="kick">UPGRADE PESAWAT</div>
+      <div class="note">⚠ Upgrade ini <b>reset ke awal</b> (bodi saja) setiap pindah level. Tiap upgrade menambah bagian fisik baru.</div>
+      ${warns.map(w=>`<div class="warn">• ${w}</div>`).join('')}
+      <div class="ups">${ups.map(u=>{ const maxed=u.l>=u.max, price=PRICE[u.k](save[u.k]);
+        return `<div class="up"><div class="t"><h4>${u.ic} ${u.n}</h4>${maxed?'<span class="tag on">MAX</span>':`<button class="btn y" data-k="${u.k}" ${c<price?'disabled':''}>Upgrade ${fmt(price)} 🪙</button>`}</div>
+        <p>Sekarang: <b style="color:#fff">${u.now}</b></p>${maxed?'':`<div class="nx">Berikutnya: + ${u.next}</div>`}${lvBar(u.l,u.max)}<div class="lvt mono">LEVEL ${u.l} / ${u.max}</div></div>`; }).join('')}
+      <div class="up keep"><div class="t"><h4>🪙 Bonus Koin</h4><button class="btn y" data-k="bonus" ${c<PRICE.bonus(save.bonus)?'disabled':''}>Upgrade ${fmt(PRICE.bonus(save.bonus))} 🪙</button></div>
+        <p>Pengali koin per meter +0,3 tiap level. <b>Tanpa batas</b> & <b>tidak reset</b>. Tiap map selesai, total bonus dikali 2.</p>
+        <div class="lvt mono">LEVEL ${save.bonus} • ∞ • TOTAL ×${fmt(coinMult()*10)/10}</div></div>
+      </div></div>
+    <div class="sec"><div class="kick">DATA FISIKA PESAWAT</div><div class="statsgrid">
+      <div class="sg"><span>MASSA</span><b>${s.mass.toFixed(2)} kg</b></div>
+      <div class="sg"><span>LUAS SAYAP</span><b>${s.S.toFixed(2)} m²</b></div>
+      <div class="sg"><span>RASIO LUNCUR MAKS</span><b>${ldMax(s).toFixed(1)} : 1</b></div>
+      <div class="sg"><span>LAJU LEPAS MAKS</span><b>${fmt(launchSpeed(s,1)*3.6)} km/j</b></div>
+      <div class="sg"><span>MESIN</span><b>${s.thrust?`${s.thrust.toFixed(1)} N · ${s.fuel.toFixed(1)} s`:'—'}</b></div>
+      <div class="sg"><span>ROKET</span><b>${s.rThrust?`${fmt(s.rThrust)} N · ${s.rBurn.toFixed(1)} s`:'—'}</b></div>
+    </div>
+    <div class="phys"><b>Fisika tiap 1/240 detik:</b> gravitasi, gaya angkat (½ρv²·S·C<sub>L</sub>) yang ikut miring saat belok, hambatan parasit + induksi, <b>stall</b> di sudut serang &gt; 14°, angin depan/samping & hembusan, <b>thermal</b>, udara menipis di ketinggian, massa roket berkurang, stabilitas dari ekor & sirip, serta pantulan & gesekan (rumput, pasir, aspal, air).</div></div>
+    <div class="noads"><span>✕ Iklan video</span><span>✕ "Tonton iklan x2"</span><span>✕ Timer energi</span><span>✕ Pay-to-win</span></div>
+    <div class="noads" style="margin-top:8px"><span style="border-color:var(--line);color:var(--muted)">Map selesai: ${fmt(save.cleared)}</span><span style="border-color:var(--line);color:var(--muted)">Penerbangan: ${fmt(save.flights)}</span><span style="border-color:var(--line);color:var(--muted)">Total: ${fmt(save.total)} m</span></div>
+    ${save.freeOK?`<div class="sec freeBox"><div class="kick">🎮 MODE BEBAS</div>
+      <div class="note">Terbuka setelah menamatkan level 7. Pilih lokasi & pesawat sendiri. Jarak & koin tetap dihitung, progres karier tidak berubah.</div>
+      <div class="fsel"><label>Lokasi<select id="fLoc">${LEVELS.map((lv,i)=>`<option value="${i+1}" ${FREE.loc===i+1?'selected':''}>${lv.name}</option>`).join('')}</select></label>
+      <label>Pesawat<select id="fPl">${BODIES.map((B,i)=>`<option value="${i+1}" ${FREE.plane===i+1?'selected':''}>${B.name}</option>`).join('')}</select></label></div>
+      <button class="btn y" id="fOn">${FREE.on?'⏹ Kembali ke karier':'▶ Mulai mode bebas'}</button></div>`:''}
+    <button class="reset" id="gReset">Reset semua progress</button>`;
+}
+$('garage').addEventListener('change',e=>{
+  if(e.target.id==='fLoc'){ FREE.loc=+e.target.value; resetWorld(); renderGarage(); }
+  else if(e.target.id==='fPl'){ FREE.plane=+e.target.value; rebuildModels(); renderGarage(); }
+});
+$('garage').addEventListener('click',e=>{
+  if(e.target.id==='fOn'){ FREE.on=!FREE.on; resetWorld(); rebuildModels(); renderGarage(); return; }
+  if(e.target.id==='gReset'){ if(confirm('Hapus semua progress (koin, level, upgrade)?')){ save={...DEF,best:[...DEF.best],mute:save.mute}; FREE.on=false; persist(); rebuildModels(); resetWorld(); renderGarage(); } return; }
+  if(e.target.closest('.logo .ic')){ const now=performance.now(); logoTaps=(now-logoLast<3000)?logoTaps+1:1; logoLast=now;
+    if(logoTaps>=10){ logoTaps=0; renderCheatPanel(); cheatPanel.style.display='flex'; hint('🧪 Panel cheat dibuka',1500); } return; }
+  const rs=e.target.closest('.road span');
+  if(rs){ const idx=[...rs.parentNode.children].indexOf(rs)+1;
+    if(CHT.unlock){ save.level=idx; persist(); resetWorld(); }
+    if(CHT.free){ CHT.pick=idx; }
+    if(CHT.unlock||CHT.free){ rebuildModels(); renderGarage(); }
+    return; }
+  const b=e.target.closest('[data-k]'); if(!b||b.disabled) return;
+  const k=b.dataset.k, p=PRICE[k](save[k]), cap={wing:10,sling:10,prop:10,rocket:10,bonus:Infinity}[k];
+  if((CHT.money||save.coins>=p) && save[k]<cap){ if(!CHT.money) save.coins-=p; save[k]++; tone(500,1000,0.2,'square',0.12); }
+  persist(); rebuildModels(); renderGarage();
+});
+$('btnGo').onclick=()=>{ audio(); enterAim(); };
+$('btnGarage').onclick=()=>{ if(state==='aim'||state==='result') openGarage(); };
+$('btnMute').onclick=()=>{ save.mute=!save.mute; persist(); $('btnMute').textContent=save.mute?'🔇':'🔊'; if(master) master.gain.value=save.mute?0:0.55; };
+$('btnMute').textContent=save.mute?'🔇':'🔊';
+$('bSkip').onclick=()=>endFlight();
+$('bFast').onclick=()=>{ timeScale=timeScale===1?2:timeScale===2?4:1; $('bFast').textContent='⏩ '+timeScale+'×'; };
+
+/* ================= INPUT ================= */
+canvas.addEventListener('pointerdown',e=>{
+  const a=audio(); if(a&&a.state==='suspended') a.resume();
+  if(state!=='aim' || aim.active) return;   // jari kedua diabaikan
+  aim.active=true; aim.pid=e.pointerId; aim.sx=e.clientX; aim.sy=e.clientY; try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(state!=='aim'||!aim.active||e.pointerId!==aim.pid) return;
+  const dx=e.clientX-aim.sx, dy=e.clientY-aim.sy, len=Math.hypot(dx,dy);
+  aim.frac=clamp(len/(0.32*Math.min(innerWidth,innerHeight)),0,anyCheat()?Infinity:1);
+  if(len>6){ let ang=Math.atan2(dy,-dx); if(-dx<0) ang = dy>0?1.3:-0.1; setAng(clamp(ang,-0.1,1.3)); }
+  restPose(); updateAimInfo(); updatePreview();
+});
+const pointerEnd=(e,cancel)=>{
+  if(state!=='aim'||!aim.active||e.pointerId!==aim.pid) return; aim.active=false;
+  if(aim.frac>0.08 && !cancel) launch(); else { aim.frac=0; restPose(); preview.visible=false; updateAimInfo(); }
+};
+// pointercancel (mis. notifikasi / gestur sistem di HP) = batal, bukan meluncur
+canvas.addEventListener('pointerup',e=>pointerEnd(e,false)); canvas.addEventListener('pointercancel',e=>pointerEnd(e,true));
+// kontrol sentuh tak terlihat (Android): geser di sisi kiri layar, tahan di sisi kanan untuk roket
+const JOY_R=70, JOY_RY=40, JOY_DZ=10;   // jarak geser penuh horizontal & vertikal (px) & zona mati
+const PITCH_GAIN=TOUCH?1.5:1;            // kontrol hidung naik-turun di layar sentuh lebih responsif
+const LR_GAIN=2.2;                       // kontrol belok kiri-kanan lebih lincah
+const joyAxis=(v,R=JOY_R)=>{ const a=Math.abs(v); if(a<JOY_DZ) return 0; return clamp(Math.sign(v)*(a-JOY_DZ)/(R-JOY_DZ),-1,1); };
+canvas.addEventListener('pointerdown',e=>{
+  if(!TOUCH || state!=='flight') return;
+  if(e.clientX<innerWidth*0.5){
+    if(JOY.pid!==-1) return;
+    JOY.pid=e.pointerId; JOY.ox=e.clientX; JOY.oy=e.clientY; JOY.x=0; JOY.y=0;
+  } else {
+    if(RKT.pid!==-1) return;
+    RKT.pid=e.pointerId; btn.rocket=true;
+  }
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerId!==JOY.pid) return;
+  JOY.x=joyAxis(e.clientX-JOY.ox); JOY.y=-joyAxis(e.clientY-JOY.oy,JOY_RY);
+});
+const joyEnd=e=>{
+  if(e.pointerId===JOY.pid){ JOY.pid=-1; JOY.x=0; JOY.y=0; }
+  if(e.pointerId===RKT.pid){ RKT.pid=-1; btn.rocket=false; }
+};
+canvas.addEventListener('pointerup',joyEnd); canvas.addEventListener('pointercancel',joyEnd); canvas.addEventListener('lostpointercapture',joyEnd);
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>{ if(!e.target.closest('input,select,textarea')) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(!e.target.closest('#garage,#result,#cheatPanel')) e.preventDefault(); },{passive:false});
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseInputs(); });
+
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'rocket'};
+let kbuf='';
+const kh=s=>[...s].reduce((a,c)=>(Math.imul(a,131)+c.charCodeAt(0)+7)>>>0,2166136261);
+// cheat roket: ketik isilop (kapan saja saat bermain) → roket penuh
+let cbuf='';
+addEventListener('keydown',e=>{
+  if(e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
+  if(!e.key || e.key.length!==1) return;
+  cbuf=(cbuf+e.key.toLowerCase()).slice(-6);
+  if(kh(cbuf)===1917597083){ cbuf=''; save.rocket=10; persist();
+    if(state==='aim') rebuildModels();
+    else if(state==='flight'){ rebuildModels(); P.rfuel=st.rBurn; $('bRocket').style.display='block'; hint('🚀 Roket penuh!',2000); }
+    else if(state==='garage') renderGarage(); }
+});
+addEventListener('keydown',e=>{
+  if(e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
+  const k=KEYMAP[e.code]; if(k){ keys[k]=true; if(state==='flight'||k==='rocket') e.preventDefault(); }
+  if(e.code==='Enter' && state==='result' && $('rAgain')) enterAim();
+  if(state==='garage' && e.key && e.key.length===1){
+    kbuf=(kbuf+e.key.toLowerCase()).slice(-9);
+    if(kh(kbuf.slice(-7))===1058875322){ kbuf=''; save.coins+=1000000; persist(); renderGarage(); }
+    else if(kh(kbuf)===196870937){ kbuf=''; if(save.level<LEVELS.length){ save.level++; save.wing=1; save.sling=1; save.prop=0; save.rocket=0; persist(); renderGarage(); } }
+  }
+});
+// cheat tambahan: ketik nama cheat (di akhir ketikan), dibatasi sesuai keadaan permainan
+let tbuf='';
+const CHEAT_STATE={moneyrain:['garage'],bukainaja:['garage'],freefly:['garage'],turboaja:['flight'],tahanbanting:['flight'],antijatuh:['flight'],sampai:['flight'],dewa:['aim'],santai:['flight'],gedein:['garage','flight'],kecilin:['garage','flight']};
+function applyCheat(name){
+  switch(name){
+    case 'moneyrain': CHT.money=!CHT.money;
+      if(CHT.money){ CHT.coinsBefore=save.coins; save.coins=999999999; }
+      else { save.coins=CHT.coinsBefore+Math.max(0,save.coins-999999999); }
+      renderGarage(); break;
+    case 'bukainaja': CHT.unlock=true; CHT.x2=true; renderGarage(); break;
+    case 'freefly': CHT.free=!CHT.free; if(!CHT.free) CHT.pick=0; rebuildModels(); renderGarage(); break;
+    case 'turboaja': CHT.turbo=!CHT.turbo;
+      if(CHT.turbo && save.rocket<1){ save.rocket=10; rebuildModels(); }
+      P.rfuel=st.rBurn; $('bRocket').style.display=save.rocket>0?'block':'none'; break;
+    case 'tahanbanting': CHT.god=!CHT.god; break;
+    case 'antijatuh': CHT.stall=!CHT.stall; break;
+    case 'sampai': if(P.x<curLevel().target-50) P.x=curLevel().target-50; break;
+    case 'dewa': CHT.dewa=!CHT.dewa; break;
+    case 'santai': CHT.santai=!CHT.santai; break;
+    case 'gedein': CHT.size=CHT.size===2?1:2; rebuildModels(); if(state==='garage') renderGarage(); break;
+    case 'kecilin': CHT.size=CHT.size===0.5?1:0.5; rebuildModels(); if(state==='garage') renderGarage(); break;
+  }
+  persist();
+  const onOff={moneyrain:CHT.money,freefly:CHT.free,turboaja:CHT.turbo,tahanbanting:CHT.god,antijatuh:CHT.stall,dewa:CHT.dewa,santai:CHT.santai,gedein:CHT.size===2,kecilin:CHT.size===0.5}[name];
+  if(state!=='garage') hint('🧪 '+name+(onOff===undefined?' aktif':onOff?' — AKTIF':' — MATI'),2200);
+}
+addEventListener('keydown',e=>{
+  if(e.target && e.target.closest && e.target.closest('input,select,textarea')) return;
+  if(!e.key || e.key.length!==1) return;
+  tbuf=(tbuf+e.key.toLowerCase()).slice(-12);
+  for(const name in CHEAT_STATE){
+    if(!tbuf.endsWith(name)) continue;
+    tbuf='';
+    if(CHEAT_STATE[name].includes(state)) applyCheat(name);
+    return;
+  }
+});
+// panel cheat di garasi (buka dengan 10 kali tekan logo pesawat kuning)
+let logoTaps=0, logoLast=0;
+const CHEAT_ON={moneyrain:()=>CHT.money,bukainaja:()=>CHT.unlock,freefly:()=>CHT.free,turboaja:()=>CHT.turbo,tahanbanting:()=>CHT.god,antijatuh:()=>CHT.stall,dewa:()=>CHT.dewa,santai:()=>CHT.santai,gedein:()=>CHT.size===2,kecilin:()=>CHT.size===0.5};
+function cheatSet(name,on){
+  if(name==='bukainaja'){ if(on) applyCheat(name); else { CHT.unlock=false; CHT.x2=false; persist(); renderGarage(); } return; }
+  if(CHEAT_ON[name]()!==on) applyCheat(name);
+}
+function runOnce(n){
+  if(n==='aezakmi') save.coins+=1000000;
+  else if(n==='saysaysay'){ if(save.level<LEVELS.length){ save.level++; save.wing=1; save.sling=1; save.prop=0; save.rocket=0; } }
+  else if(n==='isilop'){ save.rocket=10; rebuildModels(); if(state==='flight'){ P.rfuel=st.rBurn; $('bRocket').style.display='block'; } }
+  else if(n==='sampai') applyCheat('sampai');
+  persist(); if(state==='garage') renderGarage();
+}
+const CHEAT_PANEL=[
+  {n:'aezakmi',t:'Tambah 1.000.000 koin',d:'sekali tekan',once:1},
+  {n:'saysaysay',t:'Langsung naik level',d:'sekali tekan',once:1},
+  {n:'moneyrain',t:'Uang unlimited',d:'centang = aktif, hapus centang = mati'},
+  {n:'bukainaja',t:'Buka semua level + koin ×2',d:'centang = aktif'},
+  {n:'freefly',t:'Bebas pilih semua pesawat',d:'Paper sampai Jet'},
+  {n:'isilop',t:'Roket penuh',d:'sekali tekan (roket juga saat terbang)',once:1},
+  {n:'turboaja',t:'Turbo / roket tanpa batas',d:'centang = aktif saat terbang'},
+  {n:'tahanbanting',t:'God mode',d:'nabrak cuma mantul'},
+  {n:'antijatuh',t:'Anti stall',d:'hidung ditarik 90° tetap terbang'},
+  {n:'sampai',t:'Teleport 50 m sebelum finish',d:'sekali tekan, hanya saat terbang',once:1,flight:1},
+  {n:'dewa',t:'Ketapel dewa',d:'laju lepas 3×'},
+  {n:'santai',t:'Slow motion',d:'waktu 0,3×'},
+  {n:'gedein',t:'Pesawat 2× lebih besar',d:'garasi & terbang'},
+  {n:'kecilin',t:'Pesawat mini',d:'garasi & terbang'}
+];
+const cheatPanel=document.createElement('div'); cheatPanel.id='cheatPanel'; document.body.appendChild(cheatPanel);
+function renderCheatPanel(){
+  const rows=CHEAT_PANEL.map(c=>{ const dis=!!(c.flight&&state!=='flight'); const on=!c.once&&CHEAT_ON[c.n]();
+    return `<label class="${dis?'dis':''}"><input type="checkbox" data-c="${c.n}"${on?' checked':''}${dis?' disabled':''}><div><b>${c.t}</b><small>${c.d}</small></div></label>`; }).join('');
+  cheatPanel.innerHTML=`<div class="cp"><h3>🧪 Cheat</h3><div class="sub">CENTANG UNTUK MENGAKTIFKAN</div>${rows}<button class="x" id="cpClose">Tutup</button></div>`;
+}
+cheatPanel.addEventListener('change',e=>{
+  const i=e.target; if(!i.dataset || !i.dataset.c) return;
+  const c=CHEAT_PANEL.find(x=>x.n===i.dataset.c); if(!c) return;
+  if(c.once) runOnce(c.n); else cheatSet(c.n,i.checked);
+  renderCheatPanel();
+});
+cheatPanel.addEventListener('click',e=>{ if(e.target.id==='cpClose' || e.target===cheatPanel) cheatPanel.style.display='none'; });
+addEventListener('keyup',e=>{ const k=KEYMAP[e.code]; if(k) keys[k]=false; });
+addEventListener('blur',releaseInputs);
+for(const [id,k] of [['bUp','up'],['bDown','down'],['bLeft','left'],['bRight','right'],['bRocket','rocket']]){
+  const el=$(id);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{ btn[k]=true; el.classList.add('on'); try{ el.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
+  const off=()=>{ btn[k]=false; el.classList.remove('on'); };
+  el.addEventListener('pointerup',off); el.addEventListener('pointercancel',off); el.addEventListener('lostpointercapture',off);
+}
+
+
+/* ================= LIVE TIKTOK: gift → daya angkat & kecepatan ================= */
+const LIVE_KEY='planeLaunch3d.live';
+const LIVE_DEF={ ws:'', match:'floor',
+  up:[ {n:'Rose',c:1,l:5,s:5,d:6}, {n:'Rosa',c:10,l:12,s:10,d:8}, {n:'Paper Crane',c:99,l:25,s:20,d:10}, {n:'Corgi',c:299,l:50,s:35,d:12}, {n:'Galaxy',c:1000,l:100,s:60,d:15} ],
+  down:[ {n:'Finger Heart',c:5,l:5,s:5,d:6}, {n:'Doughnut',c:30,l:12,s:10,d:8}, {n:'Hand Hearts',c:100,l:25,s:20,d:10}, {n:'Money Gun',c:500,l:40,s:35,d:12}, {n:'Lion',c:29999,l:60,s:50,d:15} ] };
+const cloneLive=c=>JSON.parse(JSON.stringify(c));
+function sanePreset(p,d,down){ p=p&&typeof p==='object'?p:{}; const num=(v,a,b,df)=>{ v=+v; return isFinite(v)?clamp(v,a,b):df; };
+  return {n:String(p.n??d.n).slice(0,24), c:Math.round(num(p.c,0,1e7,d.c)), l:num(p.l,0,300,d.l), s:num(p.s,0,down?90:300,d.s), d:num(p.d,1,120,d.d)}; }
+function saneLive(c){ c=c&&typeof c==='object'?c:{}; return { ws:typeof c.ws==='string'?c.ws.slice(0,400):'', match:c.match==='exact'?'exact':'floor',
+  up:LIVE_DEF.up.map((d,i)=>sanePreset(Array.isArray(c.up)?c.up[i]:null,d,false)), down:LIVE_DEF.down.map((d,i)=>sanePreset(Array.isArray(c.down)?c.down[i]:null,d,true)) }; }
+let liveCfg=(()=>{ try{ const r=localStorage.getItem(LIVE_KEY); if(r) return saneLive(JSON.parse(r)); }catch(e){} return cloneLive(LIVE_DEF); })();
+try{ // link overlay: #live=<config base64>  atau  ?ws=<url>
+  const h=location.hash.match(/live=([^&]+)/); if(h) liveCfg=saneLive(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h[1]))))));
+  const w=new URLSearchParams(location.search).get('ws'); if(w) liveCfg.ws=w;
+  // Dipasang di Streamover: ?key=<kunci overlay> menyambung ke hub gift Streamover, tanpa mengisi URL manual.
+  const k=new URLSearchParams(location.search).get('key');
+  if(k) liveCfg.ws=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws?key='+encodeURIComponent(k);
+}catch(e){}
+function persistLive(){ try{ localStorage.setItem(LIVE_KEY,JSON.stringify(liveCfg)); }catch(e){} }
+persistLive();
+
+let liveFx=[], liveQueue=[];
+function liveLiftMul(){ let s=0; for(const f of liveFx) s+=f.lift; return clamp(1+s,0.15,4); }
+function findPreset(coins){
+  const all=[...liveCfg.up.map((p,i)=>({...p,dir:1,i})), ...liveCfg.down.map((p,i)=>({...p,dir:-1,i}))].filter(p=>p.c>0);
+  const ex=all.find(p=>p.c===coins); if(ex||liveCfg.match==='exact') return ex||null;
+  let b=null; for(const p of all) if(p.c<=coins && (!b||p.c>b.c)) b=p; return b;
+}
+function startFx(fx,atLaunch){
+  liveFx.push({lift:fx.lift,until:flight.t+fx.dur});
+  const V=Math.hypot(P.vx,P.vy,P.vz); let m=clamp(fx.spd,0.3,3);
+  if(m>1 && V*m>150) m=Math.max(1,150/Math.max(V,1e-3));   // batas laju 150 m/s
+  P.vx*=m; P.vy*=m; P.vz*=m; if(atLaunch) flight.maxSpd=Math.max(flight.maxSpd,V*m);
+  emit(P.x,P.y,P.z,0,1,0,fx.lift>=0?0x4ade80:0xfb7185,0.8,26,4);
+}
+function feed(cls,main,sub){
+  const box=$('giftFeed'), el=document.createElement('div'); el.className='gf '+cls;
+  const b=document.createElement('div'); b.textContent=main; el.appendChild(b);
+  if(sub){ const s=document.createElement('small'); s.textContent=sub; el.appendChild(s); }
+  box.appendChild(el); while(box.children.length>5) box.firstChild.remove();
+  setTimeout(()=>{ el.style.opacity=0; setTimeout(()=>el.remove(),700); },5500);
+}
+function applyGift(g,n){
+  const p=findPreset(g.coins), who=(g.user?'@'+g.user:'Penonton')+' • '+(g.name||'Gift')+(n>1?' ×'+n:'')+` (${fmt(g.coins)} 🪙)`;
+  if(!p){ feed('', '🎁 '+who, 'Tidak ada preset untuk koin ini'); return; }
+  const k=Math.min(n,10), sg=p.dir>0?'+':'−';
+  const fx={lift:p.dir*p.l/100*k, spd:Math.pow(1+p.dir*p.s/100,k), dur:p.d};
+  const sub=`${p.dir>0?'▲ NAIK':'▼ TURUN'} ${p.i+1} (${p.n}): angkat ${sg}${fmt(p.l*k)}% • laju ${sg}${fmt(p.s)}%${k>1?'×'+k:''} • ${p.d} dtk`;
+  if(state==='flight'){ startFx(fx,false); feed(p.dir>0?'up':'dn','🎁 '+who,sub); }
+  else { liveQueue.push(fx); feed(p.dir>0?'up':'dn','🎁 '+who,sub+' — berlaku saat meluncur'); }
+  if(p.dir>0) tone(660,1320,0.18,'square',0.1); else tone(520,180,0.25,'sawtooth',0.1);
+}
+
+// Parser event gift — menerima banyak format (Streamover / TikFinity / TikTok-Live-Connector / JSON sendiri)
+const pick=(o,ks)=>{ for(const k of ks){ const v=k.split('.').reduce((a,q)=>a&&typeof a==='object'?a[q]:undefined,o); if(v!==undefined&&v!==null&&v!=='') return v; } };
+function parseGift(raw){
+  let m=raw; if(typeof m==='string'){ try{ m=JSON.parse(m); }catch(e){ return null; } }
+  if(!m||typeof m!=='object') return null;
+  const ev=String(pick(m,['event','type','eventType','action','name'])||'').toLowerCase();
+  let d=m; for(const k of ['data','payload','detail','msg']) if(m[k]&&typeof m[k]==='object'){ d=m[k]; break; }
+  if(ev && !ev.includes('gift') && !pick(d,['giftName','gift_name','giftId','gift_id','gift'])) return null;
+  const coins=+pick(d,['diamondCount','diamond_count','diamonds','coins','coin','giftValue','gift_value','value','price','gift.diamondCount','gift.diamonds','gift.diamond_count','gift.coins','gift.price','extendedGiftInfo.diamond_count']);
+  if(!(coins>0)) return null;
+  const count=Math.max(1,Math.floor(+pick(d,['repeatCount','repeat_count','count','amount','quantity','combo','gift.repeatCount','gift.count'])||1));
+  const name=String(pick(d,['giftName','gift_name','gift.name','gift.giftName','giftname'])||(typeof d.gift==='string'?d.gift:'')||'Gift').slice(0,40);
+  const user=String(pick(d,['nickname','uniqueId','unique_id','username','userName','user.nickname','user.uniqueId','user.name','user'])||'').slice(0,40);
+  const re=pick(d,['repeatEnd','repeat_end']), gt=pick(d,['giftType','gift_type']);
+  return {coins,count,name,user,end:re===undefined?undefined:!!re,streak:gt===undefined?true:+gt===1,key:user+'|'+(pick(d,['giftId','gift_id'])??name)};
+}
+const streaks=new Map();
+function handleGiftMsg(raw){
+  const g=parseGift(raw); if(!g) return;
+  let n=g.count;
+  if(g.end!==undefined && g.streak){ const prev=streaks.get(g.key)||0; n=g.count>=prev?g.count-prev:g.count; if(g.end) streaks.delete(g.key); else streaks.set(g.key,g.count); }
+  if(n>0) applyGift(g,n);
+}
+
+// Sumber gift: WebSocket, postMessage (iframe/overlay), BroadcastChannel (tab lain)
+const WS_TXT={off:'Belum disambungkan',connecting:'Menyambung…',on:'Terhubung ✓',retry:'Terputus — mencoba lagi…',err:'URL tidak valid'};
+let ws=null, wsTimer=null, wsState='off';
+function setWs(s){ wsState=s; const el=$('lStat'); if(el){ el.textContent=WS_TXT[s]; el.className='lst'+(s==='on'?' on':s==='retry'||s==='err'?' bad':''); } }
+function liveConnect(){
+  clearTimeout(wsTimer); if(ws){ ws.onclose=null; try{ ws.close(); }catch(e){} ws=null; }
+  const url=liveCfg.ws.trim(); if(!url){ setWs('off'); return; }
+  try{ ws=new WebSocket(url); }catch(e){ setWs('err'); return; }
+  setWs('connecting');
+  ws.onopen=()=>setWs('on');
+  ws.onmessage=e=>handleGiftMsg(e.data);
+  ws.onclose=()=>{ ws=null; setWs('retry'); wsTimer=setTimeout(liveConnect,3000); };
+}
+addEventListener('message',e=>handleGiftMsg(e.data));
+try{ new BroadcastChannel('plane-launch-live').onmessage=e=>handleGiftMsg(e.data); }catch(e){}
+window.planeGift=(coins,count=1,name='Gift Tes',user='tes')=>applyGift({coins:+coins,count,name,user},Math.max(1,count|0));
+
+const escA=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function liveLink(){ return location.origin+location.pathname+'#live='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(liveCfg))))); }
+function renderLive(){
+  const hdr=`<div class="lrow lh"><span class="nm">NAMA / GIFT</span><span>KOIN</span><span>ANGKAT %</span><span>LAJU %</span><span class="dd">DETIK</span><span></span></div>`;
+  const row=(g,i,p)=>`<div class="lrow"><input class="nm" data-p="${g}|${i}|n" value="${escA(p.n)}" maxlength="24" aria-label="Nama preset">
+    <input type="number" min="1" data-p="${g}|${i}|c" value="${p.c}" aria-label="Koin"><input type="number" min="0" max="300" data-p="${g}|${i}|l" value="${p.l}" aria-label="Daya angkat %">
+    <input type="number" min="0" max="${g==='down'?90:300}" data-p="${g}|${i}|s" value="${p.s}" aria-label="Kecepatan %"><input class="dd" type="number" min="1" max="120" data-p="${g}|${i}|d" value="${p.d}" aria-label="Durasi detik">
+    <button class="btn" data-t="${g}|${i}">Tes</button></div>`;
+  $('live').innerHTML=`
+    <h3>📡 Mode Live TikTok</h3>
+    <p>Setiap gift dicocokkan dengan <b>jumlah koin</b> per gift. Preset <b style="color:var(--green)">NAIK</b> menambah daya angkat & kecepatan, preset <b style="color:var(--red)">TURUN</b> mengurangi. Gift beruntun (×N) menumpuk efeknya (maks ×10).</p>
+    <label>URL WEBSOCKET EVENT GIFT</label>
+    <div class="lline"><input id="lWs" placeholder="wss://… dari Streamover, atau ws://localhost:21213 (TikFinity)" value="${escA(liveCfg.ws)}"><button class="btn y" id="lConn">Sambungkan</button></div>
+    <span class="lst" id="lStat"></span>
+    <label>CARA MENCOCOKKAN KOIN</label>
+    <select id="lMatch"><option value="floor" ${liveCfg.match==='floor'?'selected':''}>Preset terdekat di bawah jumlah koin (disarankan)</option><option value="exact" ${liveCfg.match==='exact'?'selected':''}>Harus persis sama</option></select>
+    <div class="lgrp up"><h4>▲ 5 Preset NAIK — tambah daya angkat & kecepatan</h4>${hdr}${liveCfg.up.map((p,i)=>row('up',i,p)).join('')}</div>
+    <div class="lgrp dn"><h4>▼ 5 Preset TURUN — kurangi daya angkat & kecepatan</h4>${hdr}${liveCfg.down.map((p,i)=>row('down',i,p)).join('')}</div>
+    <p><b>Angkat %</b> = perubahan gaya angkat selama <b>Detik</b>. <b>Laju %</b> = dorongan/rem kecepatan seketika. Gift yang datang saat tidak terbang disimpan & berlaku saat peluncuran berikutnya.</p>
+    <div class="lacts"><button class="btn y" id="lClose">✓ Simpan & Tutup</button><button class="btn" id="lLink">🔗 Salin link overlay (OBS / Live Studio)</button><button class="btn" id="lDef">Kembalikan default</button></div>
+    <p id="lMsg"></p>`;
+  setWs(wsState);
+}
+function openLive(){ renderLive(); show('live',true); }
+function closeLive(){ persistLive(); show('live',false); if(state==='garage') renderGarage(); }
+$('live').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='lWs'){ liveCfg.ws=t.value.slice(0,400); persistLive(); return; }
+  if(t.id==='lMatch'){ liveCfg.match=t.value==='exact'?'exact':'floor'; persistLive(); return; }
+  if(!t.dataset.p) return; const [g,i,f]=t.dataset.p.split('|'), list=liveCfg[g], v={...list[+i]};
+  v[f]=t.value; list[+i]=sanePreset(v,LIVE_DEF[g][+i],g==='down');
+  persistLive();
+});
+$('live').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='lConn'){ liveConnect(); return; }
+  if(t.id==='lClose'){ closeLive(); return; }
+  if(t.id==='lDef'){ if(confirm('Kembalikan semua preset ke default?')){ const w=liveCfg.ws; liveCfg=cloneLive(LIVE_DEF); liveCfg.ws=w; persistLive(); renderLive(); } return; }
+  if(t.id==='lLink'){ const u=liveLink(), m=$('lMsg');
+    const ok=()=>{ m.textContent='✓ Link tersalin. Tempel di Browser Source OBS / TikTok Live Studio — preset & URL ikut terbawa.'; };
+    if(navigator.clipboard) navigator.clipboard.writeText(u).then(ok,()=>{ m.textContent=u; }); else m.textContent=u; return; }
+  if(t.dataset.t){ const [g,i]=t.dataset.t.split('|'), p=liveCfg[g][+i]; applyGift({coins:p.c,count:1,name:p.n,user:'tes'},1); }
+});
+// Panel Atur Gift tidak punya tombol dan tidak punya alamat sendiri. Dibuka dengan mengetuk 5 kali
+// di pojok kiri atas dalam 2 detik (tetap bisa di layar sentuh atau mouse).
+let secretTaps=[];
+addEventListener('pointerdown',e=>{
+  if(e.clientX>90 || e.clientY>90) return;
+  const now=performance.now(); secretTaps=secretTaps.filter(t=>now-t<2000); secretTaps.push(now);
+  if(secretTaps.length>=5){ secretTaps=[]; if($('live').style.display!=='block') openLive(); }
+},true);
+if(liveCfg.ws) liveConnect();
+
+/* ================= HUD ================= */
+function updateAimInfo(){
+  $('aPow').textContent=Math.round(aim.frac*100)+'%';
+  $('aAng').textContent=Math.round(aim.ang*180/Math.PI)+'°';
+  $('aSpd').textContent=fmt(launchSpeed(st,aim.frac)*3.6)+' km/j';
+}
+function updatePreview(){
+  if(aim.frac<0.05){ preview.visible=false; return; }
+  const v=launchSpeed(st,aim.frac);
+  const s={x:plane.group.position.x,y:plane.group.position.y,z:0,vx:v*aim.dx,vy:v*aim.dy,vz:0,theta:aim.ang,phi:0,alpha:0,m:st.mass,fuel:st.fuel,rfuel:0,onGround:false,burning:false,impact:0,crashed:false};
+  for(let i=0;i<PRE;i++){ for(let k=0;k<4;k++) stepPhys(s,st,1/60,0,0,false,0); prePos[i*3]=s.x; prePos[i*3+1]=s.y; prePos[i*3+2]=s.z; }
+  preGeo.attributes.position.needsUpdate=true; preview.visible=true;
+}
+function updateHud(){
+  const V=Math.hypot(P.vx,P.vy,P.vz), fl=state!=='aim';
+  const L = (last&&(state==='landed'||state==='result'))?last.L:curLevel();
+  if(!Number.isFinite(P.x+P.y+P.z+P.vx+P.vy+P.vz)){ P.x=Number.isFinite(P.x)?P.x:0; P.y=st.hb; P.z=0; P.vx=P.vy=P.vz=0; P.crashed=true; }
+  const d=fl?Math.max(0,P.x):0;
+  $('hDist').textContent=fmt(d)+' m';
+  $('hAlt').textContent=fmt(fl?Math.max(0,P.y-st.hb):0)+' m';
+  $('hSpd').textContent=fmt(fl?V*3.6:0)+' km/j';
+  $('hCoins').textContent=fmt(fl?Math.floor(d*st.mult)+flight.ringCoins:0);
+  $('hLevel').textContent=`LEVEL ${LEVELS.indexOf(L)+1} • ${fmt(d)} / ${fmt(L.target)} m`;
+  $('uProg').style.width=clamp(d/L.target,0,1)*100+'%';
+  const w=wind.base, c=wind.cross;
+  const wTxt=(Math.abs(w)<0.3?'🍃 Tenang':(w>0?'🍃 Dorong → ':'🍃 Depan ← ')+Math.abs(w).toFixed(1)+' m/s')+(Math.abs(c)>=0.3?` • samping ${c>0?'▶':'◀'} ${Math.abs(c).toFixed(1)} m/s`:'');
+  $('hWind').textContent=wTxt;
+  $('hBiome').textContent=BIOMES[state==='flight'||state==='aim'?biomeAt(d):0].name;
+  $('barEng').style.display=st.fuel>0?'block':'none';
+  $('barRkt').style.display=st.rBurn>0?'block':'none';
+  $('uEng').style.width=(st.fuel>0?clamp((state==='flight'?P.fuel:st.fuel)/st.fuel,0,1)*100:0)+'%';
+  $('uRkt').style.width=(st.rBurn>0?clamp((state==='flight'?P.rfuel:st.rBurn)/st.rBurn,0,1)*100:0)+'%';
+  const hg=$('hGift');
+  if(state==='flight' && liveFx.length){ const m=liveLiftMul(); hg.style.display='inline-block'; hg.textContent=`🎁 Daya angkat ×${m.toFixed(2)}`; hg.style.borderColor=m>=1?'var(--green)':'var(--red)'; hg.style.color=m>=1?'var(--green)':'var(--red)'; }
+  else if(liveQueue.length){ hg.style.display='inline-block'; hg.textContent=`🎁 ${liveQueue.length} efek gift menunggu peluncuran`; hg.style.borderColor='var(--yellow)'; hg.style.color='var(--yellow)'; }
+  else hg.style.display='none';
+  $('hLive').style.display=wsState==='on'?'inline-block':'none';
+  $('hStall').style.display = state==='flight' && !P.onGround && !P.crashed && Math.abs(P.alpha)>st.aStall ? 'inline-block':'none';
+}
+
+/* ================= LOOP ================= */
+const clock=new THREE.Clock();
+function checkHits(){
+  const sz=st.size;
+  for(const r of rings){ if(r.taken||Math.abs(r.x-P.x)>3) continue;
+    if(Math.hypot(r.x-P.x,r.y-P.y,r.z-P.z)<1.2+0.3*sz){ r.taken=true; r.m.visible=false; flight.rings++; const val=Math.round(10*curLevel().plane*st.mult)*(flight.orbitT>0?50:1); flight.ringCoins+=val;
+      tone(1200,1900,0.14,'sine',0.2); emit(r.x,r.y,r.z,0,1,0,0xfacc15,0.8,24,4); } }
+  if(P.crashed) return;
+  for(const o of obstacles){
+    if(o.hit) continue;
+    if(o.type==='col'){ if(Math.abs(o.x-P.x)>o.r+st.pr+1) continue;
+      if(P.y<o.h+st.pr*0.5 && Math.hypot(o.x-P.x,o.z-P.z)<o.r+st.pr){ crashInto(o); return; } }
+    else if(o.type==='box'){ if(Math.abs(o.x-P.x)>o.hx+st.pr+1) continue;
+      if(P.y<o.h+st.pr*0.5 && Math.abs(o.z-P.z)<o.hz+st.pr && Math.abs(o.x-P.x)<o.hx+st.pr){ crashInto(o); return; } }
+    else { if(Math.abs(o.x-P.x)>o.r+st.pr+1) continue;
+      if(Math.hypot(o.x-P.x,o.y-P.y,o.z-P.z)<o.r+st.pr){ o.hit=true; flight.hits++;
+        const big=!o.bird; P.vx*=big?0.55:0.8; P.vy=P.vy*0.4+(big?2:0.5); P.vz+=(P.z-o.z)*0.5;
+        o.m.visible=false; if(o.m2) o.m2.visible=false;
+        burst(big?0.2:0.1,big?2500:3200,0.4); emit(o.x,o.y,o.z,0,0,0,big?0xf87171:0x9ca3af,0.7,big?40:12,big?6:3);
+        if(big) shake=0.25; } }
+  }
+}
+function frame(){
+  requestAnimationFrame(frame);
+  try{ frameBody(); }
+  catch(e){ console.error('frame error:',e); try{ renderer.render(scene,camera); }catch(_){} }
+}
+function frameBody(){
+  adaptQuality();
+  const dt=Math.min(clock.getDelta(),0.05), sz=st.size, now=performance.now()/1000;
+  // easter egg: mencapai ORB_ALT (1.200 m) → masuk dimensi orbit (fisika & jarak berhenti)
+  if(state==='flight' && !flight.sunDone && Number.isFinite(P.y) && P.y-st.hb>=SUN_ALT && !ORB.mode){ flight.sunDone=true; flight.orbitDone=true; enterOrbit('sun'); }
+  if(state==='flight' && !flight.orbitDone && Number.isFinite(P.y) && P.y-st.hb>=ORB_ALT && !ORB.mode){ flight.orbitDone=true; enterOrbit(); }
+  if(ORB.mode){ orbitFrame(dt); return; }
+
+  // rintangan bergerak (balon melayang, burung & pesawat melintas) hanya saat terbang
+  if(state==='flight'){ for(const o of obstacles){ if(o.vx && !o.hit){ o.x+=o.vx*dt; if(!o.bird){ o.m.position.x=o.x; if(o.m2) o.m2.position.x=o.x; } } } }
+  for(const o of obstacles){ if(o.bird && !o.hit){ o.z=o.z0+o.amp*Math.sin(now*0.8+o.ph); o.m.position.set(o.x,o.y+Math.sin(now*3+o.ph)*0.4,o.z); o.m.rotation.y=Math.cos(now*0.8+o.ph)>0?-Math.PI/2:Math.PI/2; o.wg.scale.z=0.6+0.4*Math.abs(Math.sin(now*12+o.ph)); } }
+
+  if(state==='flight'){
+    const tu=clamp(((keys.up||btn.up)?1:0)-((keys.down||btn.down)?1:0)+JOY.y,-1,1);
+    const tl=clamp(((keys.right||btn.right)?1:0)-((keys.left||btn.left)?1:0)+JOY.x,-1,1);
+    inputU+=(tu-inputU)*Math.min(1,dt*6); inputLR+=(tl-inputLR)*Math.min(1,dt*6);
+    const rocketOn=keys.rocket||btn.rocket;
+    if(CHT.turbo) P.rfuel=st.rBurn;
+    acc+=dt*timeScale*(CHT.santai?0.3:1); let impact=0;
+    let iters=0;
+    while(acc>=H && iters<16){ iters++;
+      if(liveFx.length){ liveFx=liveFx.filter(f=>f.until>flight.t); P.lm=liveLiftMul(); } else P.lm=1;
+      // langkah adaptif: saat sangat cepat, langkah dibagi kecil agar tidak menembus rintangan / melompat posisi
+      const Vn=Math.hypot(P.vx,P.vy,P.vz), rateD=1.225*Vn*st.S*st.cd0/Math.max(0.001,P.m), nSub=Math.min(12,Math.max(1,Math.ceil(Math.max(Vn*H/0.4,rateD*H/0.2))));
+      const ui=clamp(inputU*PITCH_GAIN,-1,1), li=clamp(inputLR*LR_GAIN,-1,1);
+      for(let j=0;j<nSub;j++){
+        stepPhys(P,st,H/nSub,ui,li,rocketOn,flight.t+H*j/nSub);
+        impact=Math.max(impact,P.impact);
+      }
+      checkHits();
+      flight.t+=H; acc-=H;
+      if(!Number.isFinite(P.x+P.y+P.z+P.vx+P.vy+P.vz)){ P.x=Math.max(0,Number.isFinite(P.x)?P.x:0); P.y=st.hb; P.z=0; P.vx=P.vy=P.vz=0; P.crashed=true; }
+      // batas lonjakan ketinggian per langkah: mencegah pemicu orbit terpicu di ketinggian rendah akibat fisika tidak stabil
+      if(Number.isFinite(flight.yPrev) && P.y>flight.yPrev+150){ P.y=flight.yPrev+150; P.vy=Math.min(P.vy,0); }
+      if(Number.isFinite(P.y)) flight.yPrev=P.y;
+      if(!flight.won && P.x>=curLevel().target){ flight.won=true; tone(784,1568,0.4,'square',0.15); emit(P.x,P.y,P.z,0,3,0,0x4ade80,1.2,60,8); hint('🏁 FINISH! Level selesai — terus terbang buat koin tambahan!',3500); }
+    }
+    if(acc>=H) acc=0;   // kerja fisika per frame dibatasi; sisa waktu dibuang
+    if(impact>2.5){ burst(0.25,impact>8?300:600,Math.min(0.5,impact*0.04));
+      const water=biomeAt(P.x)===3; emit(P.x,0.2,P.z,P.vx*0.2,2,P.vz*0.2,water?0x93c5fd:0xb8a27a,water?1.2:0.8,Math.min(40,Math.floor(impact*3)),water?3:1.6); }
+    const V=Math.hypot(P.vx,P.vy,P.vz);
+    flight.maxAlt=Math.max(flight.maxAlt,P.y-st.hb); flight.maxSpd=Math.max(flight.maxSpd,V);
+    if(P.onGround && V<0.4) flight.rest+=dt; else flight.rest=0;
+    if(P.onGround && flight.t>3) $('bSkip').style.display='inline-block';
+    if(flight.rest>0.6 || flight.t>360) endFlight();
+    ensureChunks(P.x);
+    if(P.burning) for(const f of plane.flames){ _v.copy(f.position); plane.group.localToWorld(_v); emit(_v.x,_v.y,_v.z,P.vx*0.5-camDir.x*8,P.vy*0.5,P.vz*0.5-camDir.z*8,0xff8a2a,0.35,2,1); }
+    if(plane.nozzles.length && P.fuel>0 && Math.random()<0.5){ _v.copy(plane.nozzles[(Math.random()*plane.nozzles.length)|0]); plane.group.localToWorld(_v); emit(_v.x,_v.y,_v.z,P.vx*0.6,P.vy*0.6,P.vz*0.6,save.prop>=7?0x3b82f6:0x334155,1.2,1,0.4); }
+    if(P.crashed && !P.onGround && Math.random()<0.6) emit(P.x,P.y,P.z,0,1,0,0x555555,1.2,1,0.5);
+    tTimer+=dt; if(tTimer>0.03){ tTimer=0; trailPush(P.x,P.y,P.z); }
+    if(AC){ rocketGain.gain.value=P.burning?0.35:0; windGain.gain.value=Math.min(0.25,V*V*0.00012); }
+  } else if(AC && windGain){ windGain.gain.value*=0.9; rocketGain.gain.value=0; }
+
+  if(state==='landed'){ resultTimer-=dt; if(resultTimer<=0) showResult(); }
+
+  if(state==='flight'||state==='landed'||state==='result'){
+    plane.group.position.set(P.x,P.y,P.z);
+    const hv=Math.hypot(P.vx,P.vz), yaw=hv>0.3?Math.atan2(-P.vz,P.vx):plane.group.rotation.y;
+    const wob = !P.onGround ? (st.L.plane<=2?0.1*wind.gust:0)*Math.sin(flight.t*3.1)+(1-st.yawStab)*0.15*Math.sin(flight.t*2.2) : 0;
+    plane.group.rotation.set(P.phi+wob+(P.crashed?flight.t*4:0), yaw, P.theta);
+    plane.flames.forEach(f=>{ f.visible=P.burning; const k=rand(0.8,1.3); f.scale.set(k,k*rand(0.9,1.5),k); });
+    plane.props.forEach(pr=>{ if(pr.visible) pr.rotation.x+=dt*(P.fuel>0?70:Math.hypot(P.vx,P.vy)*1.5); });
+  } else plane.props.forEach(pr=>{ if(pr.visible) pr.rotation.x+=dt*3; });
+  if(release.t>=0){
+    release.t+=dt; const k=Math.exp(-5*release.t)*Math.cos(28*release.t);
+    sling.pouch.position.lerpVectors(sling.fork,release.from,k); updBands();
+    if(release.t>2) release.t=-1;
+  }
+  for(const r of rings) if(!r.taken) r.m.rotation.y=now*2.5;
+  const cx=camera.position.x;
+  for(const t of thermals){ if(Math.abs(t.x-cx)>400) continue; const a=t.pts.geometry.attributes.position;
+    for(let k=0;k<t.N;k++){ let y=a.array[k*3+1]+t.w*dt*1.5; if(y>t.top) y=0; a.array[k*3+1]=y; } a.needsUpdate=true; }
+  updParticles(dt);
+
+  const pp=plane.group.position;
+  if(state==='garage'){
+    orbit+=dt*0.3; const R=(st.L.plane===5?2.8:2.3)*sz+1.0;
+    camera.position.set(pp.x+Math.cos(orbit)*R, pp.y+0.7*sz+0.4, Math.sin(orbit)*R);
+    camLook.set(pp.x,pp.y,0);
+  } else if(state==='aim'){
+    const want=_v.set(-2.5-1.2*sz-aim.frac*1.5, 2.6+1.0*sz+aim.frac*1.2, 5+3.2*sz+aim.frac*3);
+    camera.position.lerp(want,1-Math.exp(-4*dt));
+    camLook.lerp(_w.set(3+1.5*sz+aim.frac*5,2.2+sz*0.6+aim.frac*1.5,0),1-Math.exp(-4*dt));
+  } else {
+    const hv=Math.hypot(P.vx,P.vz);
+    if(hv>1) camDir.lerp(_w.set(P.vx/hv,0,P.vz/hv),1-Math.exp(-2.5*dt)).normalize();
+    const V=Math.hypot(P.vx,P.vy,P.vz), back=4*sz+4+Math.min(V,anyCheat()?600:80)*0.05;
+    const want=_v.set(P.x-camDir.x*back-camDir.z*1.2*sz, Math.max(1.2,P.y+1.3*sz+1.4), P.z-camDir.z*back+camDir.x*1.2*sz);
+    camera.position.lerp(want,1-Math.exp(-(state==='flight'?3.5:2)*dt));
+    camLook.lerp(_w.set(P.x+camDir.x*(6+V*0.12),P.y+0.4*sz,P.z+camDir.z*(6+V*0.12)),1-Math.exp(-5*dt));
+  }
+  if(shake>0){ shake=Math.max(0,shake-dt); camera.position.x+=rand(-1,1)*shake; camera.position.y+=rand(-1,1)*shake; }
+  camera.lookAt(camLook);
+  sky.position.copy(camera.position);
+  updateSky((state==='flight'||state==='landed'||state==='result')?Math.max(0,P.y-st.hb):0);
+  scene.fog.far=850;
+  placeSun(pp.x,Math.min(pp.y,60),pp.z);
+  if(state!=='garage') updateHud();
+  renderer.render(scene,camera);
+}
+
+/* ================= START ================= */
+loadAssets().then(()=>{ rebuildModels(); resetWorld(); openGarage(); $('loading').style.display='none'; frame(); });
+</script>
+</body>
+</html>

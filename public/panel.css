@@ -28,6 +28,8 @@
 }
 
 * { box-sizing: border-box; }
+/* Warna teks dasar mengikuti tema (terang di mode malam). Tanpa ini, teks tanpa warna sendiri jadi hitam. */
+body { color: var(--text); }
 [hidden] { display: none !important; }
 
 /* Menu sidebar yang aktif: pil hitam, seperti tombol aktif di template */
@@ -389,6 +391,14 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 :root[data-theme="dark"] .bg-white\/90:not(#chatGrid *):not(#spotifyGrid *):not(#featuredArt *) { background-color: var(--surface-strong); }
 /* Tombol putih dengan teks hitam tetap putih di mode malam. */
 :root[data-theme="dark"] .bg-white.text-black:not(#chatGrid *):not(#spotifyGrid *) { background-color: #ffffff; }
+/* Teks hitam di latar gelap tidak terbaca. Tombol memakai warna teks halaman (tidak hitam bawaan browser),
+   dan teks hitam Tailwind dibuat terang, kecuali di dalam kartu template yang memang berlatar terang sendiri. */
+:root[data-theme="dark"] button { color: inherit; }
+:root[data-theme="dark"] .text-black:not(.bg-white):not(#chatGrid *):not(#spotifyGrid *):not(#featuredArt *) { color: var(--text); }
+:root[data-theme="dark"] .text-black\/40:not(#chatGrid *):not(#spotifyGrid *):not(#featuredArt *) { color: rgba(245, 245, 247, 0.4); }
+:root[data-theme="dark"] .text-black\/50:not(#chatGrid *):not(#spotifyGrid *):not(#featuredArt *) { color: rgba(245, 245, 247, 0.5); }
+:root[data-theme="dark"] .text-black\/60:not(#chatGrid *):not(#spotifyGrid *):not(#featuredArt *) { color: rgba(245, 245, 247, 0.6); }
+:root[data-theme="dark"] .text-black\/80:not(#chatGrid *):not(#spotifyGrid *):not(#featuredArt *) { color: rgba(245, 245, 247, 0.8); }
 /* Tombol aksi kecil tidak boleh terpotong ke dua baris */
 #feed ~ *, [data-test="chat"], #clearFeed { white-space: nowrap; }
 

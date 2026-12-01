@@ -196,3 +196,253 @@
 }
 .np-custom .state { color: var(--np-accent, #1ed760); }
 .np-custom .art { border-radius: 0.75em; }
+
+/* ---- Tema global: nilai warna, bentuk, dan huruf disalin dari template chat dan alert.
+   Pemetaan: isi pesan chat jadi judul lagu, nama pengirim jadi nama artis. Liquid Glass memakai .np-apple di atas. ---- */
+
+/* Judul lagu memakai huruf biasa seperti isi pesan di chat, bukan huruf tebal bawaan .np. */
+.np-cyberpunk .title, .np-y2k .title, .np-kawaii .title, .np-minimalis .title, .np-vaporwave .title,
+.np-grunge .title, .np-esports .title, .np-pixel .title, .np-cottage .title, .np-comic .title {
+  font-weight: 500;
+}
+
+/* Cyberpunk: HUD bersudut dengan garis pemindai, nama kuning huruf tebal */
+.np-cyberpunk {
+  position: relative;
+  background: #0a0a0f;
+  color: #ffffff;
+  border: 1px solid #00fff0;
+  border-radius: 0;
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  font-family: Menlo, Consolas, "Courier New", monospace;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 0 #ff00e5, -1px 0 #00fff0;
+}
+.np-cyberpunk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 255, 240, 0.12) 2px 4px);
+}
+.np-cyberpunk .art { border-radius: 0; }
+.np-cyberpunk .state { color: #00fff0; font-size: 0.8em; letter-spacing: 0.02em; text-shadow: none; }
+.np-cyberpunk .artist {
+  color: #ffe600;
+  font-family: "Arial Black", Impact, sans-serif;
+  font-weight: 900;
+  font-size: 0.8em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 1;
+  text-shadow: none;
+}
+
+/* Y2K: kapsul krom pastel dengan kilau, nama pink tebal */
+.np-y2k {
+  background: linear-gradient(180deg, #ffffff 0%, #c7d2fe 48%, #e9d5ff 52%, #fbcfe8 100%);
+  color: #1e1b4b;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  padding: 0.25em 1em 0.25em 0.3em;
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 6px rgba(99, 102, 241, 0.35), 0 6px 14px rgba(99, 102, 241, 0.3);
+}
+.np-y2k .art {
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+  background: radial-gradient(circle at 30% 30%, #ffffff, #a5b4fc 55%, #6366f1);
+}
+.np-y2k .state { color: #1e1b4b; opacity: 0.7; font-weight: 700; }
+.np-y2k .artist { color: #db2777; font-weight: 800; opacity: 1; }
+
+/* Kawaii: sudut sangat membulat dengan telinga kucing dan garis merah muda */
+.np-kawaii {
+  position: relative;
+  background: #ffffff;
+  color: #5a3a4a;
+  border: 2px solid #ffd6e8;
+  border-radius: 22px;
+  padding: 0.45em 1em 0.45em 0.6em;
+  box-shadow: 0 8px 20px rgba(255, 214, 232, 0.5);
+}
+.np-kawaii::before,
+.np-kawaii::after {
+  content: "";
+  position: absolute;
+  top: -0.5em;
+  width: 0.6em;
+  height: 0.7em;
+  background: #ffffff;
+  border: 2px solid #ffd6e8;
+  border-radius: 50% 50% 30% 30%;
+}
+.np-kawaii::before { left: 0.6em; transform: rotate(-18deg); }
+.np-kawaii::after { right: 0.6em; transform: rotate(18deg); }
+.np-kawaii .art { border-radius: 16px; border: 2px solid #ffd6e8; }
+.np-kawaii .state { color: #c65a8a; font-weight: 700; }
+.np-kawaii .artist { color: #c65a8a; font-weight: 700; opacity: 1; }
+
+/* Minimalis Putih: kartu putih dengan garis bawah tipis, nama kecil kapital */
+.np-minimalis {
+  background: #ffffff;
+  color: #111111;
+  border-radius: 0;
+  border-bottom: 1px solid #111111;
+  padding: 0.4em 0.8em 0.4em 0.4em;
+}
+.np-minimalis .art { width: 3.2em; height: 3.2em; border-radius: 0; }
+.np-minimalis .state { color: #111111; font-size: 0.6em; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.np-minimalis .artist {
+  color: #111111;
+  display: block;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* Vaporwave: latar ungu gelap dengan bingkai gradien, nama berhias ＊ */
+.np-vaporwave {
+  background: #1a0b2e;
+  color: #ffffff;
+  border: 2px solid;
+  border-image: linear-gradient(90deg, #ff6b9d, #7b61ff, #2ee6ff) 1;
+  border-radius: 0;
+  padding: 0.4em 0.9em;
+  box-shadow: 0 0 16px rgba(123, 97, 255, 0.45);
+}
+.np-vaporwave .art { border: 1px solid #ff6b9d; border-radius: 0; }
+.np-vaporwave .state { color: #ff6b9d; font-size: 0.7em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.np-vaporwave .artist {
+  color: #2ee6ff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.8em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+.np-vaporwave .artist::before { content: "＊ "; }
+.np-vaporwave .artist::after { content: " ＊"; }
+
+/* Grunge: kertas sedikit miring dengan selotip kuning, nama Impact tebal */
+.np-grunge {
+  position: relative;
+  background: #fffef8;
+  color: #121212;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.25);
+  rotate: -1deg;
+  padding: 0.5em 0.9em 0.4em 0.7em;
+}
+.np-grunge::before {
+  content: "";
+  position: absolute;
+  top: -0.45em;
+  left: 50%;
+  width: 3em;
+  height: 1em;
+  margin-left: -1.5em;
+  background: rgba(255, 230, 0, 0.85);
+  rotate: 3deg;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.np-grunge .art { border-radius: 0; border: 2px solid #121212; }
+.np-grunge .state { color: #121212; font-size: 0.7em; font-weight: 700; }
+.np-grunge .artist {
+  color: #121212;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* Esports: HUD gelap dengan garis hijau di kiri, nama hijau dalam kurung */
+.np-esports {
+  background: rgba(14, 14, 16, 0.92);
+  color: #ffffff;
+  border-left: 3px solid #00ff88;
+  border-radius: 0;
+  padding: 0.3em 0.8em 0.3em 0.6em;
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.np-esports .art { border-radius: 0; }
+.np-esports .state { color: #00ff88; font-size: 0.7em; letter-spacing: 0.08em; text-transform: uppercase; }
+.np-esports .artist {
+  color: #00ff88;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+.np-esports .artist::before { content: "["; }
+.np-esports .artist::after { content: "]"; }
+
+/* Pixel 8-bit: kotak tegas dengan bayangan piksel, huruf monospace */
+.np-pixel {
+  background: #ffffff;
+  color: #000000;
+  border: 4px solid #000000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000000;
+  font-family: Menlo, Consolas, "Courier New", monospace;
+  font-weight: 700;
+}
+.np-pixel .art { border-radius: 0; border: 3px solid #000000; image-rendering: pixelated; }
+.np-pixel .state { color: #000000; font-size: 0.7em; letter-spacing: 0.04em; }
+.np-pixel .artist { color: #0058f8; font-weight: 900; opacity: 1; }
+
+/* Cottagecore: kertas krem dengan sudut lembut dan huruf serif */
+.np-cottage {
+  background: #fdf6e3;
+  color: #4a4a3f;
+  border: 1px solid rgba(138, 154, 123, 0.5);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(138, 154, 123, 0.2);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  padding: 0.45em 0.9em;
+}
+.np-cottage .art { border-radius: 10px; }
+.np-cottage .state { color: #8a9a7b; font-style: italic; }
+.np-cottage .artist { color: #c67b5c; font-style: italic; font-weight: 700; opacity: 1; }
+
+/* Komik: balon komik dengan garis tebal, bayangan keras, dan titik halftone */
+.np-comic {
+  position: relative;
+  isolation: isolate;
+  background: #ffffff;
+  color: #111111;
+  border: 4px solid #000000;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 #000000;
+  padding: 0.4em 0.8em;
+  font-weight: 700;
+}
+.np-comic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+.np-comic .art { border: 3px solid #000000; border-radius: 6px; }
+.np-comic .state { color: #111111; font-size: 0.7em; font-weight: 700; }
+.np-comic .artist {
+  color: #ff0000;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 1.05em;
+  opacity: 1;
+}
