@@ -15,6 +15,7 @@ Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan t
 - [YT Music Studio](#yt-music-studio)
 - [Apple Music](#apple-music-opsional)
 - [Running Text Studio](#running-text-studio)
+- [Plane Launch (game)](#plane-launch-game)
 - [Soundboard](#soundboard)
 - [Auto Caption](#auto-caption)
 - [Papan Skor](#papan-skor)
@@ -215,7 +216,9 @@ Mengubah suara streamer menjadi teks realtime di layar. Menu **Auto Caption** di
 
 - **Browser:** Google Chrome atau Microsoft Edge. Pengenalan suara memakai layanan Google (Chrome) atau Microsoft (Edge), jadi perlu internet.
 - **Cara jalan:** pengenalan suara berjalan di tab panel, bukan di OBS. Biarkan tab panel terbuka selama live, dan izinkan akses mikrofon saat diminta.
-- **Mikrofon:** pilih mikrofon dari daftar. Bar hijau menunjukkan mikrofon itu menangkap suara. Pilihan mikrofon tersimpan, dan kalau mikrofonnya tidak tersambung, caption memakai mikrofon default. Tombol **Muat ulang daftar** menampilkan mikrofon yang baru tersambung.
+- **Mikrofon:** pengenalan suara browser memakai **mikrofon default sistem**, bukan mikrofon yang dipilih di panel. Samakan keduanya di pengaturan suara sistem (macOS: System Settings → Sound → Input). Pilihan di panel hanya untuk bar level hijau, yang menunjukkan mikrofon itu menangkap suara. Pilihan mikrofon tersimpan. Tombol **Muat ulang daftar** menampilkan mikrofon yang baru tersambung.
+- **Kalau tidak ada teks yang muncul:** setelah dua sesi tanpa suara yang dikenali, status akan meminta kamu mengecek mikrofon default. Kalau bar hijau bergerak tapi tulisan tidak muncul, biasanya mikrofon default berbeda dari yang dipilih.
+- **Kalau koneksi ke layanan suara putus:** aplikasi mencoba lagi dengan jeda yang makin panjang. Setelah 5 kali gagal berturut-turut, caption berhenti dan menampilkan pesan. Periksa internet, VPN, atau firewall, lalu tekan mulai lagi.
 - **Bahasa:** Bahasa Indonesia (bawaan), Inggris (US dan UK), Jawa, Sunda, Melayu, Jepang, dan Korea.
 - **Tampilan:** ukuran, jenis huruf, warna teks, lama tampil setelah kalimat selesai, dan kotak gelap di belakang teks. Teks yang belum final tampil sedikit lebih redup.
 - **Perspektif:** tidak ada. Caption selalu datar di bawah layar supaya mudah dibaca.
@@ -368,10 +371,15 @@ src/applemusic.js          token MusicKit untuk Apple Music
 src/feed.js                riwayat aktivitas penonton
 src/users.js               akun dan kunci overlay
 src/samples.js             event tes
+src/auth.js                helper login: cookie sesi dan pembatasan tebakan password
 public/index.html          panel kontrol
 public/panel.js            logika panel kontrol
+public/login.html          halaman login panel
+public/applemusic.html     halaman pemutar Apple Music (dibuka di browser, lihat bagian Apple Music)
+public/template.css        gaya dasar untuk template
 public/overlay/*.html      halaman overlay untuk OBS
 public/shared/*.js         modul yang dipakai panel dan overlay bersama (ws, chat, perspektif, font, papan)
+public/game/               game Plane Launch 3D (index.html dan aset di assets/)
 extension/                 extension Chrome untuk mode Tab YT Music
 deploy/                    contoh service systemd dan Caddyfile
 ```
