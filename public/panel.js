@@ -5,6 +5,10 @@ import { CHAT_TEMPLATES, DEFAULT_CHAT_TEMPLATE, isChatTemplate } from '/shared/c
 import { CHAT_ALIGNS, CHAT_ANIMATIONS, CHAT_GRADIENTS, DEFAULT_CHAT_STYLE, applyStyle, normalizeStyle } from '/shared/chatStyle.js';
 import { NOWPLAYING_TEMPLATES, DEFAULT_NOWPLAYING_TEMPLATE, isNowPlayingTemplate } from '/shared/nowplayingTemplates.js';
 import { DEFAULT_PERSPECTIVE, PERSPECTIVE_LIMITS } from '/shared/perspective.js';
+import { applyOverlayBg } from '/shared/overlayBg.js';
+import { GLOBAL_THEMES } from '/shared/themes.js';
+import { NOTIFY_SOUNDS, NOTIFY_VOLUME, isNotifySound, playNotify } from '/shared/notifySound.js';
+import { RUNNING_ANIMATIONS, DEFAULT_RUNNING_ANIMATION, isRunningAnimation, RUNNING_DIRECTIONS, DEFAULT_RUNNING_DIRECTION, isRunningDirection, RUNNING_SPEED, isRunningTicker } from '/shared/runningTextTemplates.js';
 import { RUNNING_TEXT_TEMPLATES, DEFAULT_RUNNING_TEXT_TEMPLATE, isRunningTextTemplate, RUNNING_TEXT_FONTS, DEFAULT_RUNNING_TEXT_FONT, isRunningTextFont, runningTextFontStyle } from '/shared/runningTextTemplates.js';
 
 const $ = (id) => document.getElementById(id);
@@ -75,11 +79,25 @@ const settings = {
   npWidth: 560, // width in px for fixed size
   lyricsFont: 'default', // jenis huruf lirik: id dari RUNNING_TEXT_FONTS, 'default' memakai huruf sistem
   lyricsColor: '#ffffff', // warna teks lirik
+  lyricsLines: 0, // jumlah baris lirik yang tampil sekaligus: 0 berarti semua
+  lyricsShadow: true, // bayangan teks lirik (bawaan aktif)
+  lyricsStroke: false, // garis tepi teks lirik
+  lyricsStrokeColor: '#000000', // warna garis tepi
+  lyricsGlow: false, // cahaya (glow) di sekitar teks, dengan warna teks
   npBgColor: '#121212', // template custom: warna background
   npTextColor: '#ffffff', // template custom: warna teks
   npAccentColor: '#1ed760', // template custom: warna status (Sedang diputar / Dijeda)
   npFont: 'default', // template custom: jenis huruf, id dari RUNNING_TEXT_FONTS
   npBgVer: 0, // template custom: versi background, berubah setiap upload agar overlay memuat ulang
+  chatSnd: 'off', // suara notifikasi chat: off, ding, pop, chime, atau custom (suara sendiri)
+  chatSndVol: 70, // volume suara chat, 0 sampai 100
+  chatSndVer: 0, // versi suara sendiri untuk chat, berubah setiap upload
+  alertSnd: 'ding', // suara notifikasi alert, sama seperti chat
+  alertSndVol: 70,
+  alertSndVer: 0,
+  chatBg: false, // gambar latar di chat dan alert aktif
+  chatBgVer: 0, // versi gambar latar chat dan alert, berubah setiap upload
+  runBgVer: 0, // versi gambar latar running text, dipakai semua overlay running text yang memilihnya
   ttsChat: false, // baca komentar chat
   ttsAlert: false, // baca alert gift, follow, dan share
   ttsJoin: false, // baca penonton yang bergabung ke live
@@ -128,6 +146,19 @@ const BOARD_THEMES = [
   { id: 'neon', label: 'Neon' },
   { id: 'gold', label: 'Emas' },
   { id: 'minimal', label: 'Minimal' },
+  { id: 'cinematic', label: 'Sinematik' },
+  { id: 'classic', label: 'Klasik' },
+  { id: 'apple', label: 'Liquid Glass' },
+  { id: 'cyberpunk', label: 'Cyberpunk' },
+  { id: 'y2k', label: 'Y2K' },
+  { id: 'kawaii', label: 'Kawaii' },
+  { id: 'minimalis', label: 'Minimalis Putih' },
+  { id: 'vaporwave', label: 'Vaporwave' },
+  { id: 'grunge', label: 'Grunge' },
+  { id: 'esports', label: 'Esports' },
+  { id: 'pixel', label: 'Pixel 8-bit' },
+  { id: 'cottage', label: 'Cottagecore' },
+  { id: 'comic', label: 'Komik' },
   { id: 'custom', label: 'Kustom' },
 ];
 const BOARD_POSITIONS = [
@@ -171,7 +202,22 @@ function sanitizeSettings() {
   }
   if (!isRunningTextFont(settings.npFont)) settings.npFont = 'default';
   settings.npBgVer = Number(settings.npBgVer) || 0;
+  settings.chatBg = Boolean(settings.chatBg);
+  settings.chatBgVer = Number(settings.chatBgVer) || 0;
+  settings.runBgVer = Number(settings.runBgVer) || 0;
+  if (!isNotifySound(settings.chatSnd)) settings.chatSnd = 'off';
+  if (!isNotifySound(settings.alertSnd)) settings.alertSnd = 'ding';
+  settings.chatSndVol = clampTo(Number(settings.chatSndVol) || 0, { min: NOTIFY_VOLUME.min, max: NOTIFY_VOLUME.max });
+  settings.alertSndVol = clampTo(Number(settings.alertSndVol) || 0, { min: NOTIFY_VOLUME.min, max: NOTIFY_VOLUME.max });
+  settings.chatSndVer = Number(settings.chatSndVer) || 0;
+  settings.alertSndVer = Number(settings.alertSndVer) || 0;
   if (!/^#[0-9a-f]{6}$/i.test(settings.lyricsColor)) settings.lyricsColor = '#ffffff';
+  if (![0, 1, 3, 5, 7, 9].includes(Number(settings.lyricsLines))) settings.lyricsLines = 0;
+  settings.lyricsLines = Number(settings.lyricsLines);
+  settings.lyricsShadow = settings.lyricsShadow !== false;
+  settings.lyricsStroke = Boolean(settings.lyricsStroke);
+  settings.lyricsGlow = Boolean(settings.lyricsGlow);
+  if (!/^#[0-9a-f]{6}$/i.test(settings.lyricsStrokeColor)) settings.lyricsStrokeColor = '#000000';
   settings.ttsChat = Boolean(settings.ttsChat);
   settings.ttsAlert = Boolean(settings.ttsAlert);
   settings.ttsJoin = Boolean(settings.ttsJoin);
@@ -208,6 +254,10 @@ function newRunningText(name) {
     hold: 1.4, // detik tiap kata tampil
     size: 96,
     color: '#ffffff',
+    anim: DEFAULT_RUNNING_ANIMATION, // animasi tiap kata: gulir atau geser (template Berjalan tidak memakai ini)
+    dir: DEFAULT_RUNNING_DIRECTION, // arah tulisan berjalan: left atau right
+    speed: RUNNING_SPEED.default, // kecepatan tulisan berjalan, px per detik
+    bg: false, // pakai gambar latar running text (gambarnya satu untuk semua overlay running text)
     persp: { ...DEFAULT_PERSPECTIVE },
   };
 }
@@ -248,6 +298,10 @@ function cleanRunningText(item, index) {
     hold: clampTo(Number(item.hold) || 1.4, { min: 0.5, max: 10 }),
     size: clampTo(Number(item.size) || 96, { min: 16, max: 300 }),
     color: /^#[0-9a-f]{6}$/i.test(item.color) ? item.color : '#ffffff',
+    anim: isRunningAnimation(item.anim) ? item.anim : DEFAULT_RUNNING_ANIMATION,
+    dir: isRunningDirection(item.dir) ? item.dir : DEFAULT_RUNNING_DIRECTION,
+    speed: clampTo(Number(item.speed) || RUNNING_SPEED.default, { min: RUNNING_SPEED.min, max: RUNNING_SPEED.max }),
+    bg: Boolean(item.bg),
     persp: normalizeAxes(item.persp),
   };
 }
@@ -313,6 +367,8 @@ function saveSettings() {
   writeLocal(SETTINGS_KEY, JSON.stringify(settings));
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => pushSettings(false), 300);
+  // Every change may move the overlays into or out of a global theme, so the status is updated here too.
+  renderGlobalTheme();
 }
 
 // keepalive lets the request finish even while the page is closing.
@@ -374,6 +430,14 @@ function toast(text) {
   toast.timer = setTimeout(() => el.classList.remove('show'), 1600);
 }
 
+// Gambar latar chat dan alert. Hanya ada kalau sudah diunggah dan toggle-nya aktif.
+function setChatBgParams(params) {
+  if (settings.chatBg && settings.chatBgVer) {
+    params.set('bgimg', '1');
+    params.set('bgv', settings.chatBgVer);
+  }
+}
+
 // Template, animasi, dan warna yang sama dipakai chat dan alert.
 function addStyleParams(params) {
   params.set('template', settings.template);
@@ -381,6 +445,7 @@ function addStyleParams(params) {
   params.set('anim', style.anim);
   params.set('dur', style.dur);
   params.set('grad', style.gradient);
+  setChatBgParams(params);
   if (style.custom) {
     params.set('custom', '1');
     params.set('accent', style.accent.slice(1));
@@ -401,11 +466,13 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('names', settings.chatNames);
     params.set('align', settings.chatAlign);
     addStyleParams(params);
+    setSoundParams(params, 'chat');
   }
   if (key === 'alerts') {
     params.set('duration', settings.duration * 1000);
     params.set('align', settings.alertAlign);
     addStyleParams(params);
+    setSoundParams(params, 'alert');
   }
   if (key === 'gifters' || key === 'tappers') {
     const b = settings.board;
@@ -450,12 +517,25 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('hold', Math.round(item.hold * 1000));
     params.set('size', item.size);
     params.set('color', item.color);
+    params.set('anim', item.anim);
+    params.set('dir', item.dir);
+    params.set('speed', item.speed);
+    // Gambar latar hanya untuk overlay yang memilihnya. Gambarnya sama untuk semua overlay running text.
+    if (item.bg && settings.runBgVer) {
+      params.set('bgimg', '1');
+      params.set('bgv', settings.runBgVer);
+    }
   }
   // Lirik YT Music memakai font, warna, dan perspektif yang sama dengan lirik Spotify.
   const styleKey = ['lyricsyt', 'lyricsam'].includes(key) ? 'lyrics' : key;
   if (styleKey === 'lyrics') {
     params.set('font', settings.lyricsFont);
     params.set('color', settings.lyricsColor.slice(1));
+    params.set('maxlines', settings.lyricsLines);
+    params.set('shadow', settings.lyricsShadow ? '1' : '0');
+    params.set('stroke', settings.lyricsStroke ? '1' : '0');
+    params.set('strokec', settings.lyricsStrokeColor.slice(1));
+    params.set('glow', settings.lyricsGlow ? '1' : '0');
   }
   if (key === 'tts') {
     params.set('chat', settings.ttsChat ? '1' : '0');
@@ -533,6 +613,14 @@ function currentStudioTab() {
   return STUDIO_TABS[currentRouteName()] || 'chat';
 }
 
+// Pemutar YT Music di bawah layar hanya tampil di YT Music Studio. Halaman lain tidak menampilkannya,
+// dan pemutarnya tetap berjalan di belakang layar.
+function updateDock() {
+  const hidden = ytMode === 'extension' || !overlayKey || currentView() !== 'ytmusic';
+  $('dock').hidden = hidden;
+  document.body.classList.toggle('has-dock', !hidden);
+}
+
 function route() {
   const view = currentView();
   for (const section of document.querySelectorAll('[data-view]')) {
@@ -551,6 +639,7 @@ function route() {
     else link.removeAttribute('aria-current');
   }
   refreshPreview();
+  updateDock();
   if (view === 'soundboard') loadSoundboard().catch((err) => toast(err.message));
 }
 
@@ -673,8 +762,7 @@ function renderYtMode() {
     ? 'Lagu diputar acak. Setiap lagu diputar sekali dulu sebelum ada yang diulang. Kalau playlist kosong, acak mengambil dari semua lagu.'
     : 'Lagu diputar dari atas playlist.';
   $('ytPlayerRow').hidden = extension;
-  $('dock').hidden = extension || !overlayKey;
-  document.body.classList.toggle('has-dock', !$('dock').hidden);
+  updateDock();
   renderYouTube(youtubeStatus ?? { connected: false, nowPlaying: null });
 }
 
@@ -1378,6 +1466,9 @@ function renderSample() {
   const sample = $('chatSample');
   sample.className = `chat tpl-${settings.template}${settings.chatNames === 'top' ? ' names-top' : ''}`;
   applyStyle(sample, chatStyle());
+  const bgParams = new URLSearchParams();
+  setChatBgParams(bgParams);
+  applyOverlayBg(sample, bgParams, 'chat');
   sample.replaceChildren(...SAMPLE_CHAT.map((line) => chatRow(line)));
 }
 
@@ -1463,11 +1554,64 @@ function selectRunningTemplate(id) {
   const template = RUNNING_TEXT_TEMPLATES.find((t) => t.id === id);
   updateRunningText({ template: id });
   renderRunningTemplates();
+  renderRunningMode();
   refreshPreview();
   toast(`Template ${template.label} dipakai`);
 }
 
 // Daftar overlay: satu tombol per overlay. Yang dipilih menentukan isi form dan pratinjau.
+// Pilihan animasi kata untuk overlay yang sedang dipilih. Pratinjau di halaman ikut berubah.
+function renderRunningAnims() {
+  const wrap = $('runningAnim');
+  wrap.replaceChildren();
+  const current = selectedRunningText().anim;
+  for (const anim of RUNNING_ANIMATIONS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(current === anim.id));
+    chip.textContent = anim.label;
+    chip.addEventListener('click', () => {
+      updateRunningText({ anim: anim.id });
+      renderRunningAnims();
+    });
+    wrap.append(chip);
+  }
+}
+
+function renderRunningDirs() {
+  const wrap = $('runningDir');
+  wrap.replaceChildren();
+  const current = selectedRunningText().dir;
+  for (const dir of RUNNING_DIRECTIONS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(current === dir.id));
+    chip.textContent = dir.label;
+    chip.addEventListener('click', () => {
+      updateRunningText({ dir: dir.id });
+      renderRunningDirs();
+    });
+    wrap.append(chip);
+  }
+}
+
+// Template Berjalan punya arah dan kecepatan sendiri. Template lain memakai jeda dan animasi per kata.
+function renderRunningMode() {
+  const item = selectedRunningText();
+  const ticker = isRunningTicker(item.template);
+  $('runningTickerField').hidden = !ticker;
+  $('runningAnimField').hidden = ticker;
+  $('runningHoldField').hidden = ticker;
+  $('runningSpeed').value = item.speed;
+  $('runningSpeedOut').textContent = item.speed;
+  renderRunningAnims();
+  renderRunningDirs();
+}
+
 function renderRunningList() {
   const list = $('runningList');
   list.replaceChildren();
@@ -1497,8 +1641,10 @@ function renderRunningText() {
   $('runningSize').value = item.size;
   $('runningSizeOut').textContent = item.size;
   $('runningColor').value = item.color;
+  $('runningBg').checked = item.bg;
   renderPerspective('runningtext');
   renderRunningTemplates();
+  renderRunningMode();
   renderRunningList();
 }
 
@@ -1573,10 +1719,188 @@ function bindRunningText() {
     renderRunningTemplates();
   });
 
+  $('runningBg').addEventListener('change', () => {
+    updateRunningText({ bg: $('runningBg').checked });
+    renderOverlayBg();
+  });
+
+  const speed = $('runningSpeed');
+  speed.addEventListener('input', () => {
+    $('runningSpeedOut').textContent = speed.value;
+    updateRunningText({ speed: Number(speed.value) });
+  });
+
   $('runningAdd').addEventListener('click', addRunningText);
   $('runningRemove').addEventListener('click', removeRunningText);
 
   renderRunningText();
+}
+
+// ---- Suara notifikasi chat dan alert ----
+// Tiap overlay punya suaranya sendiri. Pilihannya: mati, bawaan (Ding, Pop, Chime), atau suara sendiri yang diunggah.
+const SOUND_SLOTS = {
+  chat: { key: 'chatSnd', vol: 'chatSndVol', ver: 'chatSndVer', chips: 'chatSndChips', volume: 'chatSndVolume', volumeOut: 'chatSndVolumeOut', file: 'chatSndFile', remove: 'chatSndRemove', test: 'chatSndTest', status: 'chatSndStatus' },
+  alert: { key: 'alertSnd', vol: 'alertSndVol', ver: 'alertSndVer', chips: 'alertSndChips', volume: 'alertSndVolume', volumeOut: 'alertSndVolumeOut', file: 'alertSndFile', remove: 'alertSndRemove', test: 'alertSndTest', status: 'alertSndStatus' },
+};
+const SOUND_MAX_BYTES = 1024 * 1024;
+
+// Parameter suara untuk link OBS. Suara sendiri hanya dikirim kalau sudah diunggah (versinya ikut, agar OBS memuat yang baru).
+function setSoundParams(params, slot) {
+  const ids = SOUND_SLOTS[slot];
+  params.set('snd', settings[ids.key]);
+  params.set('sndvol', settings[ids.vol]);
+  if (settings[ids.key] === 'custom' && settings[ids.ver]) params.set('sndv', settings[ids.ver]);
+}
+
+function renderSoundSlot(slot) {
+  const ids = SOUND_SLOTS[slot];
+  const wrap = $(ids.chips);
+  wrap.replaceChildren();
+  for (const sound of NOTIFY_SOUNDS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(settings[ids.key] === sound.id));
+    chip.textContent = sound.label;
+    chip.addEventListener('click', () => {
+      settings[ids.key] = sound.id;
+      changedSound(slot);
+    });
+    wrap.append(chip);
+  }
+  $(ids.volume).value = settings[ids.vol];
+  $(ids.volumeOut).textContent = `${settings[ids.vol]}%`;
+  $(ids.remove).disabled = !settings[ids.ver];
+  $(ids.status).textContent = settings[ids.key] === 'custom' && !settings[ids.ver]
+    ? 'Belum ada suara sendiri. Unggah file MP3, WAV, atau OGG.'
+    : '';
+}
+
+function changedSound(slot) {
+  saveSettings();
+  renderSoundSlot(slot);
+  renderLinks();
+  refreshPreviewSoon();
+}
+
+function bindSoundSlots() {
+  for (const slot of Object.keys(SOUND_SLOTS)) {
+    const ids = SOUND_SLOTS[slot];
+    $(ids.volume).addEventListener('input', () => {
+      settings[ids.vol] = Number($(ids.volume).value);
+      changedSound(slot);
+    });
+
+    $(ids.file).addEventListener('change', async (event) => {
+      const picked = event.target.files?.[0];
+      event.target.value = '';
+      if (!picked) return;
+      if (picked.size > SOUND_MAX_BYTES) return toast('Suara terlalu besar, maksimal 1 MB');
+      try {
+        await soundRequest(`/api/overlay-sound/${slot}`, {
+          method: 'POST',
+          headers: { 'Content-Type': picked.type || 'application/octet-stream' },
+          body: picked,
+        });
+        // A new version makes OBS load the new file. The upload also selects it, so it plays at once.
+        settings[ids.ver] = Date.now();
+        settings[ids.key] = 'custom';
+        changedSound(slot);
+        toast('Suara diunggah');
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    $(ids.remove).addEventListener('click', async () => {
+      try {
+        await soundRequest(`/api/overlay-sound/${slot}`, { method: 'DELETE' });
+        settings[ids.ver] = 0;
+        if (settings[ids.key] === 'custom') settings[ids.key] = 'off';
+        changedSound(slot);
+        toast('Suara sendiri dihapus');
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    // Tombol coba memutar suara di browser panel, jadi bisa dicek sebelum dipakai di OBS.
+    $(ids.test).addEventListener('click', () => {
+      if (settings[ids.key] === 'off') return toast('Pilih suara dulu, atau ubah dari Mati');
+      const url = settings[ids.ver] ? `/api/overlay-sound/${slot}?v=${settings[ids.ver]}` : '';
+      playNotify(settings[ids.key], settings[ids.vol], url);
+    });
+
+    renderSoundSlot(slot);
+  }
+}
+
+// ---- Gambar latar chat, alert, dan running text ----
+// Chat dan alert memakai satu gambar (chatBgVer). Semua overlay running text memakai satu gambar (runBgVer),
+// dan tiap overlay memilih sendiri lewat kotak "Pakai gambar latar".
+const OVERLAY_BG = {
+  chat: { ver: 'chatBgVer', preview: 'chatBgPreview', file: 'chatBgFile', remove: 'chatBgRemove' },
+  running: { ver: 'runBgVer', preview: 'runBgPreview', file: 'runBgFile', remove: 'runBgRemove' },
+};
+const OVERLAY_BG_MAX_BYTES = 3 * 1024 * 1024;
+
+function renderOverlayBg() {
+  $('chatBg').checked = settings.chatBg;
+  for (const [slot, ids] of Object.entries(OVERLAY_BG)) {
+    const ver = settings[ids.ver];
+    $(ids.preview).style.backgroundImage = ver ? `url("/api/overlay-bg/${slot}?v=${ver}")` : 'none';
+    $(ids.remove).disabled = !ver;
+  }
+}
+
+// Setelah gambar berubah, contoh chat, link OBS, dan pratinjau ikut diperbarui.
+function changedOverlayBg() {
+  refreshChatStyle();
+  renderOverlayBg();
+}
+
+function bindOverlayBg() {
+  $('chatBg').addEventListener('change', () => {
+    settings.chatBg = $('chatBg').checked;
+    changedOverlayBg();
+  });
+
+  for (const [slot, ids] of Object.entries(OVERLAY_BG)) {
+    $(ids.file).addEventListener('change', async (event) => {
+      const picked = event.target.files?.[0];
+      event.target.value = '';
+      if (!picked) return;
+      if (picked.size > OVERLAY_BG_MAX_BYTES) return toast('Background terlalu besar, maksimal 3 MB');
+      try {
+        await soundRequest(`/api/overlay-bg/${slot}`, {
+          method: 'POST',
+          headers: { 'Content-Type': picked.type || 'application/octet-stream' },
+          body: picked,
+        });
+        // A new version makes the overlay load the new picture. The upload also turns it on, so it shows at once.
+        settings[ids.ver] = Date.now();
+        if (slot === 'chat') settings.chatBg = true;
+        if (slot === 'running') selectedRunningText().bg = true;
+        changedOverlayBg();
+        toast('Background diunggah');
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    $(ids.remove).addEventListener('click', async () => {
+      try {
+        await soundRequest(`/api/overlay-bg/${slot}`, { method: 'DELETE' });
+        settings[ids.ver] = 0;
+        changedOverlayBg();
+        toast('Background dihapus');
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  }
+  renderOverlayBg();
 }
 
 // ---- Ukuran dan rata teks overlay lagu (Spotify dan YT Music) ----
@@ -1622,6 +1946,59 @@ function bindNpOptions() {
 }
 
 // ---- Lirik Spotify: jenis huruf dan warna. Perspektif memakai bindPerspective seperti overlay lain. ----
+
+// Jumlah baris lirik yang terlihat sekaligus. Semua berarti seluruh lirik, seperti sebelumnya.
+const LYRICS_LINE_OPTIONS = [
+  { id: 0, label: 'Semua' },
+  { id: 1, label: '1 baris' },
+  { id: 3, label: '3 baris' },
+  { id: 5, label: '5 baris' },
+  { id: 7, label: '7 baris' },
+  { id: 9, label: '9 baris' },
+];
+
+function renderLyricsLines() {
+  const wrap = $('lyricsLinesChips');
+  wrap.replaceChildren();
+  for (const option of LYRICS_LINE_OPTIONS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(settings.lyricsLines === option.id));
+    chip.textContent = option.label;
+    chip.addEventListener('click', () => {
+      settings.lyricsLines = option.id;
+      saveSettings();
+      renderLyricsLines();
+      renderLinks();
+      refreshPreviewSoon();
+    });
+    wrap.append(chip);
+  }
+}
+
+// Efek teks lirik: bayangan, glow, stroke, dan warna stroke. Setiap perubahan langsung terlihat di pratinjau.
+function bindLyricsEffects() {
+  const toggles = [['lyricsShadow', 'lyricsShadow'], ['lyricsGlow', 'lyricsGlow'], ['lyricsStroke', 'lyricsStroke']];
+  for (const [id, key] of toggles) {
+    $(id).checked = settings[key];
+    $(id).addEventListener('change', () => {
+      settings[key] = $(id).checked;
+      saveSettings();
+      renderLinks();
+      refreshPreviewSoon();
+    });
+  }
+  const strokeColor = $('lyricsStrokeColor');
+  strokeColor.value = settings.lyricsStrokeColor;
+  strokeColor.addEventListener('input', () => {
+    settings.lyricsStrokeColor = strokeColor.value;
+    saveSettings();
+    renderLinks();
+    refreshPreviewSoon();
+  });
+}
 
 function bindLyricsStyle() {
   const font = $('lyricsFont');
@@ -1908,6 +2285,61 @@ function changedBoard() {
   saveSettings();
   renderLinks();
   refreshPreviewSoon();
+}
+
+// ---- Tema global: satu pilihan untuk chat, alert, musik, running teks, dan papan skor ----
+
+// The global theme that every overlay currently matches. Null means the overlays are mixed (custom).
+function matchingGlobalTheme() {
+  return GLOBAL_THEMES.find((t) => settings.template === t.chat
+    && settings.spotifyTemplate === t.music
+    && settings.youtubeTemplate === t.music
+    && settings.runningTexts.every((item) => item.template === t.running)
+    && settings.board.theme === t.board) ?? null;
+}
+
+// Sets the template of every overlay at once. Each overlay can still be changed on its own page afterwards.
+function applyGlobalTheme(id) {
+  const theme = GLOBAL_THEMES.find((t) => t.id === id);
+  if (!theme) return;
+  settings.template = theme.chat;
+  settings.spotifyTemplate = theme.music;
+  settings.youtubeTemplate = theme.music;
+  for (const item of settings.runningTexts) item.template = theme.running;
+  settings.board.theme = theme.board;
+  saveSettings();
+  markChatCards();
+  renderSample();
+  renderNowPlayingTemplates('nowplaying');
+  renderNowPlayingTemplates('youtube');
+  renderRunningText();
+  renderBoardControls();
+  renderLinks();
+  renderSummaries();
+  refreshPreview();
+  toast(`Tema ${theme.label} dipakai di semua overlay`);
+}
+
+function renderGlobalTheme() {
+  const wrap = $('globalThemeChips');
+  const status = $('globalThemeStatus');
+  if (!wrap || !status) return;
+  const current = matchingGlobalTheme();
+  wrap.replaceChildren();
+  for (const theme of GLOBAL_THEMES) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.title = theme.hint;
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(current?.id === theme.id));
+    chip.textContent = theme.label;
+    chip.addEventListener('click', () => applyGlobalTheme(theme.id));
+    wrap.append(chip);
+  }
+  status.textContent = current
+    ? `Semua overlay memakai tema ${current.label}. Mengubah satu overlay akan membuatnya custom.`
+    : 'Campuran: tiap overlay diatur sendiri (custom). Pilih tema di atas untuk menyamakan semua overlay.';
 }
 
 function bindBoard() {
@@ -2904,7 +3336,11 @@ bindPerspective();
 bindLibrary();
 bindNpOptions();
 bindLyricsStyle();
+renderLyricsLines();
+bindLyricsEffects();
 bindNpCustom();
+bindOverlayBg();
+bindSoundSlots();
 bindLyricsPicker();
 bindTts();
 bindSoundboard();
@@ -2922,6 +3358,7 @@ bindChatCards();
 markChatCards();
 renderNowPlayingTemplates('nowplaying');
 renderNowPlayingTemplates('youtube');
+renderGlobalTheme();
 renderSample();
 renderLinks();
 renderSummaries();

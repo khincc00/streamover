@@ -17,6 +17,7 @@ export const CHAT_TEMPLATES = [
   { id: 'pixel', label: 'Pixel 8-bit', hint: 'Kotak tegas dengan bayangan piksel' },
   { id: 'cottage', label: 'Cottagecore', hint: 'Kertas krem dengan nuansa botani' },
   { id: 'comic', label: 'Komik', hint: 'Balon komik dengan titik halftone' },
+  { id: 'cinematic', label: 'Sinematik', hint: 'Bilah hitam dengan garis tipis dan huruf kredit film' },
 ];
 
 export const DEFAULT_CHAT_TEMPLATE = 'apple';

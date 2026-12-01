@@ -9,6 +9,16 @@ export const NOWPLAYING_TEMPLATES = [
   { id: 'cinematic', label: 'Sinematik', hint: 'Bilah hitam dengan huruf kredit film' },
   { id: 'minimal', label: 'Minimal', hint: 'Kartu putih polos dengan garis tipis' },
   { id: 'lyrics', label: 'Lirik', hint: 'Teks besar gaya karaoke tanpa kotak' },
+  { id: 'cyberpunk', label: 'Cyberpunk', hint: 'Sudut tajam, neon, dan garis pemindai' },
+  { id: 'y2k', label: 'Y2K', hint: 'Gelembung krom dengan warna pastel' },
+  { id: 'kawaii', label: 'Kawaii', hint: 'Sudut membulat dengan garis merah muda' },
+  { id: 'minimalis', label: 'Minimalis Putih', hint: 'Putih polos dengan garis tipis' },
+  { id: 'vaporwave', label: 'Vaporwave', hint: 'Latar ungu dengan bingkai gradien' },
+  { id: 'grunge', label: 'Grunge', hint: 'Kertas sobek dengan selotip kuning' },
+  { id: 'esports', label: 'Esports', hint: 'HUD taktis dengan garis hijau' },
+  { id: 'pixel', label: 'Pixel 8-bit', hint: 'Kotak tegas dengan bayangan piksel' },
+  { id: 'cottage', label: 'Cottagecore', hint: 'Kertas krem dengan nuansa botani' },
+  { id: 'comic', label: 'Komik', hint: 'Balon komik dengan titik halftone' },
   { id: 'custom', label: 'Custom', hint: 'Background, warna, dan font sendiri' },
 ];
 

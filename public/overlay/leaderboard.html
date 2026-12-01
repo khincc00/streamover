@@ -109,6 +109,97 @@
     .theme-gold { --lb-title: #f2d675; }
     /* Kustom has no look of its own: background, colours, and fonts all come from the panel. */
     .theme-custom { border-radius: 0.5em; }
+    /* Sinematik: bilah hitam dengan garis tipis atas-bawah dan judul huruf kredit film, seperti tema Sinematik. */
+    .theme-cinematic {
+      --lb-bg: #000000;
+      border-top: 1px solid rgba(255, 255, 255, 0.5);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 0;
+    }
+    .theme-cinematic .title { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; }
+    /* Klasik: kartu gelap dengan sudut membulat dan bayangan, seperti chat Klasik. */
+    .theme-classic {
+      --lb-bg: rgba(18, 18, 18, 0.85);
+      border-radius: 0.8em;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    /* Tema global (sama dengan chat, musik, dan running teks). Latar di-set sendiri supaya teks putih tetap terbaca. */
+    .theme-apple {
+      --lb-bg: rgba(20, 20, 24, 0.45);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      backdrop-filter: blur(24px) saturate(1.6);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 1.2em;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+    .theme-cyberpunk {
+      --lb-bg: #0a0a0f;
+      border: 1px solid #00fff0;
+      border-radius: 0;
+      box-shadow: 0 0 14px rgba(0, 255, 240, 0.35);
+    }
+    .theme-cyberpunk .title { font-family: "Arial Black", Impact, sans-serif; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 1px 0 #ff00e5, -1px 0 #00fff0; }
+    .theme-y2k {
+      --lb-bg: linear-gradient(180deg, #6d5bd0, #a855f7 52%, #ec4899);
+      border: 2px solid #ffffff;
+      border-radius: 1.4em;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 8px 20px rgba(99, 102, 241, 0.45);
+    }
+    .theme-kawaii {
+      --lb-bg: #c65a8a;
+      border: 2px solid #ffd6e8;
+      border-radius: 1.6em;
+      box-shadow: 0 8px 20px rgba(198, 90, 138, 0.5);
+    }
+    .theme-minimalis {
+      --lb-bg: #111111;
+      border-bottom: 2px solid #ffffff;
+      border-radius: 0;
+    }
+    .theme-minimalis .title { letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+    .theme-vaporwave {
+      --lb-bg: #1a0b2e;
+      border: 2px solid;
+      border-image: linear-gradient(90deg, #ff6b9d, #7b61ff, #2ee6ff) 1;
+      border-radius: 0;
+      box-shadow: 0 0 16px rgba(123, 97, 255, 0.45);
+    }
+    .theme-vaporwave .title { font-family: Georgia, "Times New Roman", serif; font-style: italic; letter-spacing: 0.1em; text-transform: uppercase; }
+    .theme-grunge {
+      --lb-bg: #121212;
+      border-top: 4px solid #ffe600;
+      border-bottom: 4px solid #ffe600;
+      border-radius: 0;
+    }
+    .theme-grunge .title { font-family: Impact, "Arial Black", sans-serif; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+    .theme-esports {
+      --lb-bg: #0e0e10;
+      border-left: 4px solid #00ff88;
+      border-radius: 0;
+    }
+    .theme-esports .title { font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .theme-pixel {
+      --lb-bg: #111111;
+      border: 4px solid #ffffff;
+      border-radius: 0;
+      box-shadow: 6px 6px 0 #000000;
+      font-family: Menlo, Consolas, "Courier New", monospace;
+    }
+    .theme-cottage {
+      --lb-bg: #5b4a33;
+      border: 1px solid rgba(253, 246, 227, 0.6);
+      border-radius: 1em;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    }
+    .theme-cottage .title { font-style: italic; }
+    .theme-comic {
+      --lb-bg: #111111;
+      border: 4px solid #ffea00;
+      border-radius: 0.6em;
+      box-shadow: 6px 6px 0 #000000;
+    }
+    .theme-comic .title { font-family: Impact, "Arial Black", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; text-shadow: 2px 2px 0 #000000; }
 
     /* Top three get a medal colour, in every theme. */
     .row.r1 .rank { color: #ffd700; }
@@ -165,7 +256,8 @@
     if (pos[1] === 'l') { root.setProperty('--pos-left', '40px'); root.setProperty('--pos-right', 'auto'); }
     else { root.setProperty('--pos-right', '40px'); root.setProperty('--pos-left', 'auto'); }
     // Themes are fixed names, so an unknown value keeps the glass look.
-    const theme = ['glass', 'neon', 'minimal', 'gold', 'custom'].includes(params.get('theme')) ? params.get('theme') : 'glass';
+    const THEMES = ['glass', 'neon', 'minimal', 'gold', 'custom', 'cinematic', 'classic', 'apple', 'cyberpunk', 'y2k', 'kawaii', 'minimalis', 'vaporwave', 'grunge', 'esports', 'pixel', 'cottage', 'comic'];
+    const theme = THEMES.includes(params.get('theme')) ? params.get('theme') : 'glass';
     el.className = `theme-${theme}`;
 
     const title = (params.get('title') || '').trim().slice(0, 40)

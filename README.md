@@ -67,13 +67,21 @@ Menu di sisi kiri (di HP, menu ada di bagian atas):
 
 Halaman ini punya tiga tab.
 
+### Tema global
+
+Di Beranda ada kartu **Tema global**. Satu pilihan di sana mengatur template chat, alert, musik (Spotify dan YT Music), running teks, dan papan skor sekaligus, supaya tampilan streaming konsisten. Tema yang tersedia ada 11, sama dengan 11 gaya template chat: **Liquid Glass**, **Cyberpunk**, **Y2K**, **Kawaii**, **Minimalis Putih**, **Vaporwave**, **Grunge**, **Esports**, **Pixel 8-bit**, **Cottagecore**, dan **Komik**.
+
+- Setelah memilih tema, setiap overlay tetap bisa diubah sendiri (custom). Kartu tema lalu menampilkan **Campuran**.
+- Kalau semua overlay sudah cocok dengan satu tema, kartu menampilkan nama tema itu.
+
 ### Template chat
 
-- **Template:** 17 gaya chat, dari yang polos sampai bergaya (liquid glass, cyberpunk, Y2K, kawaii, vaporwave, grunge, esports, pixel, cottage, comic, dan lainnya). Pratinjau langsung di halaman.
+- **Template:** 18 gaya chat, dari yang polos sampai bergaya (liquid glass, cyberpunk, Y2K, kawaii, vaporwave, grunge, esports, pixel, cottage, comic, sinematik, dan lainnya). Pratinjau langsung di halaman.
 - **Mode:** **Riwayat chat** (daftar pesan terakhir) atau **1 pesan terbaru** (hanya satu pesan, hilang setelah beberapa detik).
 - **Posisi nama penonton:** di samping komentar atau di atas.
 - **Animasi:** naik, pudar, geser, zoom, pantul, atau tanpa animasi, dengan durasi yang bisa diatur.
 - **Warna:** pilih warna sendiri (teks, nama, latar), atau gradasi (senja, laut, hutan, malam).
+- **Gambar latar:** unggah gambar (PNG, JPG, atau WebP, maks 3 MB) yang tampil di balik setiap baris chat, dengan lapisan gelap tipis. Berlaku untuk semua template, dan dipakai juga oleh alert. Kalau gambar aktif, teks dibuat putih supaya terbaca, kecuali warna sendiri dipilih.
 - **Perataan:** kiri, tengah, kanan, atau rata kiri-kanan. Bawaannya kiri. Rata kiri-kanan hanya terlihat pada pesan yang turun ke baris kedua.
 - **Perspektif:** miring kiri-kanan, miring atas-bawah, dan kedalaman, supaya chat terlihat 3D.
 
@@ -83,7 +91,8 @@ Halaman ini punya tiga tab.
 - **Perataan:** tengah (bawaan), kiri, kanan, atau rata kiri-kanan.
 - **Perspektif** alert.
 - Alert muncul untuk gift (setelah satu rangkaian gift selesai), follow, dan share. Alert diputar satu per satu, jadi tidak saling tumpang tindih.
-- Alert memakai template, animasi, dan warna yang sama dengan chat.
+- Alert memakai template, animasi, warna, dan gambar latar yang sama dengan chat.
+- **Suara notifikasi:** chat dan alert punya pengaturan suara sendiri. Pilihannya Mati, Ding, Pop, Chime, atau Suara sendiri (MP3, WAV, atau OGG, maks 1 MB), dengan volume. Chat bawaannya Mati, dan alert bawaannya Ding. Tombol **Coba suara** memutarnya di panel.
 
 ### Overlay Lab
 
@@ -178,9 +187,12 @@ Catatan: Apple Music tidak punya API resmi untuk lagu yang sedang diputar, jadi 
 Running text adalah teks yang berjalan atau bergantian kata di layar. Sampai **6** running text, masing-masing punya link OBS sendiri.
 
 - **Nama dan kata:** daftar kata dipisah koma, misalnya `Photography,Videography,Streaming`.
-- **Template:** script, classic, neon, outline, pill, dan default.
+- **Template:** script, classic, neon, outline, pill, sinematik, berjalan, dan default.
+- **Animasi kata:** gulir (bawaan) atau geser. Berlaku untuk tiap kata saat masuk dan keluar. Tidak dipakai oleh template Berjalan.
+- **Berjalan:** semua kata dijadikan satu baris yang terus bergeser ke **kiri** atau **kanan**, tanpa berkedip. Kecepatannya diatur dalam piksel per detik (20 sampai 800). Ada 5 pilihan gaya: **Berjalan** (bawaan), **Berjalan Sinematik**, **Berjalan Premium** (garis dan huruf emas), **Berjalan Neon**, dan **Berjalan Kaca**.
 - **Jenis huruf:** pilih dari 10 font (Mr Dafoe, Pacifico, Lobster, Dancing Script, Bebas Neue, Anton, Bangers, Righteous, Playfair Display, Montserrat), atau huruf sesuai template.
 - **Ukuran, warna, dan lama tiap kata** (`hold`, dalam detik).
+- **Gambar latar:** satu gambar untuk semua running text (PNG, JPG, atau WebP, maks 3 MB). Tiap running text memilih sendiri lewat **Pakai gambar latar**, jadi bisa dipakai di sebagian overlay saja.
 - **Perspektif** tiap running text.
 
 Overlay: `http://127.0.0.1:3000/overlay/running-text.html`. Link tiap running text disalin dari halaman ini atau dari Dashboard.
@@ -241,11 +253,11 @@ Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kun
 
 | Overlay | File | Parameter utama |
 |---|---|---|
-| Chat | `overlay/chat.html` | `size`, `max`, `mode` (`history`/`latest`), `hold` (ms), `names` (`side`/`top`), `template`, `anim`, `dur`, `align` (`left`/`center`/`right`/`justify`), `custom`, `accent`, `text`, `bg`, `grad`, `rx`, `ry`, `pd` |
-| Alert | `overlay/alerts.html` | `duration` (ms), `template`, `anim`, `dur`, `align`, `custom`, `accent`, `text`, `bg`, `grad`, `rx`, `ry`, `pd` |
+| Chat | `overlay/chat.html` | `size`, `max`, `mode` (`history`/`latest`), `hold` (ms), `names` (`side`/`top`), `template`, `anim`, `dur`, `align` (`left`/`center`/`right`/`justify`), `custom`, `accent`, `text`, `bg`, `grad`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
+| Alert | `overlay/alerts.html` | `duration` (ms), `template`, `anim`, `dur`, `align`, `custom`, `accent`, `text`, `bg`, `grad`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
 | Spotify / YT Music | `overlay/nowplaying.html` | `source` (`spotify`/`youtube`/`applemusic`), `template`, `fit`, `align`, `width`, `font`, `bgc`, `tc`, `ac`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
-| Lirik | `overlay/lyrics.html` | `source`, `size`, `offset` (ms), `font`, `color`, `rx`, `ry`, `pd` |
-| Running text | `overlay/running-text.html` | `template`, `font`, `words`, `hold`, `size`, `color`, `rx`, `ry`, `pd` |
+| Lirik | `overlay/lyrics.html` | `source`, `size`, `offset` (ms), `font`, `color`, `maxlines` (`0` semua, atau `1`/`3`/`5`/`7`/`9` baris), `rx`, `ry`, `pd` |
+| Running text | `overlay/running-text.html` | `template`, `font`, `words`, `hold`, `size`, `color`, `anim` (`gulir`/`geser`), `dir` (`left`/`right`, untuk template `ticker`), `speed` (px per detik, untuk template `ticker`), `bgimg`, `bgv`, `rx`, `ry`, `pd` |
 | Pembaca komentar | `overlay/tts.html` | `chat`, `alert`, `join`, `prefix`, `rate`, `voice` |
 | Player YT Music | `overlay/player.html` | `video` (`0` = sembunyikan video) |
 | Soundboard | `overlay/soundboard.html` | (tidak ada tampilan, hanya suara) |
@@ -255,7 +267,7 @@ Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kun
 Keterangan:
 - Warna di URL ditulis 6 digit heks tanpa `#`, misalnya `accent=6ee7ff`.
 - `rx` dan `ry` adalah kemiringan dalam derajat (-60 sampai 60), dan `pd` adalah kedalaman perspektif (300 sampai 3000).
-- Template chat: `classic`, `glass`, `modern`, `vision`, `pill`, `light`, `apple`, `cyberpunk`, `y2k`, `kawaii`, `minimalis`, `vaporwave`, `grunge`, `esports`, `pixel`, `cottage`, `comic`.
+- Template chat: `classic`, `glass`, `modern`, `vision`, `pill`, `light`, `apple`, `cyberpunk`, `y2k`, `kawaii`, `minimalis`, `vaporwave`, `grunge`, `esports`, `pixel`, `cottage`, `comic`, `cinematic`.
 - Template lagu: `classic`, `retro`, `modern`, `neon`, `vinyl`, `apple`, `cinematic`, `minimal`, `lyrics`, `custom`.
 - Animasi chat: `up`, `fade`, `left`, `zoom`, `bounce`, `none`.
 

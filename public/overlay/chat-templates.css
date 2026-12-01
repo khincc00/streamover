@@ -448,3 +448,87 @@
 
 /* Nama penonton di atas komentar, bukan di samping (pilihan "Di atas" di panel). */
 .chat.names-top .msg .name { display: block; margin-right: 0; }
+
+/* Gambar latar (kelas has-bg, dipasang lewat shared/overlayBg.js). Gambar menggantikan warna latar template,
+   jadi berlaku untuk semua template chat dan alert. Selector dibuat lebih spesifik supaya mengalahkan background template. */
+.chat.has-bg .msg {
+  background-image: var(--ov-bg-image);
+  background-size: cover;
+  background-position: center;
+  /* Teks dibuat terang di atas gambar, karena template terang (teks gelap) tidak terbaca di atas foto. Warna sendiri tetap dipakai. */
+  color: var(--chat-text, #ffffff);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.chat.has-bg .msg .name {
+  color: var(--chat-accent, #ffffff);
+}
+
+/* 18. Sinematik: sama dengan template lagu Sinematik (np-cinematic). Bilah hitam dengan garis tipis atas-bawah,
+   avatar kotak yang sedikit abu-abu, judul huruf kredit film di tengah, dan nama di bawahnya dengan huruf kecil berjarak.
+   Ukuran dihitung dari judul (1.2em), seperti di template lagu. */
+.tpl-cinematic .msg {
+  background: var(--chat-bg, #000000);
+  color: var(--chat-text, #ffffff);
+  border-radius: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 0.8em 2em;
+  gap: 1em;
+  align-items: center;
+}
+.tpl-cinematic .avatar {
+  display: grid;
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 0;
+  filter: grayscale(0.3);
+}
+.tpl-cinematic .text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+/* Nama di bawah judul, seperti nama artis di template lagu. */
+.tpl-cinematic .msg .name {
+  order: 1;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.71em;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+/* Alert: judul di atas, keterangan di bawah, dengan ukuran dan jarak yang sama dengan chat. */
+.tpl-cinematic .msg.alert {
+  padding: 0.8em 2em;
+}
+.tpl-cinematic .msg.alert .avatar {
+  width: 3.6em;
+  height: 3.6em;
+}
+.tpl-cinematic .msg.alert .text {
+  gap: 0.35em;
+}
+.tpl-cinematic .msg.alert .name {
+  order: 0;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.tpl-cinematic .msg.alert .sub {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.71em;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
