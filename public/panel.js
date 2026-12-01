@@ -2069,14 +2069,27 @@ const CAPTION_ERRORS = {
   'language-not-supported': 'Bahasa ini tidak didukung browser.',
 };
 
+// Error jaringan berulang berarti layanan pengenalan suara tidak bisa dihubungi (internet, VPN, atau firewall).
+// Percobaan diulang dengan jeda yang makin panjang, lalu berhenti dengan pesan yang jelas.
+const CAPTION_MAX_NETWORK_FAILS = 5;
+let captionNetworkFails = 0;
+// Sessions that ended with no speech recognised. Reset when a result arrives.
+let captionSilentStarts = 0;
+
 function createRecognition() {
   const rec = new SpeechRecognitionApi();
   rec.continuous = true;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
 
-  rec.onstart = () => renderCaptionState('Mendengarkan…');
+  rec.onstart = () => {
+    captionNetworkFails = 0;
+    renderCaptionState(captionSilentStarts >= 2
+      ? 'Mendengarkan, tapi belum ada suara yang dikenali. Cek mikrofon default di System Settings → Sound → Input.'
+      : 'Mendengarkan…');
+  };
   rec.onresult = (event) => {
+    captionSilentStarts = 0;
     let interim = '';
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
@@ -2088,10 +2101,21 @@ function createRecognition() {
     if (interim) queueCaption(interim, false);
   };
   rec.onerror = (event) => {
-    // Silence and our own stop are normal. The browser ends the session and onend restarts it.
-    if (['no-speech', 'aborted'].includes(event.error)) return;
+    // Our own stop is normal. Silence is counted, so a microphone that never hears speech is reported.
+    if (event.error === 'no-speech') {
+      captionSilentStarts += 1;
+      return;
+    }
+    if (event.error === 'aborted') return;
     if (event.error === 'network') {
-      renderCaptionState('Koneksi ke layanan suara terputus, mencoba lagi…');
+      captionNetworkFails += 1;
+      if (captionNetworkFails >= CAPTION_MAX_NETWORK_FAILS) {
+        captionOn = false;
+        closeMic();
+        renderCaptionState('Layanan pengenalan suara tidak bisa dihubungi. Periksa internet, VPN, atau firewall, lalu mulai lagi.');
+        return;
+      }
+      renderCaptionState(`Koneksi ke layanan suara terputus, mencoba lagi (${captionNetworkFails}/${CAPTION_MAX_NETWORK_FAILS})…`);
       return;
     }
     captionOn = false;
@@ -2104,9 +2128,11 @@ function createRecognition() {
       renderCaptionState('Berhenti');
       return;
     }
+    // After a network error, wait longer each time (0.5 s, 1 s, 2 s, ...) instead of restarting at once.
+    const delay = captionNetworkFails ? Math.min(8000, 500 * 2 ** (captionNetworkFails - 1)) : 250;
     setTimeout(() => {
       if (captionOn) listen();
-    }, 250);
+    }, delay);
   };
   return rec;
 }
@@ -2190,6 +2216,8 @@ function listen() {
 async function startCaption() {
   recognition ||= createRecognition();
   captionOn = true;
+  captionNetworkFails = 0;
+  captionSilentStarts = 0;
   renderCaptionState('Meminta akses mikrofon…');
   try {
     await openMic();
