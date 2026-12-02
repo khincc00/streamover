@@ -4,7 +4,18 @@ Konsep B: "Satu Layar, Banyak Fitur"
 Format: 16:9 (1920x1080) utama, versi 9:16 menyusul
 Gaya: motion graphics, panel rapi, mockup overlay, transisi slide, beat musik sedang-cepat
 
-Durasi di bawah masih estimasi. Setelah voice direkam, timing tiap adegan mengikuti rekaman kamu.
+Durasi per adegan di bawah adalah estimasi awal. Timing final mengikuti rekaman voice (44,9 detik, mulai di detik 0,8, ditutup end card sampai 50 detik):
+
+| Adegan | Video (detik) | Adegan | Video (detik) |
+|---|---|---|---|
+| 1 Hook | 0,00 - 4,69 | 7 Running text & soundboard | 28,31 - 31,45 |
+| 2 Reveal | 4,69 - 9,42 | 8 Auto caption | 31,45 - 34,12 |
+| 3 Chat | 9,42 - 13,31 | 9 Papan skor | 34,12 - 38,01 |
+| 4 Alert | 13,31 - 17,57 | 10 Privasi | 38,01 - 41,92 |
+| 5 Pembaca komentar | 17,57 - 20,82 | 11 CTA + end card | 41,92 - 50,00 |
+| 6 Lagu, lirik, request | 20,82 - 28,31 | | |
+
+Sumber timing: `script/timing.json`.
 
 ---
 

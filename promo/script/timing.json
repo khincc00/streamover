@@ -1,0 +1,200 @@
+{
+  "fps": 30,
+  "total": 50.0,
+  "vo_offset": 0.8,
+  "scenes": [
+    {
+      "scene": 1,
+      "start": 0.0,
+      "vo_start": 0.8,
+      "vo_end": 4.45,
+      "end": 4.69
+    },
+    {
+      "scene": 2,
+      "start": 4.69,
+      "vo_start": 4.99,
+      "vo_end": 9.08,
+      "end": 9.42
+    },
+    {
+      "scene": 3,
+      "start": 9.42,
+      "vo_start": 9.72,
+      "vo_end": 13.06,
+      "end": 13.31
+    },
+    {
+      "scene": 4,
+      "start": 13.31,
+      "vo_start": 13.61,
+      "vo_end": 17.11,
+      "end": 17.57
+    },
+    {
+      "scene": 5,
+      "start": 17.57,
+      "vo_start": 17.87,
+      "vo_end": 20.32,
+      "end": 20.82
+    },
+    {
+      "scene": 6,
+      "start": 20.82,
+      "vo_start": 21.12,
+      "vo_end": 27.77,
+      "end": 28.31
+    },
+    {
+      "scene": 7,
+      "start": 28.31,
+      "vo_start": 28.61,
+      "vo_end": 31.01,
+      "end": 31.45
+    },
+    {
+      "scene": 8,
+      "start": 31.45,
+      "vo_start": 31.75,
+      "vo_end": 33.53,
+      "end": 34.12
+    },
+    {
+      "scene": 9,
+      "start": 34.12,
+      "vo_start": 34.42,
+      "vo_end": 37.65,
+      "end": 38.01
+    },
+    {
+      "scene": 10,
+      "start": 38.01,
+      "vo_start": 38.31,
+      "vo_end": 41.59,
+      "end": 41.92
+    },
+    {
+      "scene": 11,
+      "start": 41.92,
+      "vo_start": 42.22,
+      "vo_end": 45.22,
+      "end": 50.0
+    }
+  ],
+  "phrases": [
+    {
+      "scene": 1,
+      "text": "Live TikTok kamu masih polos begini?",
+      "start": 0.8,
+      "end": 2.71
+    },
+    {
+      "scene": 1,
+      "text": "Penonton juga bingung mau ngapain.",
+      "start": 3.15,
+      "end": 4.45
+    },
+    {
+      "scene": 2,
+      "text": "Kenalin, Streamover.",
+      "start": 4.99,
+      "end": 6.34
+    },
+    {
+      "scene": 2,
+      "text": "Satu panel, semua overlay live kamu.",
+      "start": 6.68,
+      "end": 9.08
+    },
+    {
+      "scene": 3,
+      "text": "Chat penonton tampil keren,",
+      "start": 9.72,
+      "end": 11.01
+    },
+    {
+      "scene": 3,
+      "text": "tinggal pilih dari belasan template.",
+      "start": 11.47,
+      "end": 13.06
+    },
+    {
+      "scene": 4,
+      "text": "Ada yang kirim gift, follow, atau share?",
+      "start": 13.61,
+      "end": 15.59
+    },
+    {
+      "scene": 4,
+      "text": "Alert-nya langsung muncul.",
+      "start": 16.06,
+      "end": 17.11
+    },
+    {
+      "scene": 5,
+      "text": "Komentar penonton juga bisa dibacakan pakai suara.",
+      "start": 17.87,
+      "end": 20.32
+    },
+    {
+      "scene": 6,
+      "text": "Putar lagu dari Spotify, YT Music, atau Apple Music, lengkap dengan lirik.",
+      "start": 21.12,
+      "end": 25.2
+    },
+    {
+      "scene": 6,
+      "text": "Penonton bisa request lagu langsung dari chat.",
+      "start": 25.2,
+      "end": 27.77
+    },
+    {
+      "scene": 7,
+      "text": "Pasang running text, dan mainkan soundboard kapan saja.",
+      "start": 28.61,
+      "end": 31.01
+    },
+    {
+      "scene": 8,
+      "text": "Suara kamu otomatis jadi caption di layar.",
+      "start": 31.75,
+      "end": 33.53
+    },
+    {
+      "scene": 9,
+      "text": "Papan skor top gifter dan top tap bikin penonton makin semangat.",
+      "start": 34.42,
+      "end": 37.65
+    },
+    {
+      "scene": 10,
+      "text": "Semuanya jalan di komputer kamu sendiri.",
+      "start": 38.31,
+      "end": 39.88
+    },
+    {
+      "scene": 10,
+      "text": "Datamu tetap milikmu.",
+      "start": 40.4,
+      "end": 41.59
+    },
+    {
+      "scene": 11,
+      "text": "Streamover.",
+      "start": 42.22,
+      "end": 42.75
+    },
+    {
+      "scene": 11,
+      "text": "Bikin live kamu naik level.",
+      "start": 43.11,
+      "end": 44.33
+    },
+    {
+      "scene": 11,
+      "text": "Coba sekarang!",
+      "start": 44.73,
+      "end": 45.22
+    }
+  ]
+}
