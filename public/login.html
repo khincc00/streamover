@@ -16,15 +16,14 @@
       letter-spacing: -0.02em;
       -webkit-font-smoothing: antialiased;
     }
+    /* Antislop: latar polos dan kartu datar tanpa blur (R-01, R-10, R-12). */
+    body.mesh-bg { background: var(--bg); }
     .card {
       width: min(380px, calc(100vw - 32px));
       padding: 28px;
-      background: var(--surface-glass);
+      background: var(--surface-strong);
       border: 1px solid var(--border-glass);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      -webkit-backdrop-filter: blur(24px) saturate(1.5);
-      backdrop-filter: blur(24px) saturate(1.5);
+      border-radius: 16px;
     }
     .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
     .logo {
@@ -40,16 +39,14 @@
       letter-spacing: 0.04em;
     }
     .brand b { display: block; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
-    .brand small { display: block; color: var(--text-soft); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; }
+    .brand small { display: block; color: var(--text-soft); font-size: 12px; }
     h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
     p { margin: 0 0 18px; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
     label {
       display: block;
       margin: 14px 0 6px;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
       color: var(--text-soft);
     }
     input {
@@ -74,10 +71,10 @@
       color: #fff;
       background: #111114;
       border: 0;
-      border-radius: 999px;
+      border-radius: 10px;
       cursor: pointer;
     }
-    button.submit:disabled { opacity: 0.6; cursor: default; }
+    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .switch { margin: 16px 0 0; font-size: 13px; color: var(--text-soft); text-align: center; }
     .switch button {
       background: none;
@@ -98,7 +95,7 @@
       font-size: 11px;
       font-weight: 700;
       padding: 6px 12px;
-      border-radius: 999px;
+      border-radius: 10px;
       border: 1px solid rgba(17, 17, 20, 0.1);
       background: var(--surface-strong);
       color: var(--text);
@@ -119,7 +116,7 @@
         <b>Streamover</b>
         <small>Overlay TikTok Live</small>
       </div>
-      <button id="themeToggle" type="button" aria-label="Ganti tema siang dan malam">☾ Malam</button>
+      <button id="themeToggle" type="button" aria-label="Ganti tema siang dan malam">Mode malam</button>
     </div>
 
     <h1 id="title">Masuk ke Streamover</h1>
@@ -159,7 +156,7 @@
       document.documentElement.dataset.theme = theme;
       document.documentElement.classList.toggle('dark', theme === 'dark');
       const toggle = document.getElementById('themeToggle');
-      toggle.textContent = theme === 'dark' ? '☀ Siang' : '☾ Malam';
+      toggle.textContent = theme === 'dark' ? 'Mode siang' : 'Mode malam';
       toggle.setAttribute('aria-pressed', String(theme === 'dark'));
     }
     document.getElementById('themeToggle').addEventListener('click', () => {

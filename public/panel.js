@@ -27,7 +27,6 @@ const OVERLAYS = {
   youtube: { label: 'YT Music', file: 'nowplaying.html', source: 'youtube' },
   lyrics: { label: 'Lirik Spotify', file: 'lyrics.html', source: 'spotify' },
   lyricsyt: { label: 'Lirik YT Music', file: 'lyrics.html', source: 'youtube' },
-  lyricsam: { label: 'Lirik Apple Music', file: 'lyrics.html', source: 'applemusic' },
   tts: { label: 'Pembaca komentar', file: 'tts.html' },
   soundboard: { label: 'Soundboard', file: 'soundboard.html' },
   gifters: { label: 'Top gifter', file: 'leaderboard.html', board: 'gifters' },
@@ -527,7 +526,7 @@ function overlayUrl(key, item = selectedRunningText()) {
     }
   }
   // Lirik YT Music memakai font, warna, dan perspektif yang sama dengan lirik Spotify.
-  const styleKey = ['lyricsyt', 'lyricsam'].includes(key) ? 'lyrics' : key;
+  const styleKey = key === 'lyricsyt' ? 'lyrics' : key;
   if (styleKey === 'lyrics') {
     params.set('font', settings.lyricsFont);
     params.set('color', settings.lyricsColor.slice(1));
@@ -584,7 +583,7 @@ async function loadSession() {
     $('logout').hidden = !session.authEnabled;
     // Show the redirect exactly as the server sends it, so it can be copied into Spotify's dashboard.
     publicUrl = session.publicUrl || '';
-    $('accountName').textContent = session.username || '—';
+    $('accountName').textContent = session.username || '-';
     $('accountInitial').textContent = (session.username || 'K').charAt(0).toUpperCase();
     if (session.publicUrl) $('spotifyRedirect').textContent = `${session.publicUrl}/api/spotify/callback`;
   } catch {
@@ -669,8 +668,8 @@ function renderStatus(status) {
   $('welcomeConnect').textContent = busy ? 'Menghubungkan…' : 'Hubungkan';
   $('welcomeError').textContent = status.error || '';
 
-  $('liveBadge').textContent = connected ? '● LIVE' : '○ PAUSED';
-  $('headerUser').textContent = status.username ? `@${status.username}` : '—';
+  $('liveBadge').textContent = connected ? '● Live' : '○ Paused';
+  $('headerUser').textContent = status.username ? `@${status.username}` : '-';
   $('settingsTikTok').textContent = status.username && state !== 'idle' ? `${STATE_LABEL[state]} · @${status.username}` : STATE_LABEL[state] || state;
   if (!connected) $('viewers').textContent = '0';
   if (status.username && !$('username').value) $('username').value = status.username;
@@ -704,7 +703,7 @@ function renderSpotify(status) {
   const track = status.nowPlaying;
   let text = 'Belum terhubung';
   if (!status.configured) text = 'Isi Client ID lalu klik Simpan';
-  else if (connected && track) text = `${track.playing ? 'Diputar' : 'Dijeda'}: ${track.title}${track.artist ? ` — ${track.artist}` : ''}`;
+  else if (connected && track) text = `${track.playing ? 'Diputar' : 'Dijeda'}: ${track.title}${track.artist ? `, ${track.artist}` : ''}`;
   else if (connected) text = 'Tidak ada lagu yang sedang diputar';
   if (status.error) text = status.error;
   if (connected && status.account) text = `Akun Spotify: ${status.account} · ${text}`;
@@ -718,8 +717,8 @@ function renderSpotify(status) {
 
 // Shows the track and the player's state in the dock. Called by the player module on every change.
 function renderDock({ state, lastError, needsClick, current }) {
-  $('dockNow').textContent = current ? `${current.title}${current.artist ? ` — ${current.artist}` : ''}` : 'Belum ada lagu';
-  $('dockStatus').textContent = [lastError, `Status: ${state}`].filter(Boolean).join(' — ');
+  $('dockNow').textContent = current ? `${current.title}${current.artist ? `, ${current.artist}` : ''}` : 'Belum ada lagu';
+  $('dockStatus').textContent = [lastError, `Status: ${state}`].filter(Boolean).join(' ');
   $('dockStart').hidden = !needsClick;
   // The thumbnail of the video that is playing, set only when it changes.
   const thumb = $('dockThumb');
@@ -771,7 +770,7 @@ function renderYouTube(status) {
   const track = status.nowPlaying;
   const name = ytMode === 'extension' ? 'Tab YT Music' : 'Player';
   let text = `${name} belum terhubung`;
-  if (track) text = `${track.playing ? 'Diputar' : 'Dijeda'}: ${track.title}${track.artist ? ` — ${track.artist}` : ''}`;
+  if (track) text = `${track.playing ? 'Diputar' : 'Dijeda'}: ${track.title}${track.artist ? `, ${track.artist}` : ''}`;
   else if (status.connected) text = `${name} aktif, belum ada lagu`;
   $('youtubeText').textContent = text;
   $('settingsYouTube').textContent = status.connected ? 'Terhubung' : 'Belum terhubung';
@@ -806,7 +805,7 @@ async function changeLibrary(path, body) {
 }
 
 function songLabel(song) {
-  return song.artist ? `${song.title} — ${song.artist}` : song.title;
+  return song.artist ? `${song.title}, ${song.artist}` : song.title;
 }
 
 // Opens the song in YT Music in a new tab: the exact video when the song has a link, otherwise a search.
@@ -848,7 +847,7 @@ $('ytKeyConnect').addEventListener('click', async () => {
 });
 
 $('ytKeyDisconnect').addEventListener('click', async () => {
-  if (!window.confirm('Putuskan YouTube API? Pencarian request dan import playlist berhenti.')) return;
+  if (!window.confirm('Putuskan YouTube API? Import playlist berhenti, dan request dicari lewat halaman YouTube.')) return;
   try {
     renderYouTubeKey(await api('/api/youtube/key/delete', {}));
     toast('YouTube API diputuskan');
@@ -2075,17 +2074,17 @@ function bindTts() {
 // ---- Pilih lirik lagu: cari di LRCLIB dan simpan pilihan untuk lagu itu ----
 
 // The last song each source reported. The hub sends these to the panel as nowplaying messages.
-const latestTrack = { spotify: null, youtube: null, applemusic: null };
+const latestTrack = { spotify: null, youtube: null };
 
-// The song the picker works on: the one playing now, in the order YT Music, Apple Music, Spotify.
+// The song the picker works on: the one playing now, in the order YT Music, Spotify.
 function lyricsTrack() {
-  const order = [latestTrack.youtube, latestTrack.applemusic, latestTrack.spotify];
+  const order = [latestTrack.youtube, latestTrack.spotify];
   return order.find((t) => t?.playing) || order.find(Boolean) || null;
 }
 
 function renderLyricsNow() {
   const track = lyricsTrack();
-  $('lyricsNow').textContent = track?.key ? `Sedang diputar: ${track.title} — ${track.artist}` : 'Belum ada lagu yang diputar';
+  $('lyricsNow').textContent = track?.key ? `Sedang diputar: ${track.title}, ${track.artist}` : 'Belum ada lagu yang diputar';
   // The search box follows the song. A new song fills it again and clears the old results.
   const input = $('lyricsQuery');
   if (track?.key && input.dataset.key !== track.key) {
@@ -2109,7 +2108,7 @@ function renderLyricsResults(results) {
     const li = document.createElement('li');
     const info = document.createElement('span');
     const length = `${Math.floor(r.duration / 60)}:${String(r.duration % 60).padStart(2, '0')}`;
-    info.textContent = `${r.title} — ${r.artist}${r.album ? ` · ${r.album}` : ''} · ${length}`;
+    info.textContent = `${r.title}, ${r.artist}${r.album ? ` · ${r.album}` : ''} · ${length}`;
     const pick = document.createElement('button');
     pick.className = 'btn small';
     pick.type = 'button';
@@ -2177,7 +2176,7 @@ function soundCard(slot) {
   card.className = 'rounded-[18px] border border-black/10 dark:border-white/10 p-3 space-y-2';
 
   const head = document.createElement('div');
-  head.className = 'text-[10px] font-bold tracking-widest opacity-60';
+  head.className = 'text-[10px] font-bold tracking-normal opacity-60';
   head.textContent = `SLOT ${n}`;
 
   const name = document.createElement('input');
@@ -2862,7 +2861,7 @@ function renderNowPlayingTemplates(key) {
     info.className = 'info';
     const state = document.createElement('div');
     state.className = 'state';
-    state.textContent = '♪ Sedang diputar';
+    state.textContent = 'Sedang diputar';
     const title = document.createElement('div');
     title.className = 'title';
     title.textContent = 'Lagu Contoh';
@@ -3329,7 +3328,7 @@ function applyTheme() {
   root.dataset.theme = theme;
   root.classList.toggle('dark', theme === 'dark');
   const toggle = $('themeToggle');
-  toggle.textContent = theme === 'dark' ? '☀ Siang' : '☾ Malam';
+  toggle.textContent = theme === 'dark' ? 'Mode siang' : 'Mode malam';
   toggle.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 

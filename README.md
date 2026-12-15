@@ -1,8 +1,8 @@
 # Streamover
 
-Overlay untuk OBS dari live TikTok. Menampilkan chat, alert gift/follow/share, pembaca komentar dengan suara, lagu dan lirik dari Spotify, YT Music, dan Apple Music, permintaan lagu dari chat, running text, soundboard, auto caption, dan papan skor (top gifter dan top tap).
+Overlay untuk OBS dari live TikTok. Menampilkan chat, alert gift/follow/share, pembaca komentar dengan suara, lagu dan lirik dari Spotify dan YT Music, permintaan lagu dari chat, running text, soundboard, auto caption, dan papan skor (top gifter dan top tap).
 
-Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan tidak ada data yang dikirim ke server lain selain koneksi ke TikTok dan layanan yang kamu aktifkan sendiri (Spotify, YouTube, Apple Music, LRCLIB, dan layanan pengenalan suara browser).
+Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan tidak ada data yang dikirim ke server lain selain koneksi ke TikTok dan layanan yang kamu aktifkan sendiri (Spotify, YouTube, LRCLIB, dan layanan pengenalan suara browser).
 
 ## Daftar isi
 
@@ -13,7 +13,6 @@ Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan t
 - [Pembaca komentar (suara)](#pembaca-komentar-suara)
 - [Spotify Studio](#spotify-studio)
 - [YT Music Studio](#yt-music-studio)
-- [Apple Music](#apple-music-opsional)
 - [Running Text Studio](#running-text-studio)
 - [Soundboard](#soundboard)
 - [Auto Caption](#auto-caption)
@@ -137,11 +136,10 @@ Bagian di halaman ini:
 - Jenis huruf, warna teks, dan perspektif lirik bisa diatur di halaman ini.
 - **Pilih lirik lagu:** kalau lirik otomatis salah atau tidak ditemukan, cari lagu yang benar lalu pilih. Pilihan disimpan untuk lagu itu. Lagu harus sedang diputar dulu. Tombol **Kembali ke lirik otomatis** menghapus pilihan.
 - **Lirik YT Music:** `http://127.0.0.1:3000/overlay/lyrics.html?source=youtube`. Judul YouTube dibersihkan dulu (keterangan seperti "(Official Video)" dibuang). Kalau LRCLIB tidak menemukan lirik dan akun Spotify sudah terhubung, judul dicari lewat Spotify untuk dicocokkan ulang.
-- **Lirik Apple Music:** `http://127.0.0.1:3000/overlay/lyrics.html?source=applemusic` (lihat [Apple Music](#apple-music-opsional)).
 
 ### Permintaan lagu dari chat
 
-- Penonton menulis `!req judul lagu` di chat (2 sampai 100 karakter).
+- Penonton menulis `!req judul lagu` di chat, atau salah satu perintah `!lagu`, `!request`, `!sr`, `!song`, `!play`, `!putar` (dengan `!`, `/`, atau `.` di depan). Link video YouTube juga bisa ditempel. Judulnya 2 sampai 100 karakter.
 - Daftar memuat maksimal **5** permintaan, dan **satu permintaan per penonton** pada satu waktu.
 - Lagu dihapus dari daftar saat mulai diputar.
 - Dari panel, setiap permintaan bisa dijadikan lagu berikutnya, ditandai selesai, atau dihapus.
@@ -167,20 +165,9 @@ Bagian di halaman ini:
 - **Song Requests:** daftar permintaan dari chat, dengan status pencarian YouTube-nya.
 - **Blacklists:** blokir penonton tertentu atau lagu tertentu. Request dari penonton atau lagu yang diblokir diabaikan, dan tetap tampil di aktivitas.
 
-Request dari chat dicari di YouTube, dan import playlist juga memakai YouTube API. Hubungkan key di halaman **Settings** panel, atau isi `YOUTUBE_API_KEY` di `.env`. Video yang dibatasi umur atau diblokir di wilayah siaran tidak dipilih. Wilayahnya Indonesia, atau isi `YOUTUBE_REGION` (kode negara) di `.env`. Tanpa key, request tetap masuk ke daftar, tapi tidak bisa diputar otomatis. Lagu dari playlist yang memakai link tidak memerlukan key.
+Request dari chat dicari di YouTube. Tanpa key, pencarian membaca halaman hasil YouTube (cara yang sama dengan AI-VTuber v2): hanya video biasa yang dipilih, bukan live dan bukan yang lebih dari 10 menit, dan hanya yang bisa diputar di luar YouTube (dicek lewat oEmbed). Dengan key, pencarian memakai YouTube API dan juga menyaring video yang dibatasi umur atau diblokir di wilayah siaran. Wilayahnya Indonesia, atau isi `YOUTUBE_REGION` (kode negara) di `.env`. Hubungkan key di halaman **Settings** panel, atau isi `YOUTUBE_API_KEY` di `.env`. Import playlist tetap butuh key. Lagu dari playlist yang memakai link tidak memerlukan key.
 
 Overlay YT Music: `http://127.0.0.1:3000/overlay/nowplaying.html?source=youtube`. Overlay player video (kalau mode player YouTube dipakai di OBS): `http://127.0.0.1:3000/overlay/player.html`, dengan `?video=0` untuk menyembunyikan video dan hanya memakai audionya.
-
-## Apple Music (opsional)
-
-Apple Music membutuhkan akun **Apple Developer** berbayar dan kunci MusicKit. Tanpa itu, fitur ini mati dan server tetap jalan seperti biasa.
-
-1. Di https://developer.apple.com, buat **MusicKit key** (Certificates, Identifiers & Profiles → Keys). Simpan file `.p8`, lalu catat **Key ID** dan **Team ID**.
-2. Isi di `.env`: `APPLE_TEAM_ID`, `APPLE_KEY_ID`, dan `APPLE_PRIVATE_KEY_FILE` (path ke file `.p8`). Kunci itu tidak pernah dikirim ke panel.
-3. Login ke panel, lalu buka `/applemusic.html` di browser yang sama. Login ke Apple Music, dan putar lagu di tab itu. Biarkan tab terbuka selama siaran.
-4. Lirik Apple Music: `http://127.0.0.1:3000/overlay/lyrics.html?source=applemusic`, atau dari kartu lirik di Spotify Studio.
-
-Catatan: Apple Music tidak punya API resmi untuk lagu yang sedang diputar, jadi data lagu datang dari halaman di browser, mirip mode extension YT Music. Lirik tetap dari LRCLIB. Cara ini belum diuji dengan akun Apple Music sungguhan.
 
 ## Running Text Studio
 
@@ -244,7 +231,7 @@ Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk to
 
 - **Akun Streamover:** nama akun dan tombol **Keluar**.
 - **Status koneksi:** TikTok, Spotify, dan YT Music.
-- **YouTube API:** tempel key dari Google Cloud (YouTube Data API v3). Dipakai untuk mencari request dan mengimpor playlist.
+- **YouTube API:** tempel key dari Google Cloud (YouTube Data API v3). Dipakai untuk mencari request dan mengimpor playlist. Tanpa key, request tetap dicari lewat halaman YouTube, tapi import playlist tidak bisa.
 - **Tes overlay:** kirim contoh chat, gift, follow, dan share ke overlay tanpa harus live. Tombol **+ Chat Manual** dan **Trigger Gift Manual** di Dashboard juga memakai contoh ini.
 
 ## Daftar overlay dan parameter URL
@@ -255,7 +242,7 @@ Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kun
 |---|---|---|
 | Chat | `overlay/chat.html` | `size`, `max`, `mode` (`history`/`latest`), `hold` (ms), `names` (`side`/`top`), `template`, `anim`, `dur`, `align` (`left`/`center`/`right`/`justify`), `custom`, `accent`, `text`, `bg`, `grad`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
 | Alert | `overlay/alerts.html` | `duration` (ms), `template`, `anim`, `dur`, `align`, `custom`, `accent`, `text`, `bg`, `grad`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
-| Spotify / YT Music | `overlay/nowplaying.html` | `source` (`spotify`/`youtube`/`applemusic`), `template`, `fit`, `align`, `width`, `font`, `bgc`, `tc`, `ac`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
+| Spotify / YT Music | `overlay/nowplaying.html` | `source` (`spotify`/`youtube`), `template`, `fit`, `align`, `width`, `font`, `bgc`, `tc`, `ac`, `bgimg`, `bgv`, `rx`, `ry`, `pd` |
 | Lirik | `overlay/lyrics.html` | `source`, `size`, `offset` (ms), `font`, `color`, `maxlines` (`0` semua, atau `1`/`3`/`5`/`7`/`9` baris), `rx`, `ry`, `pd` |
 | Running text | `overlay/running-text.html` | `template`, `font`, `words`, `hold`, `size`, `color`, `anim` (`gulir`/`geser`), `dir` (`left`/`right`, untuk template `ticker`), `speed` (px per detik, untuk template `ticker`), `bgimg`, `bgv`, `rx`, `ry`, `pd` |
 | Pembaca komentar | `overlay/tts.html` | `chat`, `alert`, `join`, `prefix`, `rate`, `voice` |
@@ -364,7 +351,6 @@ src/lyrics.js              lirik dari LRCLIB dan pencocokan judul
 src/spotify.js             koneksi dan kontrol Spotify
 src/ytmusic.js             mode extension YT Music
 src/youtube.js             pencarian dan import playlist YouTube
-src/applemusic.js          token MusicKit untuk Apple Music
 src/feed.js                riwayat aktivitas penonton
 src/users.js               akun dan kunci overlay
 src/samples.js             event tes

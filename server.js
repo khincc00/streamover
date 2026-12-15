@@ -11,13 +11,12 @@ import { SAMPLES } from './src/samples.js';
 import { SpotifySession } from './src/spotify.js';
 import { lyricsFor, lyricsById, searchLyrics } from './src/lyrics.js';
 import { YouTubeMusicBridge } from './src/ytmusic.js';
-import { appleConfigFromEnv, developerTokenSource, appleKeyFor } from './src/applemusic.js';
 import { UserStore } from './src/users.js';
 import { FeedBuffer } from './src/feed.js';
 import { RequestQueue, parseRequest } from './src/queue.js';
 import { MusicLibrary } from './src/library.js';
 import { Leaderboard, BOARDS, SAMPLE_BOARDS } from './src/leaderboard.js';
-import { searchVideo, searchVideos, checkEmbeddable, parseVideoId, parsePlaylistId, fetchPlaylistItems, fetchEmbeddableIds } from './src/youtube.js';
+import { searchVideo, searchVideos, checkEmbeddable, oembedInfo, parseVideoId, parsePlaylistId, fetchPlaylistItems, fetchEmbeddableIds } from './src/youtube.js';
 import { SESSION_COOKIE, sessionTokenFrom, tooManyAttempts } from './src/auth.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -28,9 +27,6 @@ const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_URL = (process.env.PUBLIC_URL || `http://127.0.0.1:${PORT}`).replace(/\/$/, '');
 // Needed only to find chat requests on YouTube. Playlist songs use links, so they don't need it.
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
-// Apple Music needs a developer key from an Apple Developer account. Without it, the feature stays off.
-const appleConfig = appleConfigFromEnv();
-const appleToken = appleConfig ? developerTokenSource(appleConfig) : null;
 const PANEL_SETTING_KEYS = [
   'size', 'max', 'chatMode', 'chatHold', 'chatNames', 'duration', 'template', 'spotifyTemplate', 'youtubeTemplate', 'anim', 'dur',
   'custom', 'accent', 'text', 'bg', 'gradient', 'persp', 'username',
@@ -175,8 +171,7 @@ function saveMusicSettings(ctx) {
 // source is 'spotify' or 'youtube'. Each overlay asks for one of them by its ?source= link.
 function nowPlayingMessage(ctx, source) {
   const nowPlaying = source === 'youtube' ? ctx.youtube.nowPlaying()
-    : source === 'applemusic' ? ctx.applemusic.nowPlaying()
-      : ctx.spotify.status().nowPlaying;
+    : ctx.spotify.status().nowPlaying;
   return { type: 'nowplaying', source, nowPlaying };
 }
 
@@ -240,7 +235,7 @@ function saveLyricOverrides(ctx) {
 
 // After a pick changes, the song playing now (if it is that song) gets its lyrics again.
 function refreshLyrics(ctx, key) {
-  for (const source of ['spotify', 'youtube', 'applemusic']) {
+  for (const source of ['spotify', 'youtube']) {
     const track = nowPlayingMessage(ctx, source).nowPlaying;
     if (track?.key !== key || ctx.lyrics[source].key !== key) continue;
     ctx.lyrics[source] = { key: '', lines: null };
@@ -263,7 +258,7 @@ function broadcastQueue(ctx) {
   hub.broadcast(ctx.userId, { type: 'queue', items: ctx.queue.list() });
 }
 
-// A chat message like "!req judul lagu" goes into the account's request list.
+// A chat message like "!req judul lagu" or a YouTube link goes into the account's request list.
 function handleChat(ctx, event) {
   const song = parseRequest(event.text);
   if (!song) return;
@@ -279,6 +274,8 @@ function handleChat(ctx, event) {
 }
 
 // Looks the request up on YouTube, so the player can play it. The result is saved on the request.
+// A YouTube link is used as it is. A title is searched: with the YouTube key when one is connected, otherwise
+// through the YouTube results page.
 async function findRequestVideo(ctx, item) {
   // In extension mode the tab searches YT Music itself, so the YouTube lookup isn't needed.
   if (ctx.ytMode === 'extension') return;
@@ -287,8 +284,16 @@ async function findRequestVideo(ctx, item) {
     broadcastQueue(ctx);
   };
   const key = youtubeKeyOf(ctx);
-  if (!key) return note('Pencarian YouTube belum diatur. Hubungkan YouTube API di Settings.');
   try {
+    // Only text that looks like a YouTube link is read as one, so a title that happens to be 11 letters isn't.
+    const linkId = /youtu\.?be|youtube\.com/i.test(item.song) ? parseVideoId(item.song) : null;
+    if (linkId) {
+      const info = await oembedInfo(linkId);
+      if (info.status === 'blocked') return note('Video ini melarang diputar di luar YouTube');
+      if (info.status !== 'ok') return note('Video tidak ketemu di YouTube');
+      ctx.queue.update(item.id, { videoId: linkId, videoTitle: info.title, channel: info.channel });
+      return broadcastQueue(ctx);
+    }
     const video = await searchVideo(item.song, key);
     if (!video) return note('Lagu tidak ketemu di YouTube');
     ctx.queue.update(item.id, { videoId: video.videoId, videoTitle: video.title, channel: video.channel });
@@ -334,7 +339,7 @@ function contextFor(userId) {
     youtubeCommands: [], // extension mode: commands waiting for the YT Music tab
     lastTrackKey: {},
     // Per source: the song (key) the lyrics are for. lines is null while loading, [] when none exist.
-    lyrics: { spotify: { key: '', lines: null }, youtube: { key: '', lines: null }, applemusic: { key: '', lines: null } },
+    lyrics: { spotify: { key: '', lines: null }, youtube: { key: '', lines: null } },
     lyricsFile: path.join(dir, 'lyrics.json'),
     lyricOverrides: readLyricOverrides(path.join(dir, 'lyrics.json')), // song key -> { id } of the LRCLIB lyrics picked by hand
     soundFile: path.join(dir, 'soundboard.json'),
@@ -388,12 +393,6 @@ function contextFor(userId) {
     },
   });
   ctx.youtube.start();
-  // Apple Music reports from the Apple Music page in the browser (public/applemusic.html), like the YT Music extension.
-  ctx.applemusic = new YouTubeMusicBridge({
-    keyFor: appleKeyFor,
-    onChange: () => broadcastNowPlaying(ctx, 'applemusic'),
-  });
-  ctx.applemusic.start();
 
   contexts.set(userId, ctx);
   return ctx;
@@ -935,14 +934,14 @@ app.post('/api/player/ended', (req, res) => {
 // or removed). The server tries other uploads of the same song: ten from one search, then, if all of those fail,
 // ten more from a search for its lyrics video. Each one that fails is remembered, so none is tried twice.
 // The playlist's link is updated to the upload being tried, so a song that worked once keeps working.
-// With no YouTube key, or no upload left, the player moves on to the next track.
+// Without a YouTube key the search reads the results page instead. When no upload is left, the player moves on.
 const REPLACEMENT_SEARCHES = ['', ' lyrics'];
 
 app.post('/api/player/blocked', async (req, res) => {
   const ctx = req.ctx;
   const entry = ctx.player.current;
   const key = youtubeKeyOf(ctx);
-  if (entry && key && entry.videoId === req.body?.videoId) {
+  if (entry && entry.videoId === req.body?.videoId) {
     const tried = new Set([...(entry.tried ?? []), entry.videoId]);
     let candidates = entry.candidates ?? [];
     let searches = entry.searches ?? 0;
@@ -1017,22 +1016,6 @@ app.post('/api/settings', (req, res) => {
   const tmp = `${req.ctx.settingsFile}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(next, null, 2));
   fs.renameSync(tmp, req.ctx.settingsFile);
-  res.json({ ok: true });
-});
-
-// ---- Apple Music: token untuk MusicKit dan laporan lagu dari halaman Apple Music ----
-
-// The Apple Music page asks for a token when it opens. The private key itself never leaves the server.
-app.get('/api/applemusic/token', (req, res) => {
-  if (!appleToken) {
-    return res.status(503).json({ error: 'Apple Music belum disiapkan di server. Isi APPLE_TEAM_ID, APPLE_KEY_ID, dan kunci di .env.' });
-  }
-  res.set('Cache-Control', 'no-store');
-  res.json({ token: appleToken() });
-});
-
-app.post('/api/applemusic/report', (req, res) => {
-  req.ctx.applemusic.report(req.body || {});
   res.json({ ok: true });
 });
 
@@ -1389,10 +1372,8 @@ const hub = createHub(server, {
       { type: 'status', ...ctx.live.status() },
       nowPlayingMessage(ctx, 'spotify'),
       nowPlayingMessage(ctx, 'youtube'),
-      nowPlayingMessage(ctx, 'applemusic'),
       lyricsMessage(ctx, 'spotify'),
       lyricsMessage(ctx, 'youtube'),
-      lyricsMessage(ctx, 'applemusic'),
       // Empty boards are not sent, so a preview's sample rows aren't replaced by an empty board.
       ...BOARDS.map((name) => contextFor(userId).board.message(name)).filter((m) => m.items.length),
     ];
@@ -1413,7 +1394,6 @@ async function shutdown() {
   for (const ctx of contexts.values()) {
     ctx.spotify.stop();
     ctx.youtube.stop();
-    ctx.applemusic.stop();
     ctx.feed.flush();
     await ctx.live.stop();
   }

@@ -12,7 +12,7 @@ const safeUrl = (url) => (typeof url === 'string' && url.startsWith('https://') 
 // Reports send seconds. The overlays work in milliseconds, like Spotify's progress.
 const millis = (seconds) => Math.max(0, Math.round((Number(seconds) || 0) * 1000));
 
-// Also used for Apple Music, which reports the same way. keyFor(title, artist, songId) gives the song's key.
+// keyFor(title, artist, songId) gives the song's key.
 export class YouTubeMusicBridge {
   constructor({ onChange, keyFor = (title, artist) => youtubeKey(title, artist) }) {
     this.onChange = onChange;

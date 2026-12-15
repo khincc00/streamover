@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
-// Song requests from chat, written as "!req judul lagu". Each viewer can have one request waiting at a
-// time, and the list holds up to QUEUE_LIMIT. A request is removed once its song starts playing.
+// Song requests from chat, written as "!req judul lagu" (also !lagu, !request, !sr, !song, !play, !putar, with
+// !, / or . in front), or as a YouTube link. Each viewer can have one request waiting at a time, and the list
+// holds up to QUEUE_LIMIT. A request is removed once its song starts playing.
 export const QUEUE_LIMIT = 5;
-const REQUEST_PATTERN = /^!req\s+(.{2,100})$/i;
+const REQUEST_PATTERN = /^[!/.](?:lagu|request|req|sr|song|play|putar)\s+(.{2,100})$/i;
 
 // Returns the requested song, or null if the chat message isn't a request.
 export function parseRequest(text) {

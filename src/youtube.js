@@ -1,5 +1,6 @@
-// YouTube helpers for the built-in player. Playlist songs use links the streamer pastes; chat requests
-// are found with a search, which needs a YouTube Data API key (YOUTUBE_API_KEY in .env).
+// YouTube helpers for the built-in player. Playlist songs use links the streamer pastes. Chat requests are found
+// with a search: with a YouTube Data API key (YOUTUBE_API_KEY or Settings) the official API is used; without one,
+// the results page is read the way AI-VTuber v2 does it, and each video is checked with oEmbed.
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
@@ -63,10 +64,90 @@ function originalsFirst(videos, query) {
   return [...videos].sort((a, b) => Number(VARIANT.test(a.title)) - Number(VARIANT.test(b.title)));
 }
 
+// Headers the results page and oEmbed expect (the same as AI-VTuber v2 sends). The consent cookie skips YouTube's prompt.
+const PAGE_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+  'Accept-Language': 'id-ID,id;q=0.9,en;q=0.8',
+  Cookie: 'CONSENT=YES+1; SOCS=CAI',
+};
+// Without a key, live streams and songs longer than this are not picked.
+const MAX_PAGE_SECONDS = 10 * 60;
+
+// "3:45" -> 225, "1:02:03" -> 3723. Null when the text isn't a duration.
+function parseDuration(text) {
+  const parts = String(text).trim().split(/[:.]/);
+  if (!parts.every((part) => /^\d+$/.test(part))) return null;
+  return parts.reduce((total, part) => total * 60 + Number(part), 0);
+}
+
+// A string taken from the results page's JSON, with its escapes (such as &) decoded.
+function unescapeJson(text) {
+  try {
+    return JSON.parse(`"${text}"`);
+  } catch {
+    return text;
+  }
+}
+
+// Normal videos (not live, at most 10 minutes) on a YouTube results page, in order. Each videoRenderer is read
+// on its own, because the order of the fields inside it changes between YouTube versions.
+export function parseResultsPage(html, max = 6) {
+  const starts = [...html.matchAll(/"videoRenderer":\{/g)].map((match) => match.index);
+  const out = [];
+  for (let n = 0; n < starts.length && out.length < max; n += 1) {
+    const end = n + 1 < starts.length ? starts[n + 1] : html.length;
+    const block = html.slice(starts[n], Math.min(end, starts[n] + 30000));
+    const id = /"videoId":"([A-Za-z0-9_-]{11})"/.exec(block);
+    const title = /"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/.exec(block);
+    if (!id || !title) continue;
+    const lengthAt = block.indexOf('"lengthText"');
+    if (lengthAt < 0) continue; // a live stream or premiere
+    const shown = /"simpleText":"([0-9:.]+)"/.exec(block.slice(lengthAt));
+    const seconds = shown ? parseDuration(shown[1]) : null;
+    if (seconds === null || seconds > MAX_PAGE_SECONDS) continue;
+    const channel = /"ownerText":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/.exec(block);
+    out.push({ videoId: id[1], title: unescapeJson(title[1]), channel: channel ? unescapeJson(channel[1]) : '' });
+  }
+  return out;
+}
+
+// The results page for a search. YouTube sometimes serves a page without normal results, so it is asked again.
+async function resultsPage(query, max) {
+  for (const hl of ['id', 'en', 'id']) {
+    const params = new URLSearchParams({ search_query: query, hl });
+    const res = await fetch(`https://www.youtube.com/results?${params}`, { headers: PAGE_HEADERS });
+    if (!res.ok) throw new Error(`YouTube menolak pencarian (HTTP ${res.status})`);
+    const found = parseResultsPage(await res.text(), max);
+    if (found.length) return found;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return [];
+}
+
+// What oEmbed says about a video without a key: 'ok' (with its title and channel) when it can be embedded,
+// 'blocked' when the owner doesn't allow it outside YouTube (401 or 403), otherwise 'missing'.
+export async function oembedInfo(videoId) {
+  const params = new URLSearchParams({ format: 'json', url: `https://www.youtube.com/watch?v=${videoId}` });
+  const res = await fetch(`https://www.youtube.com/oembed?${params}`, { headers: PAGE_HEADERS });
+  if (res.status === 401 || res.status === 403) return { status: 'blocked' };
+  if (!res.ok) return { status: 'missing' };
+  const data = await res.json().catch(() => ({}));
+  return { status: 'ok', title: data.title ?? '', channel: data.author_name ?? '' };
+}
+
+// Search without a key: the results page, then only the videos oEmbed says can be embedded.
+async function searchWithoutKey(query, max) {
+  const found = await resultsPage(query, max);
+  const checks = await Promise.all(found.map((video) => oembedInfo(video.videoId).catch(() => ({ status: 'missing' }))));
+  return originalsFirst(found.filter((video, n) => checks[n].status === 'ok'), query);
+}
+
 // Finds videos for a song that can play here, best match first. Each is { videoId, title, channel }.
 // max is how many search results are looked at; fewer may come back once unplayable ones are left out.
-// Throws when YouTube refuses the call (for example a wrong key or a used-up quota), so the caller can show why.
+// With no key, the results page is read instead. With a key, a refused call (a wrong key or a used-up quota)
+// throws, so the caller can show why.
 export async function searchVideos(query, apiKey, max = 5) {
+  if (!apiKey) return searchWithoutKey(query, max);
   const params = new URLSearchParams({
     part: 'snippet',
     type: 'video',
