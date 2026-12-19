@@ -5,3 +5,6 @@ node_modules/
 panel-settings.json
 panel-settings.json.tmp
 data/
+
+# Private keys (server SSH keys and similar)
+*.pem
