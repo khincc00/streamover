@@ -22,6 +22,19 @@
       align-items: center;
       justify-content: center;
     }
+    /* Vertikal: huruf tetap tegak, disusun dari atas ke bawah (S, T, R, E, A, M). */
+    #turn.vertical #word,
+    #turn.vertical #band {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+    /* Bilah berjalan vertikal setinggi layar, lebarnya mengikuti huruf. */
+    #turn.vertical #band {
+      width: auto;
+      height: 100vh;
+    }
+    /* Kotak kata vertikal: ruang lebih di atas dan bawah, tipis di samping. */
+    #turn.vertical #word { padding: 0.45em 0.2em; }
     #word {
       display: none;
       will-change: transform, opacity, filter;
@@ -42,8 +55,10 @@
 </head>
 <body>
   <div id="stage">
-    <div id="word"></div>
-    <div id="band" hidden><div id="strip"></div></div>
+    <div id="turn">
+      <div id="word"></div>
+      <div id="band" hidden><div id="strip"></div></div>
+    </div>
   </div>
   <script type="module">
     import { perspectiveFromParams, applyPerspective } from '/shared/perspective.js';
@@ -75,6 +90,8 @@
     const color = /^#[0-9a-f]{3,8}$/i.test(colorParam) ? colorParam : DEFAULT_COLOR;
     // Template Berjalan: arah ('left' atau 'right') dan kecepatan dalam piksel per detik.
     const direction = params.get('dir') === 'right' ? 'right' : 'left';
+    // Orientasi: 'v' menyusun huruf tegak dari atas ke bawah. Link lama tanpa parameter ini tetap horizontal.
+    const vertical = params.get('orient') === 'v';
     const speed = clamp(Number(params.get('speed')) || RUNNING_SPEED.default, RUNNING_SPEED.min, RUNNING_SPEED.max);
 
     function clamp(value, min, max) {
@@ -91,6 +108,7 @@
     stage.style.setProperty('--rt-color', color);
     // The perspective goes on the stage, not the word: the word's own animation sets its transform.
     applyPerspective(stage, perspectiveFromParams(params));
+    document.getElementById('turn').classList.toggle('vertical', vertical);
 
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -122,13 +140,27 @@
         inEasing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
         outEasing: 'ease-in',
       },
+      // Geser untuk orientasi vertikal: masuk dari bawah, keluar ke atas, searah susunan huruf.
+      geserV: {
+        in: [
+          { opacity: 0, transform: 'translateY(60%)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        out: [
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-60%)' },
+        ],
+        inEasing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        outEasing: 'ease-in',
+      },
     };
     // Animasi yang tidak dikenal memakai 'gulir', jadi link lama tetap tampil sama.
     const animationName = Object.hasOwn(ANIMATIONS, params.get('anim')) ? params.get('anim') : 'gulir';
-    const animation = ANIMATIONS[animationName];
+    const animation = ANIMATIONS[vertical && animationName === 'geser' ? 'geserV' : animationName];
 
     function startWords() {
       word.classList.add('rt-word', `rt-${template}`);
+      if (vertical) word.classList.add('rt-vertical');
       word.style.fontSize = `${size}px`;
       if (fontStyle) Object.assign(word.style, fontStyle);
       // Gambar latar hanya ada kalau overlay ini dipilih untuk memakainya (lihat bgimg di panel).
@@ -164,6 +196,7 @@
       band.hidden = false;
       // Kelas template dipasang di dua tempat: bilah (warna dan garis) dan tulisan (huruf dan efek).
       band.classList.add('rt-band', `rt-band-${template}`);
+      if (vertical) band.classList.add('rt-vertical');
       strip.classList.add('rt-ticker', `rt-${template}`);
       strip.style.fontSize = `${size}px`;
       if (fontStyle) Object.assign(strip.style, fontStyle);
@@ -171,7 +204,8 @@
       applyOverlayBg(band, params, 'running');
 
       // Pemisah berupa spasi insecable supaya tidak terpotong di ujung, dan white-space: pre menjaga jaraknya.
-      const separator = '   •   ';
+      // Saat vertikal tiap spasi makan satu baris penuh, jadi jaraknya dibuat lebih rapat.
+      const separator = vertical ? ' • ' : '   •   ';
       const text = list.join(separator) + separator;
       const makeCopy = () => {
         const copy = document.createElement('span');
@@ -185,15 +219,21 @@
       // lalu strip digeser tepat sejauh satu salinan, sehingga sambungannya tidak terlihat.
       document.fonts.ready.then(() => {
         strip.replaceChildren(makeCopy());
-        const one = strip.firstElementChild.getBoundingClientRect().width;
+        const box = strip.firstElementChild.getBoundingClientRect();
+        // Saat vertikal, satu salinan diukur dari tingginya karena huruf disusun ke bawah.
+        const one = vertical ? box.height : box.width;
         if (!one) return;
-        const count = Math.ceil(window.innerWidth / one) + 1;
+        // Saat vertikal, panjang bilah sama dengan tinggi layar.
+        const length = vertical ? window.innerHeight : window.innerWidth;
+        const count = Math.ceil(length / one) + 1;
         strip.replaceChildren(...Array.from({ length: count }, makeCopy));
 
+        // Saat vertikal, 'left' bergerak ke atas dan 'right' ke bawah.
         const from = direction === 'left' ? 0 : -one;
         const to = direction === 'left' ? -one : 0;
+        const axis = vertical ? 'translateY' : 'translateX';
         strip.animate(
-          [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }],
+          [{ transform: `${axis}(${from}px)` }, { transform: `${axis}(${to}px)` }],
           { duration: (one / speed) * 1000, iterations: Infinity, easing: 'linear' },
         );
       });

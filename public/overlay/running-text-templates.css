@@ -367,3 +367,45 @@
   background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1.5px);
   background-size: 6px 6px;
 }
+
+/* ---- Orientasi vertikal (kelas rt-vertical). Huruf tegak disusun ke bawah, jadi garis atas-bawah dan padding
+   bilah dipindah ke kiri-kanan supaya bentuk template tetap sama. ---- */
+.rt-cinematic.rt-vertical {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.1em;
+}
+#word.rt-cinematic.rt-vertical { padding: 1.2em 0.6em; }
+.rt-minimalis.rt-vertical {
+  border-bottom: 0;
+  border-right: 2px solid #111111;
+}
+.rt-esports.rt-vertical {
+  border-left: 0;
+  border-top: 3px solid #00ff88;
+}
+.rt-cyberpunk.rt-vertical { clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%); }
+.rt-band.rt-vertical { padding: 0 0.2em; }
+.rt-band.rt-vertical.has-bg { padding: 0 0.2em; }
+.rt-band-tick-sinematik.rt-vertical,
+.rt-band-tick-kaca.rt-vertical {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 0 0.3em;
+}
+.rt-band-tick-premium.rt-vertical {
+  background-image: linear-gradient(180deg, #1a1408, #2b2110 50%, #1a1408);
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 2px solid #d4af37;
+  border-right: 2px solid #d4af37;
+  padding: 0 0.3em;
+}
+.rt-vertical .rt-tick-premium {
+  background-image: linear-gradient(180deg, #8a6a1f, #f5d77a 30%, #d4af37 55%, #fff3c4 75%, #b8860b);
+}
+.rt-vertical .rt-tick-sinematik { letter-spacing: 0.1em; }

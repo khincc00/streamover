@@ -63,6 +63,22 @@ export function isRunningDirection(id) {
   return RUNNING_DIRECTIONS.some((d) => d.id === id);
 }
 
+// Orientasi running text. Vertikal menyusun huruf tegak dari atas ke bawah (S, T, R, E, A, M).
+// Untuk template Berjalan, arah Kiri jadi ke atas dan Kanan jadi ke bawah.
+export const RUNNING_ORIENTATIONS = [
+  { id: 'h', label: 'Horizontal' },
+  { id: 'v', label: 'Vertikal' },
+];
+
+export const DEFAULT_RUNNING_ORIENTATION = 'h';
+
+export function isRunningOrientation(id) {
+  return RUNNING_ORIENTATIONS.some((o) => o.id === id);
+}
+
+// Label arah saat orientasi vertikal. Nilai yang disimpan tetap 'left' dan 'right'.
+export const RUNNING_DIRECTION_LABELS_V = { left: 'Ke atas', right: 'Ke bawah' };
+
 // Kecepatan tulisan berjalan, dalam piksel per detik.
 export const RUNNING_SPEED = { min: 20, max: 800, step: 10, default: 120 };
 

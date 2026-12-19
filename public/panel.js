@@ -9,7 +9,7 @@ import { applyOverlayBg } from '/shared/overlayBg.js';
 import { GLOBAL_THEMES } from '/shared/themes.js';
 import { GAMER_TEMPLATES, DEFAULT_GAMER_TEMPLATE, isGamerTemplate, GAMER_CAM_POSITIONS, isGamerCamPosition } from '/shared/gamerTemplates.js';
 import { NOTIFY_SOUNDS, NOTIFY_VOLUME, isNotifySound, playNotify } from '/shared/notifySound.js';
-import { RUNNING_ANIMATIONS, DEFAULT_RUNNING_ANIMATION, isRunningAnimation, RUNNING_DIRECTIONS, DEFAULT_RUNNING_DIRECTION, isRunningDirection, RUNNING_SPEED, isRunningTicker } from '/shared/runningTextTemplates.js';
+import { RUNNING_ANIMATIONS, DEFAULT_RUNNING_ANIMATION, isRunningAnimation, RUNNING_DIRECTIONS, DEFAULT_RUNNING_DIRECTION, isRunningDirection, RUNNING_SPEED, isRunningTicker, RUNNING_ORIENTATIONS, DEFAULT_RUNNING_ORIENTATION, isRunningOrientation, RUNNING_DIRECTION_LABELS_V } from '/shared/runningTextTemplates.js';
 import { RUNNING_TEXT_TEMPLATES, DEFAULT_RUNNING_TEXT_TEMPLATE, isRunningTextTemplate, RUNNING_TEXT_FONTS, DEFAULT_RUNNING_TEXT_FONT, isRunningTextFont, runningTextFontStyle } from '/shared/runningTextTemplates.js';
 
 const $ = (id) => document.getElementById(id);
@@ -310,6 +310,7 @@ function newRunningText(name) {
     anim: DEFAULT_RUNNING_ANIMATION, // animasi tiap kata: gulir atau geser (template Berjalan tidak memakai ini)
     dir: DEFAULT_RUNNING_DIRECTION, // arah tulisan berjalan: left atau right
     speed: RUNNING_SPEED.default, // kecepatan tulisan berjalan, px per detik
+    orient: DEFAULT_RUNNING_ORIENTATION, // orientasi: h (horizontal) atau v (vertikal)
     bg: false, // pakai gambar latar running text (gambarnya satu untuk semua overlay running text)
     persp: { ...DEFAULT_PERSPECTIVE },
   };
@@ -354,6 +355,7 @@ function cleanRunningText(item, index) {
     anim: isRunningAnimation(item.anim) ? item.anim : DEFAULT_RUNNING_ANIMATION,
     dir: isRunningDirection(item.dir) ? item.dir : DEFAULT_RUNNING_DIRECTION,
     speed: clampTo(Number(item.speed) || RUNNING_SPEED.default, { min: RUNNING_SPEED.min, max: RUNNING_SPEED.max }),
+    orient: isRunningOrientation(item.orient) ? item.orient : DEFAULT_RUNNING_ORIENTATION,
     bg: Boolean(item.bg),
     persp: normalizeAxes(item.persp),
   };
@@ -596,6 +598,7 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('anim', item.anim);
     params.set('dir', item.dir);
     params.set('speed', item.speed);
+    if (item.orient === 'v') params.set('orient', 'v');
     // Gambar latar hanya untuk overlay yang memilihnya. Gambarnya sama untuk semua overlay running text.
     if (item.bg && settings.runBgVer) {
       params.set('bgimg', '1');
@@ -1670,17 +1673,40 @@ function renderRunningAnims() {
   }
 }
 
+// Orientasi berlaku untuk semua template. Label arah ikut berubah saat vertikal.
+function renderRunningOrients() {
+  const wrap = $('runningOrient');
+  wrap.replaceChildren();
+  const current = selectedRunningText().orient;
+  for (const orient of RUNNING_ORIENTATIONS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(current === orient.id));
+    chip.textContent = orient.label;
+    chip.addEventListener('click', () => {
+      updateRunningText({ orient: orient.id });
+      renderRunningOrients();
+      renderRunningDirs();
+    });
+    wrap.append(chip);
+  }
+}
+
 function renderRunningDirs() {
   const wrap = $('runningDir');
   wrap.replaceChildren();
-  const current = selectedRunningText().dir;
+  const item = selectedRunningText();
+  const current = item.dir;
+  const vertical = item.orient === 'v';
   for (const dir of RUNNING_DIRECTIONS) {
     const chip = document.createElement('button');
     chip.className = 'chip';
     chip.type = 'button';
     chip.setAttribute('role', 'radio');
     chip.setAttribute('aria-checked', String(current === dir.id));
-    chip.textContent = dir.label;
+    chip.textContent = vertical ? RUNNING_DIRECTION_LABELS_V[dir.id] : dir.label;
     chip.addEventListener('click', () => {
       updateRunningText({ dir: dir.id });
       renderRunningDirs();
@@ -1699,6 +1725,7 @@ function renderRunningMode() {
   $('runningSpeed').value = item.speed;
   $('runningSpeedOut').textContent = item.speed;
   renderRunningAnims();
+  renderRunningOrients();
   renderRunningDirs();
 }
 
