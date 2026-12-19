@@ -290,31 +290,86 @@ Overlay chat dan alert tidak butuh login. Kunci overlay di link sudah cukup.
 
 ## Pasang di VPS (Linux) untuk https://streamover.khincreator.com
 
-Cara ini untuk server sendiri, bukan komputer lokal. Asumsi: Ubuntu/Debian dengan akses sudo, dan DNS `streamover.khincreator.com` sudah mengarah ke IP server.
+Server produksi berjalan di AWS Lightsail (Ubuntu 24.04) dengan susunan berikut:
 
-1. Pasang Node.js 20 atau lebih baru, dan Caddy (ikuti dokumentasi resmi masing-masing untuk distro Anda).
-2. Buat user dan folder aplikasi:
+| Bagian | Isi |
+|---|---|
+| User | `ubuntu` (user bawaan Lightsail) |
+| Folder aplikasi | `/home/ubuntu/streamover` (hasil `git clone` repo ini) |
+| Node.js | 22, dipasang dari NodeSource |
+| Proses | pm2, nama aplikasi `streamover` |
+| HTTPS | Caddy (layanan systemd) dengan `/etc/caddy/Caddyfile`, isinya sama dengan `deploy/Caddyfile` |
+| Port | Streamover di `127.0.0.1:3000`, hanya bisa diakses lewat Caddy. Port 80 dan 443 dibuka di tab Networking Lightsail |
+| Data | `/home/ubuntu/streamover/data/` (akun, pengaturan, token Spotify). Tidak ikut Git |
+
+Masuk ke server dengan kunci SSH Lightsail: `ssh -i /lokasi/kunci-lightsail.pem ubuntu@streamover.khincreator.com`. Simpan kuncinya di luar folder proyek, misalnya di `~/.ssh/`.
+
+### Pasang dari awal
+
+Asumsi: DNS `streamover.khincreator.com` (record A) sudah mengarah ke IP statis server.
+
+1. Pasang Node.js 22 (NodeSource), pm2, dan Caddy:
    ```
-   sudo useradd --system --create-home --shell /usr/sbin/nologin streamover
-   sudo git clone https://github.com/khincc00/streamover.git /opt/streamover
-   sudo chown -R streamover:streamover /opt/streamover
+   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+   sudo apt-get install -y nodejs
+   sudo npm install -g pm2
    ```
-3. Pasang dependency sebagai user itu: `cd /opt/streamover && sudo -u streamover npm ci --omit=dev`.
-4. Buat `/opt/streamover/.env` dengan isi berikut, lalu batasi aksesnya (`sudo chmod 600 /opt/streamover/.env`):
+   Untuk Caddy, ikuti petunjuk resmi untuk Ubuntu (paket `caddy` dari repo Caddy).
+2. Ambil aplikasi dan pasang dependency:
+   ```
+   cd ~
+   git clone https://github.com/khincc00/streamover.git
+   cd streamover
+   npm ci --omit=dev
+   ```
+3. Buat `~/streamover/.env`, lalu batasi aksesnya (`chmod 600 ~/streamover/.env`):
    ```
    PORT=3000
    HOST=127.0.0.1
    PUBLIC_URL=https://streamover.khincreator.com
+   TIKTOK_USERNAME=
    ```
-5. Pasang service: salin `deploy/streamover.service` ke `/etc/systemd/system/`, sesuaikan lokasi `node` (cek dengan `which node`), lalu jalankan `sudo systemctl daemon-reload && sudo systemctl enable --now streamover`.
-6. Pasang Caddy dengan config `deploy/Caddyfile`: salin ke `/etc/caddy/Caddyfile`, lalu `sudo systemctl reload caddy`. Caddy mengambil sertifikat HTTPS sendiri.
-7. Cek: `systemctl status streamover` dan `journalctl -u streamover -f`. Lalu buka https://streamover.khincreator.com/login.
-8. Di dashboard Spotify, tambahkan redirect `https://streamover.khincreator.com/api/spotify/callback`.
+4. Jalankan dengan pm2, lalu simpan supaya ikut hidup lagi setelah server reboot:
+   ```
+   pm2 start server.js --name streamover
+   pm2 save
+   pm2 startup
+   ```
+   `pm2 startup` mencetak satu perintah `sudo ...`. Jalankan perintah itu sekali. Tanpa langkah ini, Streamover tidak menyala sendiri setelah server di-restart.
+5. Pasang config Caddy: salin `deploy/Caddyfile` ke `/etc/caddy/Caddyfile`, lalu `sudo systemctl reload caddy`. Caddy mengambil sertifikat HTTPS sendiri.
+6. Cek: `pm2 ls` (status `online`) dan `pm2 logs streamover`. Lalu buka https://streamover.khincreator.com/login.
+7. Di dashboard Spotify, tambahkan redirect `https://streamover.khincreator.com/api/spotify/callback`.
+
+### Update ke versi terbaru
+
+Setelah perubahan di-push ke `main`, jalankan di server:
+
+```
+cd ~/streamover
+cp -a data ~/streamover-data-backup-$(date +%Y%m%d-%H%M%S)
+git pull --ff-only origin main
+npm ci --omit=dev          # hanya perlu kalau package.json atau package-lock.json berubah
+pm2 restart streamover
+pm2 logs streamover --lines 20 --nostream
+```
+
+Saat restart, overlay yang sedang terbuka di OBS terputus beberapa detik lalu tersambung lagi sendiri. Panel di browser mungkin perlu dimuat ulang dengan Cmd+Shift+R (Ctrl+Shift+R di Windows) supaya memakai file terbaru.
+
+### Perintah yang sering dipakai
+
+| Perlu | Perintah |
+|---|---|
+| Status aplikasi | `pm2 ls` |
+| Log langsung | `pm2 logs streamover` |
+| Restart | `pm2 restart streamover` |
+| Status HTTPS | `systemctl status caddy` |
+| Log Caddy | `journalctl -u caddy -f` |
 
 Catatan:
-- Data akun, pengaturan, dan token Spotify ada di `/opt/streamover/data/`. Kalau sebelumnya dijalankan di komputer lain dan ingin dibawa, salin folder `data/` itu ke server, lalu jaga agar akun yang sama tidak aktif di dua tempat sekaligus.
-- Update aplikasi: `cd /opt/streamover && sudo -u streamover git pull && sudo -u streamover npm ci --omit=dev && sudo systemctl restart streamover`.
+- Kalau sebelumnya dijalankan di komputer lain dan ingin dibawa, salin folder `data/` ke server, lalu jaga agar akun yang sama tidak aktif di dua tempat sekaligus.
+- Backup folder `data/` secara berkala. Hapus backup lama (`~/streamover-data-backup-*`) kalau sudah tidak perlu.
 - Pendaftaran akun terbuka untuk siapa pun. Daftarkan akun Anda segera setelah server jalan, lalu pertimbangkan membatasi pendaftaran.
+- `deploy/streamover.service` adalah alternatif pm2 untuk systemd (dengan user `streamover` dan folder `/opt/streamover`). Server produksi tidak memakainya. Pakai salah satu saja, jangan keduanya.
 
 ## Menjalankan di server (host lain)
 
@@ -373,7 +428,7 @@ public/panel.js            logika panel kontrol
 public/overlay/*.html      halaman overlay untuk OBS
 public/shared/*.js         modul yang dipakai panel dan overlay bersama (ws, chat, perspektif, font, papan)
 extension/                 extension Chrome untuk mode Tab YT Music
-deploy/                    contoh service systemd dan Caddyfile
+deploy/                    Caddyfile (dipakai di server) dan contoh service systemd
 ```
 
 ## Catatan penting
