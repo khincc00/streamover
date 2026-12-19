@@ -17,6 +17,7 @@ Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan t
 - [Soundboard](#soundboard)
 - [Auto Caption](#auto-caption)
 - [Papan Skor](#papan-skor)
+- [Gamer Studio](#gamer-studio)
 - [Settings dan tes overlay](#settings-dan-tes-overlay)
 - [Daftar overlay dan parameter URL](#daftar-overlay-dan-parameter-url)
 - [Pakai di OBS](#pakai-di-obs)
@@ -53,6 +54,7 @@ Menu di sisi kiri (di HP, menu ada di bagian atas):
 | **Soundboard** | 10 slot suara |
 | **Auto Caption** | Caption suara realtime |
 | **Papan Skor** | Top gifter dan top tap |
+| **Gamer Studio** | Overlay lengkap untuk streaming game, 5 template |
 | **Settings** | Akun, key YouTube API, dan tes overlay |
 
 ## Dashboard
@@ -226,6 +228,18 @@ Dua papan peringkat untuk satu sesi live. Menu **Papan Skor** di panel.
 - **Kirim contoh ke overlay:** mengirim contoh ke overlay yang terbuka tanpa mengubah skor asli, jadi aman dipakai saat live.
 
 Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk top gifter, dan `?board=tappers` untuk top tap. Parameter lain ada di [daftar parameter](#daftar-overlay-dan-parameter-url). Link lengkapnya disalin dari panel.
+
+## Gamer Studio
+
+Satu overlay 1920×1080 untuk streaming game (`/overlay/gamer.html`). Pasang di OBS di atas tangkapan game, lalu taruh webcam di dalam bingkai kamera.
+
+- **Template:** Neon Arena, Tactical Ops, Retro Arcade, Battle Royale, dan Fantasy RPG. Tiap template punya bentuk, huruf, animasi, dan kata alert sendiri.
+- **Bagian overlay:** bar status atas (timer live, judul, nama game, penonton, follow, diamond), bingkai kamera, killfeed, alert besar, dan bar XP. Tiap bagian bisa dimatikan.
+- **Mode overlay:** **Satu overlay** (semua bagian di satu link) atau **Terpisah per bagian** (setiap bagian ditambahkan satu per satu dan punya link OBS sendiri, dengan parameter `only=`).
+- **Atur posisi:** drag setiap bagian di pratinjau. Posisi menempel ke kotak 10 px (tahan Shift untuk geser halus) dan ikut di link OBS (`xy_<bagian>=x,y`). Salin ulang link setelah menggeser. **Reset posisi** mengembalikan tata letak template.
+- **Bar XP:** diamond dari gift mengisi bar. Saat target per level tercapai, level naik dengan animasi besar.
+- **Hitungan** follow, diamond, dan level disimpan di browser OBS dan mulai dari nol setiap live baru tersambung.
+- Bunyi alert mengikuti suara notifikasi di halaman Alert.
 
 ## Settings dan tes overlay
 

@@ -35,7 +35,7 @@ const PANEL_SETTING_KEYS = [
   'chatSnd', 'chatSndVol', 'chatSndVer', 'alertSnd', 'alertSndVol', 'alertSndVer',
   'ttsChat', 'ttsAlert', 'ttsPrefix', 'ttsRate', 'ttsVoice', 'chatAlign', 'alertAlign',
   'capLang', 'capMic', 'capSize', 'capFont', 'capColor', 'capHold', 'capBox',
-  'board',
+  'board', 'gamer',
 ];
 
 // The events kept in each account's activity history.

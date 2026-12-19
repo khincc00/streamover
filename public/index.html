@@ -35,6 +35,7 @@
         <a href="#/soundboard" data-nav="soundboard" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Soundboard</a>
         <a href="#/caption" data-nav="caption" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Auto Caption</a>
         <a href="#/board" data-nav="board" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Papan Skor</a>
+        <a href="#/gamer" data-nav="gamer" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Gamer Studio<span class="ml-auto text-[10px] bg-black/10 px-1.5 py-0.5 rounded-full">5</span></a>
         <a href="#/settings" data-nav="settings" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Settings</a>
       </nav>
       <div class="mt-auto p-3 rounded-[14px] bg-black text-white">
@@ -83,6 +84,7 @@
         <a href="#/soundboard" data-nav="soundboard" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">soundboard</a>
         <a href="#/caption" data-nav="caption" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">caption</a>
         <a href="#/board" data-nav="board" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">papan skor</a>
+        <a href="#/gamer" data-nav="gamer" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">gamer</a>
         <a href="#/settings" data-nav="settings" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">settings</a>
       </div>
     </header>
@@ -1240,6 +1242,105 @@
               <button id="boardTest" class="h-9 px-4 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Kirim contoh ke overlay</button>
             </div>
             <p class="hint">Skor dihitung sejak live dimulai, dan mulai dari nol setiap kali live baru tersambung. Pratinjau di atas selalu menampilkan contoh. Tombol contoh hanya mengirim data ke overlay, tidak mengubah skor asli.</p>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ GAMER STUDIO ============ -->
+    <section data-view="gamer" class="min-w-0" hidden>
+      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+        <div class="flex items-end justify-between gap-3 flex-wrap">
+          <div>
+            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Gamer Studio</h1>
+            <p class="hint mt-1">Satu overlay lengkap untuk streaming game: bar status, bingkai kamera, killfeed, alert besar, dan bar XP dari gift. Pasang satu link di OBS di atas tangkapan game.</p>
+          </div>
+          <div class="text-[11px] opacity-60">Template dipakai: <b id="gamerActiveName">-</b></div>
+        </div>
+
+        <div id="gamerGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3" role="radiogroup" aria-label="Template gamer"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-[16px] font-bold tracking-tight">Pratinjau</h2>
+              <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+            </div>
+            <div class="stage is-editable" style="--scale: 0.4">
+              <iframe data-frame="gamer" data-demo="1" data-edit="1" title="Pratinjau overlay gamer. Drag setiap bagian untuk memindahkan posisinya"></iframe>
+              <span class="stage-label">Gamer</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="hint flex-1 min-w-[220px]">Drag bagian yang bergaris putus-putus di pratinjau untuk memindahkan posisinya. Posisi menempel ke kotak 10 px, tahan Shift untuk geser halus. Posisi ikut di semua link OBS, jadi salin ulang link setelah menggeser.</p>
+              <button id="gamerPosReset" class="btn ghost small" type="button">Reset posisi</button>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button data-test="gift" class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold" type="button">Tes gift</button>
+              <button data-test="follow" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes follow</button>
+              <button data-test="share" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes share</button>
+              <button id="gamerTestChat" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes chat</button>
+            </div>
+            <p class="hint">Pratinjau memakai latar gelap dan contoh killfeed. Tekan tombol tes untuk melihat alert. Di OBS latarnya transparan, dan alert hanya muncul saat ada event dari live.</p>
+          </div>
+          <div class="glass rounded-[24px] p-5 space-y-3">
+            <div class="text-[12px] font-bold">Pakai di OBS</div>
+            <p class="text-[11px] opacity-70">Tambahkan Browser Source 1920×1080 di atas tangkapan game, lalu taruh webcam kamu tepat di dalam bingkai kamera. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</p>
+            <div data-link="gamer"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-strong rounded-[24px] p-5 space-y-4">
+            <div class="field">
+              <div class="field-label">Mode overlay</div>
+              <div class="chips js-gamermode" role="radiogroup" aria-label="Mode overlay gamer"></div>
+              <p id="gamerModeHint" class="hint"></p>
+            </div>
+            <div id="gamerPartsTitle" class="text-[12px] font-bold">Bagian overlay</div>
+            <div id="gamerParts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div class="field">
+              <div class="field-label">Posisi bingkai kamera</div>
+              <div class="chips js-gamercam" role="radiogroup" aria-label="Posisi bingkai kamera"></div>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="gamerCamW">Lebar bingkai kamera</label><output id="gamerCamWOut">480px</output></div>
+              <input type="range" id="gamerCamW" min="280" max="800" step="10" value="480">
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="gamerDuration">Lama alert tampil</label><output id="gamerDurationOut">5 detik</output></div>
+              <input type="range" id="gamerDuration" min="2" max="15" value="5">
+            </div>
+            <label class="check"><input type="checkbox" id="gamerFeedChat"> Tampilkan chat di killfeed</label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="color">Warna aksen<input type="color" id="gamerAccent" value="#00f0ff"></label>
+              <button id="gamerAccentAuto" class="btn ghost small" type="button">Pakai warna template</button>
+            </div>
+            <p class="hint">Bunyi alert gamer mengikuti pengaturan suara notifikasi di halaman Alert.</p>
+          </div>
+
+          <div class="glass rounded-[24px] p-5 space-y-4">
+            <div class="text-[12px] font-bold">Teks &amp; target</div>
+            <div class="field">
+              <label for="gamerTitle" class="field-label">Judul stream</label>
+              <input id="gamerTitle" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="40" placeholder="Push rank malam ini">
+            </div>
+            <div class="field">
+              <label for="gamerGame" class="field-label">Nama game</label>
+              <input id="gamerGame" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="40" placeholder="Nama game yang dimainkan">
+            </div>
+            <div class="field">
+              <label for="gamerName" class="field-label">Nama di bingkai kamera</label>
+              <input id="gamerName" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="24" placeholder="Kosong: pakai username TikTok">
+            </div>
+            <div class="field">
+              <label for="gamerGoal" class="field-label">Target diamond per level</label>
+              <input id="gamerGoal" type="number" min="10" max="100000" step="10" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none">
+            </div>
+            <div class="field">
+              <label for="gamerGoalTitle" class="field-label">Judul bar XP</label>
+              <input id="gamerGoalTitle" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="30" placeholder="GIFT GOAL">
+            </div>
+            <p class="hint">Setiap diamond dari gift mengisi bar XP. Saat penuh, level naik dengan animasi besar, lalu bar mulai lagi. Hitungan follow, diamond, dan level mulai dari nol setiap live baru tersambung.</p>
           </div>
         </div>
       </main>
