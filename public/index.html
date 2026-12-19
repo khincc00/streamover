@@ -627,7 +627,7 @@
                 <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
               </div>
               <div class="stage" style="--scale: 0.4">
-                <iframe data-frame="nowplaying" title="Pratinjau Spotify" tabindex="-1"></iframe>
+                <iframe data-frame="nowplaying" data-demo="1" title="Pratinjau Spotify" tabindex="-1"></iframe>
                 <span class="stage-label">Musik</span>
               </div>
               <div class="field">
@@ -688,19 +688,23 @@
               <div data-link="lyrics"></div>
               <div data-link="lyricsyt"></div>
               <div class="stage" style="--scale: 0.4">
-                <iframe data-frame="lyrics" title="Pratinjau lirik" tabindex="-1"></iframe>
+                <iframe data-frame="lyrics" data-demo="1" title="Pratinjau lirik" tabindex="-1"></iframe>
                 <span class="stage-label">Lirik</span>
+              </div>
+              <div class="field">
+                <div class="field-label">Template lirik</div>
+                <div id="lyricsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2" role="radiogroup" aria-label="Template lirik"></div>
+                <div class="text-[10px] opacity-60">Pratinjau memakai contoh lirik sampai ada lagu yang diputar. Lirik YT Music memakai template yang sama. Untuk template 3D, atur kemiringan di Perspektif lirik.</div>
+              </div>
+              <div id="lyricsCodeBgField" class="field" hidden>
+                <label class="check"><input type="checkbox" id="lyricsCodeBg"> Pakai latar jendela editor</label>
+                <div class="text-[10px] opacity-60">Matikan untuk menampilkan token kode saja di atas video.</div>
               </div>
               <div class="field">
                 <div class="field-head"><label for="lyricsFont">Jenis huruf</label></div>
                 <select id="lyricsFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
               </div>
               <label class="color">Warna teks<input type="color" id="lyricsColor" value="#ffffff"></label>
-              <div class="field">
-                <div class="field-label">Jumlah baris tampil</div>
-                <div id="lyricsLinesChips" class="chips" role="radiogroup" aria-label="Jumlah baris lirik"></div>
-                <div class="text-[10px] opacity-60">Berapa baris lirik yang terlihat sekaligus. Baris yang sedang dinyanyikan tetap di tengah. Semua menampilkan seluruh lirik.</div>
-              </div>
               <div class="field">
                 <div class="field-label">Efek teks</div>
                 <label class="check"><input type="checkbox" id="lyricsShadow"> Bayangan</label>
@@ -825,7 +829,7 @@
                 <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
               </div>
               <div class="stage" style="--scale: 0.4">
-                <iframe data-frame="youtube" title="Pratinjau YT Music" tabindex="-1"></iframe>
+                <iframe data-frame="youtube" data-demo="1" title="Pratinjau YT Music" tabindex="-1"></iframe>
                 <span class="stage-label">Musik</span>
               </div>
               <div class="field">

@@ -10,6 +10,8 @@ import { GLOBAL_THEMES } from '/shared/themes.js';
 import { GAMER_TEMPLATES, DEFAULT_GAMER_TEMPLATE, isGamerTemplate, GAMER_CAM_POSITIONS, isGamerCamPosition } from '/shared/gamerTemplates.js';
 import { NOTIFY_SOUNDS, NOTIFY_VOLUME, isNotifySound, playNotify } from '/shared/notifySound.js';
 import { RUNNING_ANIMATIONS, DEFAULT_RUNNING_ANIMATION, isRunningAnimation, RUNNING_DIRECTIONS, DEFAULT_RUNNING_DIRECTION, isRunningDirection, RUNNING_SPEED, isRunningTicker, RUNNING_ORIENTATIONS, DEFAULT_RUNNING_ORIENTATION, isRunningOrientation, RUNNING_DIRECTION_LABELS_V } from '/shared/runningTextTemplates.js';
+import { isNpStyle, renderNpStyle, layoutNpStyle } from '/shared/npStyles.js';
+import { LYRICS_TEMPLATES, DEFAULT_LYRICS_TEMPLATE, isLyricsTemplate } from '/shared/lyricsTemplates.js';
 import { RUNNING_TEXT_TEMPLATES, DEFAULT_RUNNING_TEXT_TEMPLATE, isRunningTextTemplate, RUNNING_TEXT_FONTS, DEFAULT_RUNNING_TEXT_FONT, isRunningTextFont, runningTextFontStyle } from '/shared/runningTextTemplates.js';
 
 const $ = (id) => document.getElementById(id);
@@ -78,9 +80,10 @@ const settings = {
   npFit: 'content', // overlay lagu: 'content' (sesuai lagu) or 'fixed' (ukuran tetap)
   npAlign: 'left', // 'left', 'center', or 'right'
   npWidth: 560, // width in px for fixed size
+  lyricsTemplate: DEFAULT_LYRICS_TEMPLATE, // template lirik: id dari LYRICS_TEMPLATES
+  lyricsCodeBg: true, // Kode Kinetik: latar jendela editor
   lyricsFont: 'default', // jenis huruf lirik: id dari RUNNING_TEXT_FONTS, 'default' memakai huruf sistem
   lyricsColor: '#ffffff', // warna teks lirik
-  lyricsLines: 0, // jumlah baris lirik yang tampil sekaligus: 0 berarti semua
   lyricsShadow: true, // bayangan teks lirik (bawaan aktif)
   lyricsStroke: false, // garis tepi teks lirik
   lyricsStrokeColor: '#000000', // warna garis tepi
@@ -249,6 +252,8 @@ function sanitizeSettings() {
   if (!isNowPlayingTemplate(settings.youtubeTemplate)) settings.youtubeTemplate = DEFAULT_NOWPLAYING_TEMPLATE;
   if (!['content', 'fixed'].includes(settings.npFit)) settings.npFit = 'content';
   if (!['left', 'center', 'right'].includes(settings.npAlign)) settings.npAlign = 'left';
+  if (!isLyricsTemplate(settings.lyricsTemplate)) settings.lyricsTemplate = DEFAULT_LYRICS_TEMPLATE;
+  settings.lyricsCodeBg = settings.lyricsCodeBg !== false;
   if (!isRunningTextFont(settings.lyricsFont)) settings.lyricsFont = 'default';
   for (const key of ['npBgColor', 'npTextColor', 'npAccentColor']) {
     if (!/^#[0-9a-f]{6}$/i.test(settings[key])) settings[key] = DEFAULT_SETTINGS_COLORS[key];
@@ -265,8 +270,8 @@ function sanitizeSettings() {
   settings.chatSndVer = Number(settings.chatSndVer) || 0;
   settings.alertSndVer = Number(settings.alertSndVer) || 0;
   if (!/^#[0-9a-f]{6}$/i.test(settings.lyricsColor)) settings.lyricsColor = '#ffffff';
-  if (![0, 1, 3, 5, 7, 9].includes(Number(settings.lyricsLines))) settings.lyricsLines = 0;
-  settings.lyricsLines = Number(settings.lyricsLines);
+  // Jumlah baris sekarang ditentukan template, jadi pengaturan lama ini dibuang.
+  delete settings.lyricsLines;
   settings.lyricsShadow = settings.lyricsShadow !== false;
   settings.lyricsStroke = Boolean(settings.lyricsStroke);
   settings.lyricsGlow = Boolean(settings.lyricsGlow);
@@ -608,9 +613,10 @@ function overlayUrl(key, item = selectedRunningText()) {
   // Lirik YT Music memakai font, warna, dan perspektif yang sama dengan lirik Spotify.
   const styleKey = key === 'lyricsyt' ? 'lyrics' : key;
   if (styleKey === 'lyrics') {
+    params.set('tpl', settings.lyricsTemplate);
+    if (settings.lyricsTemplate === 'kodek') params.set('kbg', settings.lyricsCodeBg ? '1' : '0');
     params.set('font', settings.lyricsFont);
     params.set('color', settings.lyricsColor.slice(1));
-    params.set('maxlines', settings.lyricsLines);
     params.set('shadow', settings.lyricsShadow ? '1' : '0');
     params.set('stroke', settings.lyricsStroke ? '1' : '0');
     params.set('strokec', settings.lyricsStrokeColor.slice(1));
@@ -2064,40 +2070,58 @@ function bindNpOptions() {
 
 // ---- Lirik Spotify: jenis huruf dan warna. Perspektif memakai bindPerspective seperti overlay lain. ----
 
-// Jumlah baris lirik yang terlihat sekaligus. Semua berarti seluruh lirik, seperti sebelumnya.
-const LYRICS_LINE_OPTIONS = [
-  { id: 0, label: 'Semua' },
-  { id: 1, label: '1 baris' },
-  { id: 3, label: '3 baris' },
-  { id: 5, label: '5 baris' },
-  { id: 7, label: '7 baris' },
-  { id: 9, label: '9 baris' },
-];
 
-function renderLyricsLines() {
-  const wrap = $('lyricsLinesChips');
-  wrap.replaceChildren();
-  for (const option of LYRICS_LINE_OPTIONS) {
-    const chip = document.createElement('button');
-    chip.className = 'chip';
-    chip.type = 'button';
-    chip.setAttribute('role', 'radio');
-    chip.setAttribute('aria-checked', String(settings.lyricsLines === option.id));
-    chip.textContent = option.label;
-    chip.addEventListener('click', () => {
-      settings.lyricsLines = option.id;
+// Kartu template lirik. Contohnya tiga baris kecil yang meniru gaya tiap template.
+const LYRICS_SAMPLE = ['Lampu kota menyala', 'Kita bernyanyi', 'Sampai pagi'];
+
+function renderLyricsTemplates() {
+  const grid = $('lyricsGrid');
+  grid.replaceChildren();
+  for (const template of LYRICS_TEMPLATES) {
+    const on = settings.lyricsTemplate === template.id;
+    const card = document.createElement('button');
+    card.className = `text-left rounded-[14px] border p-3 bg-white/70 dark:bg-white/5 ${on ? 'border-black ring-1 ring-black dark:border-white dark:ring-white' : 'border-black/10 dark:border-white/10'}`;
+    card.type = 'button';
+    card.setAttribute('role', 'radio');
+    card.setAttribute('aria-checked', String(on));
+
+    const thumb = document.createElement('div');
+    thumb.className = `ly-thumb ly-${template.id}`;
+    thumb.setAttribute('aria-hidden', 'true');
+    LYRICS_SAMPLE.forEach((text, i) => {
+      const row = document.createElement('div');
+      row.className = i === 1 ? 'ly-row on' : 'ly-row';
+      const span = document.createElement('span');
+      span.textContent = text;
+      row.append(span);
+      thumb.append(row);
+    });
+
+    const name = document.createElement('div');
+    name.className = 'mt-2 text-[12px] font-bold';
+    name.textContent = template.label;
+    const desc = document.createElement('div');
+    desc.className = 'text-[10px] opacity-60';
+    desc.textContent = template.desc;
+
+    card.append(thumb, name, desc);
+    card.addEventListener('click', () => {
+      settings.lyricsTemplate = template.id;
       saveSettings();
-      renderLyricsLines();
+      renderLyricsTemplates();
       renderLinks();
       refreshPreviewSoon();
+      toast(`Template lirik ${template.label} dipakai`);
     });
-    wrap.append(chip);
+    grid.append(card);
   }
+  // Pilihan latar hanya untuk Kode Kinetik.
+  $('lyricsCodeBgField').hidden = settings.lyricsTemplate !== 'kodek';
 }
 
 // Efek teks lirik: bayangan, glow, stroke, dan warna stroke. Setiap perubahan langsung terlihat di pratinjau.
 function bindLyricsEffects() {
-  const toggles = [['lyricsShadow', 'lyricsShadow'], ['lyricsGlow', 'lyricsGlow'], ['lyricsStroke', 'lyricsStroke']];
+  const toggles = [['lyricsCodeBg', 'lyricsCodeBg'], ['lyricsShadow', 'lyricsShadow'], ['lyricsGlow', 'lyricsGlow'], ['lyricsStroke', 'lyricsStroke']];
   for (const [id, key] of toggles) {
     $(id).checked = settings[key];
     $(id).addEventListener('change', () => {
@@ -3181,6 +3205,9 @@ const NOWPLAYING_SOURCES = {
   youtube: { grid: 'ytGrid', templateKey: 'youtubeTemplate' },
 };
 
+// Contoh lagu untuk kartu template gaya lirik.
+const NP_SAMPLE = { title: 'Lagu Contoh Malam Ini', artist: 'Nama Artis', playing: true };
+
 function renderNowPlayingTemplates(key) {
   const { grid: gridId, templateKey } = NOWPLAYING_SOURCES[key];
   const grid = $(gridId);
@@ -3214,6 +3241,11 @@ function renderNowPlayingTemplates(key) {
     artist.textContent = 'Nama Artis';
     info.append(state, title, artist);
     np.append(art, info);
+    // Template gaya lirik dibangun oleh npStyles.js, sama dengan overlay, tapi tanpa animasi.
+    if (isNpStyle(template.id)) {
+      np.style.fontSize = '4px';
+      renderNpStyle(np, NP_SAMPLE, template.id);
+    }
     thumb.append(np);
 
     const name = document.createElement('div');
@@ -3226,6 +3258,8 @@ function renderNowPlayingTemplates(key) {
     card.append(thumb, name, hint);
     card.addEventListener('click', () => selectNowPlayingTemplate(key, template.id));
     grid.append(card);
+    // Hati dan kamera kode perlu ukuran, jadi ditata setelah kartu ada di halaman.
+    if (isNpStyle(template.id)) layoutNpStyle(np, template.id);
   }
 }
 
@@ -3708,7 +3742,7 @@ bindPerspective();
 bindLibrary();
 bindNpOptions();
 bindLyricsStyle();
-renderLyricsLines();
+renderLyricsTemplates();
 bindLyricsEffects();
 bindNpCustom();
 bindOverlayBg();

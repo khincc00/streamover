@@ -53,11 +53,12 @@ export function cleanTitle(title = '') {
     .trim();
 }
 
-// Nama channel YouTube sering diberi akhiran "VEVO" atau " - Topic".
+// Nama channel YouTube sering diberi akhiran "VEVO", " - Topic", atau "official" ("dustbox official").
 export function cleanArtist(artist = '') {
   return String(artist)
     .replace(/\s*-\s*Topic$/i, '')
     .replace(/VEVO$/i, '')
+    .replace(/[\s_-]*(official(\s+(channel|music|artist|youtube))?|channel)$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -78,6 +79,8 @@ function candidatesFor({ title = '', artist = '' }) {
     const base = cleanT || String(title).trim();
     add(base.slice(dash + 3).trim(), base.slice(0, dash).trim());
   }
+  // Terakhir: pencarian bebas "judul artis", untuk nama channel yang tidak sama persis dengan nama artis.
+  if (cleanT) list.push({ title: cleanT, artist: cleanA, free: `${cleanT} ${cleanA}`.trim() });
   return list;
 }
 
@@ -92,7 +95,16 @@ export async function findSyncedLyrics({ title, artist, album, durationMs }) {
   return [];
 }
 
-async function findLrcFor({ title, artist }, { album, duration }) {
+async function findLrcFor({ title, artist, free }, { album, duration }) {
+  // Pencarian bebas judul dan artis. Hanya dipakai kalau durasi diketahui, supaya tidak mengambil lagu lain.
+  if (free) {
+    if (!duration) return null;
+    const results = (await getJson(`${API}/search?${new URLSearchParams({ q: free })}`)) || [];
+    const best = results
+      .filter((r) => r.syncedLyrics && Math.abs(r.duration - duration) <= DURATION_TOLERANCE_S)
+      .sort((a, b) => Math.abs(a.duration - duration) - Math.abs(b.duration - duration))[0];
+    return best?.syncedLyrics || null;
+  }
   if (artist) {
     const exact = new URLSearchParams({ track_name: title, artist_name: artist });
     if (album) exact.set('album_name', album);

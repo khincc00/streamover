@@ -446,3 +446,335 @@
   font-size: 1.05em;
   opacity: 1;
 }
+
+/* ===================================================================================================
+   Template judul lagu yang mengikuti 10 gaya lirik (shared/npStyles.js membangun isinya).
+   Semua ukuran memakai em supaya kartu contoh di panel ikut mengecil. Animasi yang berulang hanya
+   jalan di OBS (kelas live), supaya kartu di panel diam.
+   =================================================================================================== */
+.np.npx {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffffff;
+  width: max-content;
+  max-width: 70em;
+  gap: 0;
+}
+.npx .x-title,
+.npx .x-artist { white-space: normal; overflow: visible; }
+
+/* 1. Subtitle */
+.np-subtitle { text-align: center; }
+.np-subtitle .x-title span,
+.np-subtitle .x-artist span {
+  background: rgba(0, 0, 0, 0.75);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.np-subtitle .x-title span { font-size: 2.4em; font-weight: 800; line-height: 1.5; padding: 0.08em 0.45em; }
+.np-subtitle .x-artist { margin-top: 0.35em; }
+.np-subtitle .x-artist span { font-size: 1.3em; font-weight: 500; line-height: 1.5; padding: 0.08em 0.5em; color: rgba(255, 255, 255, 0.85); }
+
+/* 2. Kinetic */
+.np-kinetic .x-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.25em;
+  max-width: 8em;
+  font-size: 3em;
+  font-weight: 800;
+  line-height: 1.02;
+}
+.np-kinetic .w { display: inline-block; text-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.45); }
+.np-kinetic .w:nth-child(4n+1) { font-size: 1.5em; font-weight: 900; text-transform: uppercase; }
+.np-kinetic .w:nth-child(4n+2) { font-size: 0.75em; font-style: italic; }
+.np-kinetic .w:nth-child(4n+3) { font-size: 1.1em; rotate: -6deg; color: transparent; -webkit-text-stroke: 0.03em #ffffff; text-shadow: none; }
+.np-kinetic .w:nth-child(4n) { font-size: 1.25em; rotate: 3deg; }
+.np-kinetic .x-artist { margin-top: 0.5em; font-size: 1.2em; font-style: italic; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+.live.np-kinetic .w {
+  animation: npx-pop 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both, npx-pulse 1.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * 110ms), calc(var(--i) * 110ms + 0.55s);
+}
+.live.np-kinetic .x-artist { animation: npx-fade 0.5s ease-out 0.6s both; }
+
+/* 3. Kode */
+.np-kode .k-win {
+  min-width: 26em;
+  max-width: 60em;
+  overflow: hidden;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 0.8em;
+  box-shadow: 0 1.2em 3em rgba(0, 0, 0, 0.45);
+  font-family: Menlo, Consolas, "Courier New", monospace;
+}
+.np-kode .k-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.4em;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  color: #8b949e;
+  font-size: 0.85em;
+}
+.np-kode .k-bar::before {
+  content: "";
+  position: absolute;
+  left: 1em;
+  top: 50%;
+  width: 0.7em;
+  height: 0.7em;
+  margin-top: -0.35em;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 1.1em 0 #febc2e, 2.2em 0 #28c840;
+}
+.np-kode .k-body { padding: 0.7em 1.4em 0.8em 0; counter-reset: kl; font-size: 1.25em; }
+.np-kode .k-line { counter-increment: kl; white-space: pre; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; }
+.np-kode .k-line::before { content: counter(kl); display: inline-block; width: 2.4em; padding-right: 1em; text-align: right; color: #484f58; }
+.np-kode .k-line:nth-child(2) { background: rgba(110, 118, 129, 0.14); }
+.np-kode .k-caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 1.1em;
+  margin-left: 0.06em;
+  vertical-align: -0.2em;
+  background: #e6edf3;
+}
+.live.np-kode .k-caret.idle { animation: npx-caret 1s steps(1) infinite; }
+.npx .t-cmt { color: #8b949e; font-style: italic; }
+.npx .t-fn { color: #d2a8ff; }
+.npx .t-str { color: #a5d6ff; }
+.npx .t-punc { color: #c9d1d9; }
+.npx .t-kw { color: #ff7b72; }
+.npx .t-var { color: #79c0ff; }
+
+/* 4. 3D: kemiringan dari Perspektif di panel (applyPerspective pada kotak). */
+.np-3d .x-title span,
+.np-3d .x-artist span { display: inline-block; }
+.np-3d .x-title { font-size: 3.2em; font-weight: 900; line-height: 1.15; }
+.np-3d .x-title span {
+  text-shadow: 0 0.02em 0 #8a8a8a, 0 0.04em 0 #7a7a7a, 0 0.06em 0 #6a6a6a, 0 0.08em 0 #5a5a5a, 0 0.1em 0 #4a4a4a, 0 0.25em 0.35em rgba(0, 0, 0, 0.45);
+}
+.np-3d .x-artist { margin-top: 0.5em; font-size: 1.4em; font-weight: 700; }
+.np-3d .x-artist span { text-shadow: 0 0.04em 0 #6a6a6a, 0 0.08em 0 #4a4a4a, 0 0.2em 0.3em rgba(0, 0, 0, 0.4); }
+.live.np-3d .x-title span { animation: npx-rise 0.6s cubic-bezier(0.2, 1.2, 0.3, 1) both; }
+
+/* 5. Zine */
+.np-zine .x-title {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.14em 0.16em;
+  max-width: 11em;
+  font-size: 2.6em;
+  line-height: 1.05;
+}
+.np-zine .w {
+  display: inline-block;
+  padding: 0.04em 0.18em 0.08em;
+  background-color: #f4efe3;
+  background-image: repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 6px);
+  color: #111111;
+  box-shadow: 0.04em 0.06em 0 rgba(0, 0, 0, 0.4);
+}
+.np-zine .w:nth-child(5n+1) { font-family: Georgia, serif; font-weight: 700; rotate: -3deg; }
+.np-zine .w:nth-child(5n+2) { background-color: #151515; color: #f4efe3; font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: 1.15em; rotate: 2deg; }
+.np-zine .w:nth-child(5n+3) { background-color: #e63b2e; color: #ffffff; font-family: "Courier New", monospace; font-size: 0.85em; rotate: -1deg; }
+.np-zine .w:nth-child(5n+4) { background-color: #ffd84f; font-family: "Bebas Neue", sans-serif; font-size: 1.3em; rotate: 4deg; }
+.np-zine .w:nth-child(5n) { background-color: #ffffff; color: #1d4ed8; font-family: "Playfair Display", serif; font-style: italic; rotate: -2deg; }
+.np-zine .x-title::before {
+  content: "";
+  position: absolute;
+  top: -0.3em;
+  left: 0.8em;
+  width: 2.2em;
+  height: 0.5em;
+  z-index: 1;
+  background: rgba(255, 236, 160, 0.78);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  rotate: -5deg;
+}
+.np-zine .x-artist {
+  display: inline-block;
+  margin-top: 0.6em;
+  padding: 0.15em 0.6em;
+  background: #f4efe3;
+  color: #222222;
+  font-family: "Courier New", monospace;
+  font-size: 1.15em;
+  font-weight: 700;
+  rotate: 1.5deg;
+  box-shadow: 0.06em 0.08em 0 rgba(0, 0, 0, 0.4);
+}
+.live.np-zine .w {
+  animation: npx-cut 0.3s steps(3) both, npx-jit 0.6s steps(1) infinite;
+  animation-delay: calc(var(--i) * 80ms), calc(var(--i) * 37ms);
+}
+
+/* 6. Chat */
+.np.npx.np-chat { width: 26em; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+.np-chat .c-head { margin-bottom: 0.6em; text-align: center; font-size: 0.8em; font-weight: 600; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+.np-chat .c-msg {
+  width: max-content;
+  max-width: 78%;
+  margin-top: 0.35em;
+  padding: 0.55em 0.95em;
+  border-radius: 1.2em;
+  font-size: 1.3em;
+  line-height: 1.3;
+  box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.2);
+}
+.np-chat .c-msg.out { margin-left: auto; background: #0a84ff; color: #ffffff; font-weight: 700; border-bottom-right-radius: 0.3em; }
+.np-chat .c-msg.in { background: #e9e9eb; color: #111111; border-bottom-left-radius: 0.3em; }
+.live.np-chat .c-msg { animation: npx-bubble 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.live.np-chat .c-msg.in { animation-delay: 0.5s; }
+
+/* 7. Tulisan tangan (Dancing Script dari daftar font) */
+.np-tulisan { font-family: "Dancing Script", cursive; font-weight: 700; }
+.np-tulisan .x-title span {
+  display: inline-block;
+  font-size: 3.6em;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  text-decoration: underline wavy rgba(255, 255, 255, 0.55) 0.05em;
+  text-underline-offset: 0.2em;
+}
+.np-tulisan .x-artist span { display: inline-block; font-size: 1.8em; opacity: 0.9; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+.live.np-tulisan .x-title span { animation: npx-write 1.3s steps(13) both, npx-wobble 0.32s steps(1) infinite; }
+.live.np-tulisan .x-artist span { animation: npx-write 0.9s steps(9) 1.3s both; }
+
+/* 8. Glitch */
+.np-glitch .x-title span {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  font-size: 3em;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow: -0.04em 0 #ff2d55, 0.04em 0 #00e5ff;
+}
+.np-glitch .x-artist { margin-top: 0.3em; font-family: Menlo, Consolas, monospace; font-size: 1em; letter-spacing: 0.35em; text-transform: uppercase; color: #00e5ff; }
+.live.np-glitch .x-title span {
+  text-shadow: none;
+  animation: npx-melt 0.45s ease-out both, npx-beat 0.48s cubic-bezier(0.3, 1.6, 0.5, 1) infinite, npx-break 3.2s steps(1) infinite;
+}
+.live.np-glitch .x-title span::before,
+.live.np-glitch .x-title span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.live.np-glitch .x-title span::before { color: #ff2d55; translate: -0.05em 0; animation: npx-slice 1.6s steps(1) infinite; }
+.live.np-glitch .x-title span::after { color: #00e5ff; translate: 0.05em 0; animation: npx-slice 1.3s steps(1) infinite reverse; }
+
+/* 9. Kaligram: ukuran huruf tiap baris dihitung di shared/npStyles.js (fitHeart). */
+.np-kaligram .h-heart { width: 22em; font-weight: 800; }
+.np-kaligram .h-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 2.1em;
+  white-space: nowrap;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.4);
+}
+.np-kaligram .h-row:first-child { justify-content: space-between; }
+.np-kaligram .h-row.alt { color: #ff9fb8; }
+.live.np-kaligram .h-row { animation: npx-fade 0.4s ease-out both; }
+.live.np-kaligram .h-row:nth-child(2) { animation-delay: 0.08s; }
+.live.np-kaligram .h-row:nth-child(3) { animation-delay: 0.16s; }
+.live.np-kaligram .h-row:nth-child(4) { animation-delay: 0.24s; }
+.live.np-kaligram .h-row:nth-child(5) { animation-delay: 0.32s; }
+.live.np-kaligram .h-row:nth-child(6) { animation-delay: 0.4s; }
+.live.np-kaligram .h-row:nth-child(7) { animation-delay: 0.48s; }
+.live.np-kaligram .h-row:nth-child(8) { animation-delay: 0.56s; }
+.live.np-kaligram .h-row:nth-child(9) { animation-delay: 0.64s; }
+
+/* 10. Kode Kinetik: jendela editor dengan kamera yang mengikuti kursor (aim di shared/npStyles.js). */
+.np-kodek .kk-win {
+  position: relative;
+  width: 40em;
+  height: 13em;
+  overflow: hidden;
+  perspective: 60em;
+  border-radius: 0.6em;
+  background: radial-gradient(ellipse at 55% 50%, transparent 40%, rgba(0, 0, 0, 0.7) 100%), #0a0d12;
+  box-shadow: 0 1.2em 3em rgba(0, 0, 0, 0.45);
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+}
+.np-kodek .kk-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200em;
+  transform-origin: 0 0;
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  counter-reset: kkl;
+}
+.np-kodek .kk-sheet.jump { transition: none; }
+.np-kodek .kk-tab { display: inline-block; margin: 0 0 0.5em 3.2em; padding: 0.2em 0.7em; font-size: 0.7em; color: #8b949e; border-bottom: 2px solid #3fb6ff; background: rgba(255, 255, 255, 0.04); }
+.np-kodek .kk-l {
+  position: relative;
+  counter-increment: kkl;
+  padding-left: 3.2em;
+  font-size: 1.6em;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: pre;
+  color: #c9d1d9;
+  transition: filter 400ms, opacity 400ms;
+}
+.np-kodek .kk-l::before { content: counter(kkl); position: absolute; left: 0; width: 2.4em; text-align: right; font-size: 0.6em; line-height: 2.5; color: #484f58; }
+.np-kodek .kk-l.band-0 { background: rgba(40, 90, 150, 0.32); }
+.np-kodek .kk-l.band-1 { background: rgba(150, 25, 45, 0.42); }
+.np-kodek .kk-l.band-2 { background: rgba(15, 110, 75, 0.42); }
+.np-kodek .t-fn { color: #f5c04a; }
+.np-kodek .t-str { color: #5fe0c0; }
+.np-kodek .t-punc { color: #8b949e; }
+.np-kodek .t-cmt { color: #8f7bd8; }
+.np-kodek .kk-caret {
+  display: inline-block;
+  width: 0.12em;
+  height: 1.05em;
+  margin: 0 0.02em;
+  vertical-align: -0.18em;
+  background: #7fe7ff;
+  box-shadow: 0 0 0.3em #7fe7ff;
+}
+.live.np-kodek .kk-caret.idle { animation: npx-caret 1s steps(1) infinite; }
+.np-kodek .kk-ghost { color: #8b949e; opacity: 0.55; }
+
+@keyframes npx-pop { from { opacity: 0; transform: translateY(0.6em) scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes npx-pulse { from { scale: 1; } to { scale: 1.07; } }
+@keyframes npx-fade { from { opacity: 0; translate: 0 0.3em; } to { opacity: 1; translate: 0 0; } }
+@keyframes npx-caret { 50% { opacity: 0; } }
+@keyframes npx-rise { from { opacity: 0; transform: translateY(0.4em) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes npx-cut { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
+@keyframes npx-jit { 0% { translate: 0 0; } 33% { translate: 0.02em -0.03em; } 66% { translate: -0.02em 0.02em; } }
+@keyframes npx-bubble { from { opacity: 0; transform: translateY(0.6em) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes npx-write { from { clip-path: inset(-20% 100% -40% 0); } to { clip-path: inset(-20% -5% -40% 0); } }
+@keyframes npx-wobble { 0% { rotate: -0.6deg; } 25% { rotate: 0.4deg; } 50% { rotate: -0.2deg; } 75% { rotate: 0.6deg; } }
+@keyframes npx-melt { from { opacity: 0; filter: blur(14px); translate: 0 -0.3em; } to { opacity: 1; filter: none; translate: 0 0; } }
+@keyframes npx-beat { 0% { scale: 1.08 0.93; } 30% { scale: 0.98 1.04; } 100% { scale: 1; } }
+@keyframes npx-break { 0%, 90% { transform: none; } 92% { transform: skewX(-14deg) translateX(0.06em); } 94% { transform: skewX(9deg) translateX(-0.04em); } 96% { transform: translateY(0.04em); } }
+@keyframes npx-slice { 0% { clip-path: inset(0 0 85% 0); } 20% { clip-path: inset(40% 0 35% 0); } 40% { clip-path: inset(72% 0 4% 0); } 60% { clip-path: inset(10% 0 62% 0); } 80% { clip-path: inset(55% 0 20% 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .live.npx *,
+  .live.npx *::before,
+  .live.npx *::after { animation: none !important; }
+  .np-kodek .kk-sheet { transition: none; }
+}

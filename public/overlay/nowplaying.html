@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="/overlay/nowplaying-templates.css">
   <!-- The fonts for the custom template. RUNNING_TEXT_FONTS_URL must match the other pages. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Huruf editor untuk template Kode Kinetik. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe:wght@400&family=Pacifico:wght@400&family=Lobster:wght@400&family=Dancing+Script:wght@700&family=Bebas+Neue:wght@400&family=Anton:wght@400&family=Bangers:wght@400&family=Righteous:wght@400&family=Playfair+Display:wght@800&family=Montserrat:wght@800&display=swap">
   <style>
     html, body {
@@ -51,6 +53,11 @@
     #box.text-left .info { text-align: left; }
     #box.text-center .info { text-align: center; }
     #box.text-right .info { text-align: right; }
+    /* Template gaya lirik: isinya sendiri, tanpa batas lebar kartu dan tanpa ukuran tetap. */
+    #box.npx { max-width: none; }
+    /* Chat memakai lebar tetap supaya gelembung tidak terlipat tanpa perlu. */
+    #box.npx.np-chat { width: 26em; }
+    #box.npx.show { display: block; }
   </style>
 </head>
 <body>
@@ -69,6 +76,7 @@
     import { DEFAULT_NOWPLAYING_TEMPLATE, isNowPlayingTemplate } from '/shared/nowplayingTemplates.js';
     import { applyPerspective, perspectiveFromParams } from '/shared/perspective.js';
     import { isRunningTextFont, runningTextFontStyle } from '/shared/runningTextTemplates.js';
+    import { isNpStyle, renderNpStyle, layoutNpStyle, startNpStyle, updateNpState } from '/shared/npStyles.js';
 
     const params = new URLSearchParams(location.search);
     const template = isNowPlayingTemplate(params.get('template')) ? params.get('template') : DEFAULT_NOWPLAYING_TEMPLATE;
@@ -125,11 +133,35 @@
       }
     }
 
+    // Template gaya lirik: dibangun ulang (dan animasinya diulang) hanya saat judul atau artis berganti.
+    const styled = isNpStyle(template);
+    let styledKey = '';
+    let stopStyled = () => {};
+    if (styled) box.classList.add('live');
+    function renderStyled(track) {
+      const key = `${track.title}\n${track.artist}`;
+      if (key !== styledKey) {
+        styledKey = key;
+        stopStyled();
+        renderNpStyle(box, track, template);
+        box.classList.add('show');
+        layoutNpStyle(box, template);
+        stopStyled = startNpStyle(box, template);
+      } else {
+        updateNpState(box, template, track.playing);
+      }
+    }
+    // Kaligram mengukur lebar teks, jadi diukur ulang setelah font selesai dimuat.
+    if (template === 'kaligram') document.fonts.ready.then(() => { if (styledKey) layoutNpStyle(box, template); });
+
     function render(track) {
       if (!track) {
         box.classList.remove('show');
+        styledKey = '';
+        stopStyled();
         return;
       }
+      if (styled) return renderStyled(track);
       state.textContent = track.playing ? '♪ Sedang diputar' : '❚❚ Dijeda';
       state.classList.toggle('paused', !track.playing);
       box.classList.toggle('playing', Boolean(track.playing));
@@ -147,8 +179,14 @@
       fitText();
     }
 
+    // Pratinjau di panel (?demo=1): contoh lagu sampai ada lagu yang benar-benar diputar.
+    let demo = params.get('demo') === '1';
+    if (demo) render({ title: 'Lampu Kota Malam Ini', artist: 'Nama Artis', playing: true, image: '' });
+
     connectHub((msg) => {
       if (msg.type !== 'nowplaying' || msg.source !== source) return;
+      if (demo && !msg.nowPlaying) return;
+      demo = false;
       render(msg.nowPlaying);
     });
   </script>

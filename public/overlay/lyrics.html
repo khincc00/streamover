@@ -6,6 +6,8 @@
   <title>Overlay Lirik</title>
   <!-- RUNNING_TEXT_FONTS_URL harus sama dengan link di index.html dan overlay/running-text.html. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Huruf editor untuk template Kode Kinetik. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe:wght@400&family=Pacifico:wght@400&family=Lobster:wght@400&family=Dancing+Script:wght@700&family=Bebas+Neue:wght@400&family=Anton:wght@400&family=Bangers:wght@400&family=Righteous:wght@400&family=Playfair+Display:wght@800&family=Montserrat:wght@800&display=swap">
   <style>
     /* Font, warna, dan teks diatur dari URL (lihat script di bawah). Nilai di sini adalah bawaan. */
@@ -58,24 +60,398 @@
     /* Efek teks dari panel. Bayangan aktif secara bawaan; stroke dan glow hanya kalau dipilih. */
     #lines.no-shadow .line { filter: none; }
     #lines.stroke .line { -webkit-text-stroke: 0.035em var(--lyrics-stroke, #000000); paint-order: stroke fill; }
-    /* The shimmer uses a transparent fill, which doubles the outline, so the active line keeps a solid colour when a stroke is on. */
-    #lines.stroke .line.active > span { background-image: none; -webkit-text-fill-color: var(--lyrics-color); animation: none; }
     #lines.glow .line { text-shadow: 0 0 0.25em var(--lyrics-color), 0 0 0.6em var(--lyrics-color); }
     .line.active { opacity: 1; transform: scale(1.04); }
-    /* The shimmer is a moving highlight behind the text, clipped to the letters. */
-    .line.active > span {
-      background-image: linear-gradient(100deg, color-mix(in srgb, var(--lyrics-color) 75%, #000) 40%, var(--lyrics-color) 50%, color-mix(in srgb, var(--lyrics-color) 75%, #000) 60%);
-      background-size: 250% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shimmer 3s linear infinite;
-    }
     #lines.paused .line.active > span { animation-play-state: paused; }
-    @keyframes shimmer {
-      from { background-position: 100% 0; }
-      to { background-position: -100% 0; }
+    /* ===== Template lirik (kelas tpl-* di body). ===== */
+    /* Template satu baris (kelas one): hanya baris aktif yang terlihat. */
+    .one .line { opacity: 0; filter: none; }
+    .one .line.active { opacity: 1; transform: none; }
+    /* Baris lama langsung hilang dan daftar tidak bergulir, jadi tidak ada dua baris sekaligus saat berganti. */
+    .one #lines,
+    .one .line:not(.active) { transition: none; }
+    @keyframes caret { 50% { opacity: 0; } }
+
+    /* 1. Subtitle: teks rapi di bawah layar dalam kotak gelap, berganti baris demi baris. */
+    .tpl-subtitle .line > span {
+      background: rgba(0, 0, 0, 0.72);
+      padding: 0.1em 0.5em;
+      border-radius: 0.14em;
+      line-height: 1.55;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
+
+    /* 2. Kinetic: kata bersusun dengan ukuran, kemiringan, dan gaya berbeda, masuk satu per satu lalu berdenyut. */
+    .tpl-kinetic .line > span {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0 0.28em;
+      /* Sempit supaya kata turun ke beberapa baris dan terlihat bertumpuk. */
+      max-width: 7.5em;
+      margin: 0 auto;
+      line-height: 1.05;
+    }
+    /* Kata tidak pernah dipotong di tengah. Kata yang lebih lebar dari kolom melebar ke dua sisi (rata tengah). */
+    .tpl-kinetic .w,
+    .tpl-zine .w { overflow-wrap: normal; white-space: nowrap; }
+    .tpl-kinetic .w { display: inline-block; text-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.45); }
+    .tpl-kinetic .w:nth-child(4n+1) { font-size: 1.5em; font-weight: 900; text-transform: uppercase; }
+    .tpl-kinetic .w:nth-child(4n+2) { font-size: 0.75em; font-style: italic; }
+    .tpl-kinetic .w:nth-child(4n+3) { font-size: 1.1em; rotate: -6deg; color: transparent; -webkit-text-stroke: 0.03em var(--lyrics-color); text-shadow: none; }
+    .tpl-kinetic .w:nth-child(4n) { font-size: 1.25em; rotate: 3deg; }
+    .tpl-kinetic .line.active .w {
+      animation: kin-in 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both, kin-pulse 1.2s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * 110ms), calc(var(--i) * 110ms + 0.55s);
+    }
+    @keyframes kin-in {
+      from { opacity: 0; transform: translateY(0.6em) scale(0.4) rotate(-12deg); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes kin-pulse { from { scale: 1; } to { scale: 1.07; } }
+
+    /* 3. Kode: jendela editor. Nomor baris, baris lewat jadi komentar, baris aktif diketik sebagai sing("..."). */
+    .tpl-kode #view {
+      left: 18vw;
+      right: 18vw;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    /* Bilah judul jendela, di atas daftar baris, jadi baris yang bergulir lewat di bawahnya. */
+    .tpl-kode #view::before {
+      content: "lyrics.js";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      color: #8b949e;
+      font: 600 15px Menlo, Consolas, "Courier New", monospace;
+    }
+    .tpl-kode #view::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      width: 12px;
+      height: 12px;
+      z-index: 3;
+      border-radius: 50%;
+      background: #ff5f57;
+      box-shadow: 20px 0 #febc2e, 40px 0 #28c840;
+    }
+    .tpl-kode #lines { text-align: left; padding: 0 40px 0 0; counter-reset: ln; }
+    .tpl-kode .line {
+      counter-increment: ln;
+      display: flex;
+      align-items: baseline;
+      font-size: calc(var(--size) * 0.6);
+      font-weight: 500;
+      color: #6e7681;
+      opacity: 1;
+      filter: none;
+    }
+    .tpl-kode .line::before {
+      content: counter(ln);
+      flex: none;
+      width: 2.6em;
+      padding-right: 1.1em;
+      text-align: right;
+      color: #484f58;
+    }
+    .tpl-kode .line > span::before { content: "// "; }
+    .tpl-kode .line.active { transform: none; color: var(--kode-str, #a5d6ff); background: rgba(110, 118, 129, 0.14); }
+    .tpl-kode .line.active::before { color: #e6edf3; }
+    .tpl-kode .line.active > span::before { content: "sing(\""; color: #d2a8ff; }
+    .tpl-kode .line.active > span::after { content: "\");"; color: #e6edf3; }
+    .tpl-kode .line.active::after {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: 0.08em;
+      height: 1.1em;
+      margin-left: 0.12em;
+      background: #e6edf3;
+      animation: caret 1s steps(1) infinite;
+    }
+
+    /* 3b. Kode Kinetik: lirik diketik sebagai kode di editor. Kamera (transform #kk-sheet) menempel ke kursor
+       dengan zoom dan kemiringan yang berganti tiap baris; baris yang lebih jauh blur dan redup.
+       Latar editor hanya kalau body punya kelas kbg. */
+    #kk {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      perspective: 1100px;
+      font-family: var(--lyrics-family);
+    }
+    /* Dengan latar editor, layar penuh tertutup tanpa pudar di tepi. Tanpa latar, pudar di atas dan bawah tetap dipakai. */
+    .tpl-kodek.kbg #view { -webkit-mask-image: none; mask-image: none; }
+    .kbg #kk {
+      background:
+        radial-gradient(ellipse at 55% 50%, transparent 40%, rgba(0, 0, 0, 0.75) 100%),
+        #0a0d12;
+    }
+    #kk-sheet {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 400vw;
+      transform-origin: 0 0;
+      transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      counter-reset: kkln;
+    }
+    #kk-sheet.jump { transition: none; }
+    .kk-tab {
+      display: inline-block;
+      margin: 0 0 0.6em 3.2em;
+      padding: 0.25em 0.8em;
+      font-size: calc(var(--size) * 0.32);
+      color: #8b949e;
+      border-bottom: 2px solid #3fb6ff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .kk-line {
+      position: relative;
+      counter-increment: kkln;
+      font-size: var(--size);
+      font-weight: 500;
+      line-height: 1.5;
+      white-space: pre;
+      padding-left: 3.2em;
+      color: #c9d1d9;
+      transition: filter 400ms, opacity 400ms;
+    }
+    .kk-line.future { visibility: hidden; }
+    .kk-line::before {
+      content: counter(kkln);
+      position: absolute;
+      left: 0;
+      width: 2.4em;
+      text-align: right;
+      font-size: 0.6em;
+      line-height: 2.5;
+      color: #484f58;
+    }
+    /* Pita sorotan baris, warnanya bergantian. */
+    .kk-line.band-0 { background: rgba(40, 90, 150, 0.32); }
+    .kk-line.band-1 { background: rgba(150, 25, 45, 0.42); }
+    .kk-line.band-2 { background: rgba(15, 110, 75, 0.42); }
+    .kk-line.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.4); }
+    /* Tanpa latar editor, huruf diberi bayangan gelap supaya tetap terbaca di atas video. */
+    body:not(.kbg) .kk-line { text-shadow: 0 0 0.25em rgba(0, 0, 0, 0.85); }
+    .kk-fn { color: #f5c04a; }
+    .kk-obj { color: #4fb3ff; }
+    .kk-kw { color: #ff7b72; }
+    .kk-var { color: #79c0ff; }
+    .kk-str { color: #5fe0c0; }
+    .kk-punc { color: #8b949e; }
+    .kk-cmt { color: #8f7bd8; font-style: italic; }
+    .kk-caret {
+      display: inline-block;
+      width: 0.12em;
+      height: 1.05em;
+      margin: 0 0.02em;
+      vertical-align: -0.18em;
+      background: #7fe7ff;
+      box-shadow: 0 0 0.3em #7fe7ff;
+    }
+    .kk-caret.idle { animation: caret 1s steps(1) infinite; }
+    @media (prefers-reduced-motion: reduce) { #kk-sheet { transition: none; } }
+    /* Tanda kutip penutup otomatis, seperti editor, selama kursor masih di dalam string. */
+    .kk-ghost { color: #8b949e; opacity: 0.55; }
+
+    /* 4. 3D: huruf bervolume. Kemiringan diatur dari Perspektif lirik di panel; baris aktif maju ke depan.
+       Tanpa overflow hidden, mask, atau filter, karena ketiganya meratakan efek 3D. */
+    .tpl-3d #view { overflow: visible; perspective: 1200px; transform-style: preserve-3d; }
+    .tpl-3d #lines { transform-style: preserve-3d; }
+    .tpl-3d .line {
+      --depth: color-mix(in srgb, var(--lyrics-color) 50%, #000);
+      opacity: 0;
+      filter: none;
+      transform: translateZ(-60px);
+      text-shadow: 0 1px 0 var(--depth), 0 2px 0 var(--depth), 0 3px 0 var(--depth), 0 4px 0 var(--depth), 0 5px 0 var(--depth), 0 12px 20px rgba(0, 0, 0, 0.45);
+    }
+    .tpl-3d .line.near { opacity: 0.35; transform: translateZ(-20px); }
+    .tpl-3d .line.active { opacity: 1; transform: translateZ(50px); }
+
+    /* 5. Zine: tiap kata potongan huruf majalah dengan kertas, warna, dan huruf berbeda; bergetar seperti stop-motion. */
+    .tpl-zine .line > span {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.14em 0.16em;
+      max-width: 72vw;
+      margin: 0 auto;
+      line-height: 1.05;
+    }
+    .tpl-zine .w {
+      display: inline-block;
+      padding: 0.04em 0.18em 0.08em;
+      background-color: #f4efe3;
+      background-image: repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 6px);
+      color: #111111;
+      box-shadow: 0.04em 0.06em 0 rgba(0, 0, 0, 0.4);
+    }
+    .tpl-zine .w:nth-child(5n+1) { font-family: Georgia, serif; font-weight: 700; rotate: -3deg; }
+    .tpl-zine .w:nth-child(5n+2) { background-color: #151515; color: #f4efe3; font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.15em; rotate: 2deg; }
+    .tpl-zine .w:nth-child(5n+3) { background-color: #e63b2e; color: #ffffff; font-family: "Courier New", monospace; font-size: 0.85em; rotate: -1deg; }
+    .tpl-zine .w:nth-child(5n+4) { background-color: #ffd84f; font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 1.3em; rotate: 4deg; }
+    .tpl-zine .w:nth-child(5n) { background-color: #ffffff; color: #1d4ed8; font-family: "Playfair Display", serif; font-style: italic; rotate: -2deg; }
+    .tpl-zine .line.active .w {
+      animation: zine-in 0.3s steps(3) both, zine-jit 0.6s steps(1) infinite;
+      animation-delay: calc(var(--i) * 80ms), calc(var(--i) * 37ms);
+    }
+    /* Selotip di atas baris aktif. */
+    .tpl-zine .line.active > span::before {
+      content: "";
+      position: absolute;
+      top: -0.3em;
+      left: 50%;
+      width: 2.4em;
+      height: 0.5em;
+      z-index: 1;
+      background: rgba(255, 236, 160, 0.78);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      translate: -50% 0;
+      rotate: -4deg;
+    }
+    @keyframes zine-in { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
+    @keyframes zine-jit {
+      0% { translate: 0 0; }
+      33% { translate: 0.02em -0.03em; }
+      66% { translate: -0.02em 0.02em; }
+    }
+
+    /* 6. Chat: tiap baris jadi gelembung pesan bergantian kiri-kanan. Pesan terbaru di bawah, yang akan datang belum tampil. */
+    .tpl-chat #view { left: 28vw; right: 28vw; }
+    .tpl-chat #lines { padding: 0 8px; }
+    .tpl-chat .line {
+      font-size: calc(var(--size) * 0.55);
+      font-weight: 500;
+      line-height: 1.3;
+      padding: 0.25em 0;
+      opacity: 0;
+      filter: none;
+      text-align: left;
+    }
+    .tpl-chat .line:nth-child(even) { text-align: right; }
+    .tpl-chat .line > span {
+      display: inline-block;
+      max-width: 78%;
+      padding: 0.45em 0.8em;
+      border-radius: 1.1em 1.1em 1.1em 0.3em;
+      background: #e9e9eb;
+      color: #111111;
+      text-align: left;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .tpl-chat .line:nth-child(even) > span { background: #0a84ff; color: #ffffff; border-radius: 1.1em 1.1em 0.3em 1.1em; }
+    .tpl-chat .line.past { opacity: 0.8; }
+    .tpl-chat .line.active { opacity: 1; transform: none; }
+    .tpl-chat .line.active > span { animation: bubble 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+    @keyframes bubble { from { opacity: 0; transform: translateY(0.6em) scale(0.85); } to { opacity: 1; transform: none; } }
+
+    /* 7. Tulisan tangan: huruf tulisan tangan dari daftar font, digores bingkai demi bingkai dengan getaran halus. */
+    .tpl-tulisan .line > span {
+      display: inline-block;
+      font-size: 1.2em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      text-decoration: underline wavy color-mix(in srgb, var(--lyrics-color) 55%, transparent) 0.05em;
+      text-underline-offset: 0.2em;
+    }
+    .tpl-tulisan .line.active > span {
+      animation: write 1.3s steps(13) both, wobble 0.32s steps(1) infinite;
+    }
+    @keyframes write { from { clip-path: inset(-20% 100% -40% 0); } to { clip-path: inset(-20% -5% -40% 0); } }
+    @keyframes wobble {
+      0% { rotate: -0.6deg; translate: 0 0; }
+      25% { rotate: 0.4deg; translate: 0.01em -0.01em; }
+      50% { rotate: -0.2deg; translate: -0.01em 0.01em; }
+      75% { rotate: 0.6deg; translate: 0 0.01em; }
+    }
+
+    /* 8. Glitch: huruf meleleh masuk, memanjang mengikuti ketukan, dan sesekali pecah seperti sinyal rusak. */
+    .tpl-glitch .line > span {
+      position: relative;
+      isolation: isolate;
+      display: inline-block;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .tpl-glitch .line.active > span {
+      animation: g-in 0.45s ease-out both, g-beat 0.48s cubic-bezier(0.3, 1.6, 0.5, 1) infinite, g-break 3.2s steps(1) infinite;
+    }
+    .tpl-glitch .line.active > span::before,
+    .tpl-glitch .line.active > span::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .tpl-glitch .line.active > span::before { color: #ff2d55; translate: -0.05em 0; animation: g-slice 1.6s steps(1) infinite; }
+    .tpl-glitch .line.active > span::after { color: #00e5ff; translate: 0.05em 0; animation: g-slice 1.3s steps(1) infinite reverse; }
+    @keyframes g-in { from { opacity: 0; filter: blur(14px); translate: 0 -0.3em; } to { opacity: 1; filter: none; translate: 0 0; } }
+    @keyframes g-beat { 0% { scale: 1.08 0.93; } 30% { scale: 0.98 1.04; } 100% { scale: 1; } }
+    @keyframes g-break {
+      0%, 90% { transform: none; }
+      92% { transform: skewX(-14deg) translateX(0.06em); }
+      94% { transform: skewX(9deg) translateX(-0.04em); }
+      96% { transform: translateY(0.04em); }
+    }
+    @keyframes g-slice {
+      0% { clip-path: inset(0 0 85% 0); }
+      20% { clip-path: inset(40% 0 35% 0); }
+      40% { clip-path: inset(72% 0 4% 0); }
+      60% { clip-path: inset(10% 0 62% 0); }
+      80% { clip-path: inset(55% 0 20% 0); }
+    }
+
+    /* 9. Kaligram: sembilan baris lirik membentuk hati. Baris aktif menyala, hati berganti tiap sembilan baris. */
+    #heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      font-family: var(--lyrics-family);
+      font-weight: var(--lyrics-weight);
+    }
+    .hrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      white-space: nowrap;
+      line-height: 1;
+      color: color-mix(in srgb, var(--lyrics-color) 45%, transparent);
+      transition: color 300ms, text-shadow 300ms;
+    }
+    .hrow.active { color: var(--lyrics-color); text-shadow: 0 0 0.3em color-mix(in srgb, var(--lyrics-color) 70%, transparent); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tpl-kode .line.active::after,
+      .tpl-kinetic .line.active .w,
+      .tpl-zine .line.active .w,
+      .kk-caret.idle,
+      .tpl-tulisan .line.active > span,
+      .tpl-glitch .line.active > span,
+      .tpl-glitch .line.active > span::before,
+      .tpl-glitch .line.active > span::after { animation: none; }
+    }
+
     #status {
       position: absolute;
       left: 0;
@@ -104,6 +480,7 @@
     import { connectHub } from '/shared/ws.js';
     import { isRunningTextFont, runningTextFontStyle } from '/shared/runningTextTemplates.js';
     import { applyPerspective, perspectiveFromParams } from '/shared/perspective.js';
+    import { lyricsTemplate } from '/shared/lyricsTemplates.js';
 
     const params = new URLSearchParams(location.search);
     // Which music source to show: Spotify by default, or ?source=youtube.
@@ -125,6 +502,30 @@
     const color = params.get('color') || '';
     if (/^[0-9a-f]{6}$/i.test(color)) root.setProperty('--lyrics-color', `#${color}`);
 
+    // Template dari panel. Yang tidak dikenal memakai Subtitle.
+    const tpl = lyricsTemplate(params.get('tpl'));
+    document.body.classList.add(`tpl-${tpl.id}`);
+    // Template satu baris hanya menampilkan baris aktif.
+    if (tpl.lines === 1) document.body.classList.add('one');
+    // Tulisan tangan memakai Dancing Script dari daftar font, kecuali font lain dipilih di panel.
+    if (tpl.id === 'tulisan' && !fontStyle) {
+      const hand = runningTextFontStyle('dancing');
+      root.setProperty('--lyrics-family', hand.fontFamily);
+      root.setProperty('--lyrics-weight', hand.fontWeight);
+    }
+    // Bilah judul jendela template Kode, dalam px. Baris lirik diletakkan di bawahnya.
+    const header = tpl.id === 'kode' ? 44 : 0;
+    // Kode Kinetik: latar editor kalau dipilih di panel (kbg=1, bawaan aktif).
+    if (tpl.id === 'kodek' && params.get('kbg') !== '0') document.body.classList.add('kbg');
+    if (tpl.id === 'kodek' && !fontStyle) {
+      root.setProperty('--lyrics-family', '"JetBrains Mono", Menlo, Consolas, monospace');
+    }
+    if (tpl.id === 'kode') {
+      // Huruf monospace kecuali font dipilih di panel. Warna string mengikuti warna teks kalau bukan putih.
+      if (!fontStyle) root.setProperty('--lyrics-family', 'Menlo, Consolas, "Courier New", monospace');
+      if (/^[0-9a-f]{6}$/i.test(color) && color.toLowerCase() !== 'ffffff') root.setProperty('--kode-str', `#${color}`);
+    }
+
     const view = document.getElementById('view');
     const lines = document.getElementById('lines');
     const status = document.getElementById('status');
@@ -143,17 +544,30 @@
 
     const requestedLines = Math.round(Number(params.get('maxlines')));
     const maxLines = [1, 3, 5, 7, 9].includes(requestedLines) ? requestedLines : 0;
+    // Template dengan jumlah baris tetap mengabaikan pilihan baris dari panel.
+    const rows = tpl.lines ?? maxLines;
+    const framed = tpl.id === 'kode';
+    // Tinggi satu baris dibanding ukuran huruf. Kode dan Chat memakai huruf lebih kecil.
+    const ROW_FACTOR = { kode: 0.6 * 1.7, chat: 0.55 * 2.7 };
     function layoutView() {
-      if (!maxLines) return;
+      // Kaligram memakai seluruh layar untuk bentuk hatinya.
+      if (!rows || tpl.id === 'kaligram' || tpl.id === 'kodek') return;
       // One line is the text size with its padding (line height 1.3 plus 0.2em top and bottom), so a row is about 1.7 times the size.
-      const height = Math.round(maxLines * size * 1.7);
+      // Jendela Kode diberi ruang tambahan di atas dan bawah, plus bilah judul.
+      const rowHeight = size * (ROW_FACTOR[tpl.id] ?? 1.7);
+      const height = Math.round(rows * rowHeight + header + (framed ? size * 0.6 : 0));
       view.style.bottom = 'auto';
       view.style.height = `${height}px`;
-      view.style.top = `${Math.round((window.innerHeight - height) / 2)}px`;
-      // The fade is shorter, so the lines at the edge of a small window stay readable.
-      const mask = 'linear-gradient(transparent, #000 18%, #000 82%, transparent)';
+      const top = tpl.anchor === 'bottom'
+        ? window.innerHeight - height - window.innerHeight * 0.07
+        : (window.innerHeight - height) / 2;
+      view.style.top = `${Math.round(top)}px`;
+      // Chat memudar di atas supaya pesan lama hilang perlahan. Template lain tanpa pudar (mask juga meratakan efek 3D).
+      const mask = tpl.id === 'chat' ? 'linear-gradient(transparent, #000 30%)' : 'none';
       view.style.setProperty('-webkit-mask-image', mask);
       view.style.setProperty('mask-image', mask);
+      // Satu baris: baris panjang yang terlipat boleh keluar dari kotak tampilan.
+      if (tpl.lines === 1) view.style.overflow = 'visible';
     }
     layoutView();
 
@@ -172,11 +586,21 @@
     function showStatus(text) {
       lines.replaceChildren();
       lines.style.transform = '';
+      clearInterval(typing);
+      if (heart) heart.replaceChildren();
+      if (kk) {
+        kk.sheet.replaceChildren();
+        kk.lines = [];
+      }
+      heartPage = -1;
       rendered = '';
       active = -2;
       status.textContent = text;
       status.hidden = !text;
     }
+
+    // Kinetic dan Zine menganimasikan tiap kata, jadi kata dibungkus satu per satu.
+    const perWord = tpl.id === 'kinetic' || tpl.id === 'zine';
 
     function build() {
       lines.replaceChildren(...lyrics.lines.map((line) => {
@@ -184,27 +608,320 @@
         el.className = 'line';
         const span = document.createElement('span');
         // A blank line is an instrumental break, shown as a note.
-        // textContent (not innerHTML) so lyrics can't inject markup.
-        span.textContent = line.text || '♪';
+        const text = line.text || '♪';
+        if (perWord) {
+          text.split(/\s+/).filter(Boolean).forEach((word, i) => {
+            const w = document.createElement('span');
+            w.className = 'w';
+            w.style.setProperty('--i', i);
+            // textContent (not innerHTML) so lyrics can't inject markup.
+            w.textContent = word;
+            w.dataset.word = word;
+            span.append(w);
+          });
+        } else {
+          // textContent (not innerHTML) so lyrics can't inject markup.
+          span.textContent = text;
+        }
+        // Glitch memakai salinan teks di ::before dan ::after. Kode mengetik ulang teks ini.
+        span.dataset.text = text;
         el.append(span);
         return el;
       }));
+      if (kk) buildKk();
       rendered = lyrics.key;
       active = -2;
+      heartPage = -1;
       jump = true;
     }
 
+    // Kode: baris aktif diketik huruf demi huruf. Baris sebelumnya dikembalikan utuh.
+    let typing = null;
+    function typeLine(el) {
+      clearInterval(typing);
+      const span = el.firstElementChild;
+      const chars = [...span.dataset.text];
+      let n = 0;
+      span.textContent = '';
+      typing = setInterval(() => {
+        n += 1;
+        span.textContent = chars.slice(0, n).join('');
+        if (n >= chars.length) clearInterval(typing);
+      }, 32);
+    }
+
+    // ---- Kode Kinetik: lirik diketik sebagai kode, kamera menempel ke kursor. ----
+    // Zoom dan kemiringan kamera per baris (berulang tiap lima baris): [zoom, putar, rotateX, rotateY].
+    const KK_CAMERA = [
+      [1.3, -3, 6, -8],
+      [1.85, 2, -4, 6],
+      [2.3, -1.5, 8, -4],
+      [1.55, 3, 4, 9],
+      [2.05, -2.5, -6, -7],
+    ];
+    let kk = null; // { root, sheet, lines: [{ el, parts, caret, ghost, total, typed }] }
+
+    if (tpl.id === 'kodek') {
+      const root = document.createElement('div');
+      root.id = 'kk';
+      const sheet = document.createElement('div');
+      sheet.id = 'kk-sheet';
+      root.append(sheet);
+      view.append(root);
+      lines.hidden = true;
+      kk = { root, sheet, lines: [] };
+    }
+
+    // Nama fungsi atau variabel dari kata lirik: huruf kecil, spasi dan tanda baca jadi garis bawah.
+    function ident(text) {
+      return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || 'lirik';
+    }
+
+    // Satu baris lirik jadi satu baris kode. Bentuknya bergantian supaya terlihat seperti program sungguhan.
+    function codeTokens(text, i) {
+      if (!text) return [['kk-cmt', '// ♪']];
+      const words = text.split(/\s+/).filter(Boolean);
+      const call = (name, arg) => (arg
+        ? [['kk-fn', name], ['kk-punc', '("'], ['kk-str', arg], ['kk-punc', '");']]
+        : [['kk-fn', name], ['kk-punc', '();']]);
+      switch (i % 5) {
+        case 1:
+          if (words.length >= 3) {
+            return [['kk-obj', ident(words[0])], ['kk-punc', '.'], ...call(ident(words[1]), words.slice(2).join(' '))];
+          }
+          break;
+        case 2:
+          return [['kk-cmt', `// (${text})`]];
+        case 3:
+          if (words.length >= 2) {
+            return [['kk-kw', 'let '], ['kk-var', ident(words[0])], ['kk-punc', ' = "'], ['kk-str', words.slice(1).join(' ')], ['kk-punc', '";']];
+          }
+          break;
+        case 4:
+          if (words.length >= 3) return call(ident(`${words[0]} ${words[1]}`), words.slice(2).join(' '));
+          break;
+        default:
+          break;
+      }
+      return call(ident(words[0]), words.slice(1).join(' '));
+    }
+
+    function buildKk() {
+      const tab = document.createElement('div');
+      tab.className = 'kk-tab';
+      tab.textContent = 'lirik.rs';
+      kk.lines = lyrics.lines.map((line, i) => {
+        const el = document.createElement('div');
+        el.className = `kk-line future band-${i % 3}`;
+        // textContent (not innerHTML) so lyrics can't inject markup.
+        const parts = codeTokens(line.text, i).map(([cls, text]) => {
+          const span = document.createElement('span');
+          span.className = cls;
+          el.append(span);
+          return { span, cls, chars: [...text] };
+        });
+        const caret = document.createElement('span');
+        caret.className = 'kk-caret';
+        const ghost = document.createElement('span');
+        ghost.className = 'kk-ghost';
+        ghost.textContent = '"';
+        const total = parts.reduce((sum, p) => sum + p.chars.length, 0);
+        return { el, parts, caret, ghost, total, typed: -1 };
+      });
+      kk.sheet.replaceChildren(tab, ...kk.lines.map((l) => l.el));
+      kk.tab = tab;
+      kk.sheet.classList.add('jump');
+    }
+
+    // Menampilkan n huruf pertama baris itu, dengan kursor di ujungnya.
+    function revealKk(line, n, withCaret) {
+      if (line.typed === n && line.caret.isConnected === withCaret) return false;
+      line.typed = n;
+      let left = n;
+      let caretAfter = null;
+      let inString = false;
+      for (const part of line.parts) {
+        const shown = Math.max(0, Math.min(part.chars.length, left));
+        part.span.textContent = part.chars.slice(0, shown).join('');
+        if (left > 0 && shown <= part.chars.length) {
+          caretAfter = part.span;
+          inString = part.cls === 'kk-str' && shown < part.chars.length;
+        }
+        left -= part.chars.length;
+      }
+      line.caret.remove();
+      line.ghost.remove();
+      if (withCaret) {
+        const anchor = caretAfter ?? line.parts[0].span;
+        if (caretAfter) anchor.after(line.caret);
+        else anchor.before(line.caret);
+        if (inString) line.caret.after(line.ghost);
+      }
+      return true;
+    }
+
+    // Kamera: titik kursor dipindah ke 58% lebar dan 50% tinggi layar, lalu diperbesar dan dimiringkan.
+    function aimKk(index) {
+      const line = kk.lines[index];
+      let cx;
+      let cy;
+      if (line) {
+        const caret = line.caret.isConnected ? line.caret : line.parts.at(-1).span;
+        cx = line.el.offsetLeft + caret.offsetLeft + caret.offsetWidth;
+        cy = line.el.offsetTop + line.el.offsetHeight / 2;
+      } else {
+        cx = kk.tab.offsetLeft + kk.tab.offsetWidth;
+        cy = kk.tab.offsetTop + kk.tab.offsetHeight / 2;
+      }
+      const [zoom, roll, tiltX, tiltY] = KK_CAMERA[Math.max(index, 0) % KK_CAMERA.length];
+      const tx = window.innerWidth * 0.58;
+      const ty = window.innerHeight * 0.5;
+      kk.sheet.style.transform = `translate(${tx}px, ${ty}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) rotate(${roll}deg) scale(${zoom}) translate(${-cx}px, ${-cy}px)`;
+      if (kk.sheet.classList.contains('jump')) {
+        void kk.sheet.offsetHeight;
+        kk.sheet.classList.remove('jump');
+      }
+    }
+
+    // Saat baris berganti: baris lama ditulis penuh, baris yang jauh makin blur dan redup, baris berikutnya disembunyikan.
+    function placeKk(index) {
+      kk.lines.forEach((line, i) => {
+        line.el.classList.toggle('future', i > index);
+        line.el.classList.toggle('on', i === index);
+        const d = index - i;
+        line.el.style.filter = d > 0 ? `blur(${Math.min(6, d * 1.6)}px)` : '';
+        line.el.style.opacity = d > 0 ? String(Math.max(0.15, 1 - d * 0.2)) : '';
+        if (i < index) revealKk(line, line.total, false);
+        if (i > index) revealKk(line, 0, false);
+      });
+      if (index < 0) aimKk(-1);
+      active = index;
+    }
+
+    // Tiap frame: berapa huruf baris aktif yang sudah diketik, dihitung dari posisi lagu supaya ikut saat lagu dimajukan.
+    function typeKk(index, pos, all) {
+      const line = kk.lines[index];
+      if (!line) return;
+      const gap = (all[index + 1]?.time ?? all[index].time + 4) - all[index].time;
+      const duration = Math.max(0.3, Math.min(gap * 0.75, line.total * 0.07));
+      const n = Math.min(line.total, Math.floor(((pos - all[index].time) / duration) * line.total) + 1);
+      line.caret.classList.toggle('idle', n >= line.total);
+      if (revealKk(line, n, true)) aimKk(index);
+    }
+
+    // ---- Kaligram: sembilan baris membentuk hati. Lebar tiap baris mengikuti bentuk hati, null berarti dua lengkung atas. ----
+    const HEART = [null, 0.9, 1, 0.97, 0.86, 0.7, 0.52, 0.34, 0.16];
+    let heart = null;
+    let heartPage = -1;
+    if (tpl.id === 'kaligram') {
+      heart = document.createElement('div');
+      heart.id = 'heart';
+      view.append(heart);
+      lines.hidden = true;
+      // Ukuran huruf dihitung dari lebar teks, jadi hati digambar ulang setelah font selesai dimuat.
+      document.fonts.ready.then(() => {
+        if (heartPage < 0) return;
+        drawHeart(heartPage);
+        markHeart(active);
+      });
+    }
+
+    function heartText(i) {
+      const line = lyrics.lines[i];
+      if (!line) return '♥';
+      return line.text || '♪ ♪ ♪';
+    }
+
+    // Huruf dibesarkan sampai teks memenuhi lebar baris. Kalau tinggi baris membatasi, jarak huruf ditambah.
+    function fitText(span, width, height) {
+      span.style.fontSize = '100px';
+      span.style.letterSpacing = '0px';
+      const measured = span.getBoundingClientRect().width || 1;
+      const cap = height * 0.9;
+      const fontSize = Math.min(cap, (100 * width) / measured);
+      span.style.fontSize = `${fontSize}px`;
+      if (fontSize >= cap - 0.5) {
+        const gaps = Math.max(1, [...span.textContent].length - 1);
+        const extra = (width - span.getBoundingClientRect().width) / gaps;
+        span.style.letterSpacing = `${Math.max(0, Math.min(fontSize * 0.5, extra))}px`;
+      }
+    }
+
+    function drawHeart(page) {
+      const width = Math.min(900, window.innerWidth * 0.46);
+      const rowHeight = (width * 0.86) / HEART.length;
+      heart.style.width = `${width}px`;
+      heart.replaceChildren();
+      HEART.forEach((share, r) => {
+        const row = document.createElement('div');
+        row.className = 'hrow';
+        row.style.height = `${rowHeight}px`;
+        heart.append(row);
+        const text = heartText(page * HEART.length + r);
+        // Baris teratas dibagi dua untuk dua lengkung hati.
+        const parts = share === null ? splitHalf(text) : [text];
+        if (share === null) row.style.justifyContent = 'space-between';
+        for (const part of parts) {
+          const span = document.createElement('span');
+          span.style.display = 'inline-block';
+          // textContent (not innerHTML) so lyrics can't inject markup.
+          span.textContent = part;
+          row.append(span);
+          fitText(span, share === null ? width * 0.44 : width * share, rowHeight);
+        }
+      });
+    }
+
+    function splitHalf(text) {
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length > 1) {
+        const half = Math.ceil(words.length / 2);
+        return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
+      }
+      const chars = [...text];
+      const half = Math.ceil(chars.length / 2);
+      return [chars.slice(0, half).join('') || '♥', chars.slice(half).join('') || '♥'];
+    }
+
+    function markHeart(index) {
+      [...heart.children].forEach((row, r) => row.classList.toggle('active', heartPage * HEART.length + r === index));
+    }
+
+    function placeHeart(index) {
+      const page = Math.floor(Math.max(index, 0) / HEART.length);
+      if (page !== heartPage) {
+        heartPage = page;
+        drawHeart(page);
+      }
+      markHeart(index);
+      active = index;
+    }
+
     function place(index) {
+      if (heart) return placeHeart(index);
+      if (kk) return placeKk(index);
       const children = lines.children;
+      if (tpl.id === 'kode' && children[active]) {
+        clearInterval(typing);
+        const prev = children[active].firstElementChild;
+        prev.textContent = prev.dataset.text;
+      }
       for (let i = 0; i < children.length; i++) {
         children[i].classList.toggle('active', i === index);
         children[i].classList.toggle('near', Math.abs(i - index) === 1);
+        children[i].classList.toggle('past', i < index);
       }
+      if (tpl.id === 'kode' && children[index]) typeLine(children[index]);
       // With no line reached yet, the list stays centred on the first line.
       const focus = children[Math.max(index, 0)];
       const centre = focus.offsetTop + focus.offsetHeight / 2;
       if (jump) lines.classList.add('jump');
-      lines.style.transform = `translateY(${view.clientHeight / 2 - centre}px)`;
+      let y = header + (view.clientHeight - header) / 2 - centre;
+      // Chat: pesan terbaru di bawah, pesan lama naik ke atas.
+      if (tpl.align === 'end') y = view.clientHeight - (focus.offsetTop + focus.offsetHeight) - size * 0.2;
+      // Jendela Kode mulai dari baris pertama di atas, seperti editor, bukan menyisakan ruang kosong.
+      if (framed) y = Math.min(y, header + size * 0.3);
+      lines.style.transform = `translateY(${y}px)`;
       if (jump) {
         // Reading offsetHeight makes the browser apply the position before the transition comes back.
         void lines.offsetHeight;
@@ -220,7 +937,7 @@
       if (!lyrics || lyrics.key !== track.key) return showStatus('Mencari lirik…');
       if (lyrics.lines === null) return showStatus('Mencari lirik…');
       if (lyrics.lines.length === 0) return showStatus('Lirik tidak tersedia untuk lagu ini');
-      if (rendered !== lyrics.uri) build();
+      if (rendered !== lyrics.key) build();
       status.hidden = true;
       lines.classList.toggle('paused', !track.playing);
       update();
@@ -233,6 +950,7 @@
       let index = -1;
       while (index + 1 < all.length && all[index + 1].time <= pos) index += 1;
       if (index !== active) place(index);
+      if (kk && index >= 0) typeKk(index, pos, all);
     }
 
     // Runs every frame. It only changes the page when the highlighted line moves.
@@ -242,13 +960,50 @@
     }
     requestAnimationFrame(frame);
 
+    // Pratinjau di panel (?demo=1): contoh lirik berulang sampai ada lagu yang benar-benar diputar.
+    const DEMO_LINES = [
+      'Lampu kota mulai menyala',
+      'Kita bernyanyi sampai pagi',
+      'Suara kecil jadi satu',
+      '',
+      'Malam ini milik kita',
+      'Jangan berhenti dulu',
+    ];
+    const DEMO_STEP = 2.8; // detik per baris
+    let demo = null;
+    let realLyrics = null; // lirik sungguhan yang datang selama demo, dipakai begitu lagunya diputar
+    if (params.get('demo') === '1') {
+      const demoLines = DEMO_LINES.map((text, i) => ({ time: 0.6 + i * DEMO_STEP, text }));
+      const length = 0.6 + DEMO_LINES.length * DEMO_STEP;
+      track = { key: 'demo', playing: true, progressMs: 0, at: performance.now() };
+      lyrics = { key: 'demo', lines: demoLines };
+      render();
+      // Mulai lagi dari awal setelah baris terakhir, tanpa animasi gulir panjang ke atas.
+      demo = setInterval(() => {
+        if (positionSeconds(performance.now()) < length) return;
+        track.at = performance.now();
+        jump = true;
+      }, 250);
+    }
+
     connectHub((msg) => {
       if (msg.source !== source) return;
       if (msg.type === 'nowplaying') {
         const np = msg.nowPlaying;
+        // Selama demo, pesan tanpa lagu diabaikan. Lagu sungguhan menggantikan contoh lirik.
+        if (demo && !np) return;
+        if (demo) {
+          clearInterval(demo);
+          demo = null;
+          lyrics = realLyrics;
+        }
         track = np ? { key: np.key || '', playing: np.playing, progressMs: np.progressMs || 0, at: performance.now() } : null;
         render();
       } else if (msg.type === 'lyrics') {
+        if (demo) {
+          realLyrics = { key: msg.key, lines: msg.lines };
+          return;
+        }
         lyrics = { key: msg.key, lines: msg.lines };
         render();
       }

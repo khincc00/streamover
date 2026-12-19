@@ -30,7 +30,7 @@ const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
 const PANEL_SETTING_KEYS = [
   'size', 'max', 'chatMode', 'chatHold', 'chatNames', 'duration', 'template', 'spotifyTemplate', 'youtubeTemplate', 'anim', 'dur',
   'custom', 'accent', 'text', 'bg', 'gradient', 'persp', 'username',
-  'runningTexts', 'runningSelected', 'npFit', 'npAlign', 'npWidth', 'lyricsFont', 'lyricsColor', 'lyricsLines', 'lyricsShadow', 'lyricsStroke', 'lyricsStrokeColor', 'lyricsGlow',
+  'runningTexts', 'runningSelected', 'npFit', 'npAlign', 'npWidth', 'lyricsTemplate', 'lyricsCodeBg', 'lyricsFont', 'lyricsColor', 'lyricsShadow', 'lyricsStroke', 'lyricsStrokeColor', 'lyricsGlow',
   'npBgColor', 'npTextColor', 'npAccentColor', 'npFont', 'npBgVer', 'chatBg', 'chatBgVer', 'runBgVer',
   'chatSnd', 'chatSndVol', 'chatSndVer', 'alertSnd', 'alertSndVol', 'alertSndVer',
   'ttsChat', 'ttsAlert', 'ttsPrefix', 'ttsRate', 'ttsVoice', 'chatAlign', 'alertAlign',

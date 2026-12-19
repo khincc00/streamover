@@ -1,4 +1,7 @@
+import { NP_STYLE_TEMPLATES } from './npStyles.js';
+
 // Daftar template overlay Spotify (lagu yang sedang diputar). Dipakai overlay OBS dan panel kontrol.
+// Sepuluh template gaya lirik (npStyles.js) ditaruh sebelum Custom.
 export const NOWPLAYING_TEMPLATES = [
   { id: 'classic', label: 'Klasik', hint: 'Kartu gelap dengan sampul kotak' },
   { id: 'retro', label: 'Retro', hint: 'Kaset krem dengan bayangan tegas' },
@@ -19,6 +22,7 @@ export const NOWPLAYING_TEMPLATES = [
   { id: 'pixel', label: 'Pixel 8-bit', hint: 'Kotak tegas dengan bayangan piksel' },
   { id: 'cottage', label: 'Cottagecore', hint: 'Kertas krem dengan nuansa botani' },
   { id: 'comic', label: 'Komik', hint: 'Balon komik dengan titik halftone' },
+  ...NP_STYLE_TEMPLATES,
   { id: 'custom', label: 'Custom', hint: 'Background, warna, dan font sendiri' },
 ];
 
