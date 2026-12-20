@@ -1172,13 +1172,14 @@ app.get('/api/soundboard/file/:slot', (req, res) => {
 // ---- Template custom: background sendiri untuk overlay lagu ----
 
 const NP_BG_MAX_BYTES = 3 * 1024 * 1024;
-const NP_BG_EXT = { png: 'png', jpg: 'jpg', webp: 'webp' };
+const NP_BG_EXT = { png: 'png', jpg: 'jpg', webp: 'webp', gif: 'gif' };
 
 // Looks at the first bytes, the same as the soundboard, so only real images are kept.
 function imageKind(buf) {
   if (buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
   if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
   if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'webp';
+  if (buf.length > 6 && buf.toString('ascii', 0, 4) === 'GIF8') return 'gif';
   return '';
 }
 
@@ -1230,18 +1231,17 @@ app.get('/api/nowplaying/bg', (req, res) => {
 
 // ---- Gambar latar chat, alert, dan running text ----
 // 'chat' dipakai chat dan alert (keduanya memakai gaya yang sama). 'running' dipakai semua overlay running text.
-const OVERLAY_BG_SLOTS = new Set(['chat', 'running']);
+// 'gamer-<bagian>' dipakai satu bagian Gamer Studio (latar bar, bingkai kamera, gambar alert, dan lainnya).
+const OVERLAY_BG_SLOTS = new Set(['chat', 'running', 'gamer-stats', 'gamer-cam', 'gamer-feed', 'gamer-alerts', 'gamer-xp']);
 
 function readOverlayBg(file) {
+  const out = {};
+  for (const slot of OVERLAY_BG_SLOTS) out[slot] = '';
   try {
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return {
-      chat: typeof saved.chat === 'string' ? saved.chat : '',
-      running: typeof saved.running === 'string' ? saved.running : '',
-    };
-  } catch {
-    return { chat: '', running: '' };
-  }
+    for (const slot of OVERLAY_BG_SLOTS) if (typeof saved[slot] === 'string') out[slot] = saved[slot];
+  } catch { /* belum ada file */ }
+  return out;
 }
 
 function saveOverlayBg(ctx) {
@@ -1256,7 +1256,7 @@ app.post('/api/overlay-bg/:slot', express.raw({ type: '*/*', limit: NP_BG_MAX_BY
   if (!OVERLAY_BG_SLOTS.has(slot)) return res.status(404).json({ error: 'Overlay tidak dikenal' });
   const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
   const kind = imageKind(body);
-  if (!kind) return res.status(400).json({ error: 'Background harus PNG, JPG, atau WebP' });
+  if (!kind) return res.status(400).json({ error: 'Gambar harus PNG, JPG, WebP, atau GIF' });
   fs.mkdirSync(ctx.overlayBgDir, { recursive: true });
   const file = `${crypto.randomBytes(12).toString('hex')}.${NP_BG_EXT[kind]}`;
   fs.writeFileSync(path.join(ctx.overlayBgDir, file), body);

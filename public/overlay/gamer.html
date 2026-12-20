@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Overlay Gamer</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Rajdhani:wght@600;700&family=Press+Start+2P&family=Russo+One&family=Cinzel:wght@700;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Rajdhani:wght@600;700&family=Press+Start+2P&family=Russo+One&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Teko:wght@500;700&family=Bangers&family=Poppins:wght@600;800&display=swap">
   <link rel="stylesheet" href="/overlay/gamer-templates.css">
 </head>
 <body>
@@ -16,14 +16,15 @@
         <span id="game" class="g-game"></span>
       </div>
       <div class="g-stats">
-        <div class="g-stat"><span class="g-stat-k">VIEWERS</span><span id="statViewers" class="g-stat-v">0</span></div>
-        <div class="g-stat"><span class="g-stat-k">FOLLOWS</span><span id="statFollows" class="g-stat-v">0</span></div>
-        <div class="g-stat"><span class="g-stat-k">DIAMONDS</span><span id="statDiamonds" class="g-stat-v">0</span></div>
+        <div class="g-stat"><span id="kViewers" class="g-stat-k">VIEWERS</span><span id="statViewers" class="g-stat-v">0</span></div>
+        <div class="g-stat"><span id="kFollows" class="g-stat-k">FOLLOWS</span><span id="statFollows" class="g-stat-v">0</span></div>
+        <div class="g-stat"><span id="kDiamonds" class="g-stat-k">DIAMONDS</span><span id="statDiamonds" class="g-stat-v">0</span></div>
       </div>
     </header>
 
     <div id="cam" class="g-cam" data-part="cam">
       <span class="g-cam-c c1"></span><span class="g-cam-c c2"></span><span class="g-cam-c c3"></span><span class="g-cam-c c4"></span>
+      <div class="g-cam-frame"></div>
       <div class="g-cam-plate"><span class="g-cam-rec"></span><span id="camName">PLAYER 1</span></div>
     </div>
 
@@ -33,6 +34,7 @@
 
     <footer class="g-xp" data-part="xp">
       <div class="g-xp-head">
+        <img id="xpIcon" class="g-xp-icon" alt="" hidden>
         <span id="xpLevel" class="g-xp-lvl">LVL 1</span>
         <span id="xpLabel" class="g-xp-label">GIFT GOAL</span>
         <span id="xpNums" class="g-xp-nums">0 / 100</span>
@@ -44,7 +46,10 @@
   <script type="module">
     import { connectHub } from '/shared/ws.js';
     import { notifierFromParams } from '/shared/notifySound.js';
-    import { DEFAULT_GAMER_TEMPLATE, gamerTemplate, isGamerTemplate, isGamerCamPosition } from '/shared/gamerTemplates.js';
+    import {
+      DEFAULT_GAMER_TEMPLATE, gamerTemplate, isGamerTemplate, isGamerCamPosition,
+      gamerFormat, gamerFontCss, gamerPartSize, gamerSoloCanvas, GAMER_SOLO_PAD, GAMER_TEXT_FIELDS,
+    } from '/shared/gamerTemplates.js';
 
     const params = new URLSearchParams(location.search);
     const $ = (id) => document.getElementById(id);
@@ -61,6 +66,23 @@
     const camPos = isGamerCamPosition(params.get('cam')) ? params.get('cam') : 'bl';
     const camW = clamp(Math.round(Number(params.get('camw')) || 480), 280, 800);
     const playSound = notifierFromParams(params, 'alert');
+
+    // Teks kustom per bagian: ?x_<id>=... Kosong memakai teks bawaan (atau kata template untuk judul alert).
+    // Link lama memakai title, game, name, dan goaltitle, jadi itu tetap dibaca.
+    const OLD_TEXT = { title: 'title', game: 'game', name: 'name', goalTitle: 'goaltitle' };
+    const TEXT_DEF = {};
+    for (const fields of Object.values(GAMER_TEXT_FIELDS)) for (const f of fields) TEXT_DEF[f.id] = f;
+    function txt(id) {
+      const f = TEXT_DEF[id];
+      const raw = params.get(`x_${id}`) ?? (OLD_TEXT[id] ? params.get(OLD_TEXT[id]) : null);
+      const v = (raw || '').slice(0, f.max);
+      if (v) return v;
+      return f.def === null ? tpl.words[f.word] : f.def;
+    }
+
+    // Format kanvas: landscape 1920×1080 atau portrait 1080×1920.
+    const canvasFmt = gamerFormat(params.get('fmt') === 'p' ? 'portrait' : 'landscape');
+    if (canvasFmt.id === 'portrait') document.body.classList.add('fmt-p');
 
     const root = $('root');
     document.body.classList.add(`t-${tplId}`);
@@ -85,7 +107,55 @@
     }
     const isShown = (part) => !partEl(part).hidden;
 
-    // Posisi hasil drag di panel: ?xy_feed=1360,126 (pojok kiri atas, dalam px kanvas 1920×1080).
+    // ---- Gaya per bagian: warna, font, latar, gambar, dan polos tanpa hiasan template ----
+    const hasImg = (part) => Number(params.get(`${part}_img`)) > 0;
+    function imgUrl(part) {
+      const q = new URLSearchParams();
+      if (params.get('key')) q.set('key', params.get('key'));
+      q.set('v', params.get(`${part}_img`));
+      return `/api/overlay-bg/gamer-${part}?${q}`;
+    }
+    function rgba(hexColor, alpha) {
+      const n = parseInt(hexColor.slice(1), 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+    for (const part of PARTS) {
+      const el = partEl(part);
+      const get = (k) => params.get(`${part}_${k}`);
+      const acc = hex(get('acc'));
+      if (acc) el.style.setProperty('--acc', acc);
+      const acc2 = hex(get('acc2'));
+      if (acc2) el.style.setProperty('--acc2', acc2);
+      const tc = hex(get('tc'));
+      if (tc) {
+        el.style.setProperty('--text', tc);
+        el.style.setProperty('--muted', `color-mix(in srgb, ${tc} 62%, transparent)`);
+        el.style.color = tc;
+        el.dataset.ctext = '';
+      }
+      const bg = hex(get('bg'));
+      if (bg) {
+        const a = clamp(Number(get('bga') ?? 80), 0, 100) / 100;
+        el.style.setProperty('--panel', rgba(bg, a));
+        el.dataset.cbg = '';
+      }
+      const font = gamerFontCss(get('font'));
+      if (font) {
+        el.style.setProperty('--font', font);
+        el.style.setProperty('--font-head', font);
+        el.style.fontFamily = font;
+      }
+      if (get('plain') === '1') el.dataset.plain = '';
+      if (hasImg(part)) {
+        el.dataset.img = '';
+        el.style.setProperty('--part-img', `url("${imgUrl(part)}")`);
+      }
+    }
+    if (hasImg('xp')) {
+      $('xpIcon').src = imgUrl('xp');
+      $('xpIcon').hidden = false;
+    }
+
     function placeAt(el, x, y) {
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
@@ -93,16 +163,41 @@
       el.style.bottom = 'auto';
       el.classList.add('pos-custom');
     }
-    for (const part of PARTS) {
-      const m = /^(-?\d{1,4}),(-?\d{1,4})$/.exec(params.get(`xy_${part}`) || '');
-      if (m) placeAt(partEl(part), clamp(Number(m[1]), -400, 1920), clamp(Number(m[2]), -400, 1080));
-    }
 
-    $('title').textContent = (params.get('title') || '').slice(0, 40);
-    $('game').textContent = (params.get('game') || '').slice(0, 40);
-    $('xpLabel').textContent = (params.get('goaltitle') || 'GIFT GOAL').slice(0, 30);
-    const nameOverride = (params.get('name') || '').slice(0, 24);
+    // Ukuran kanvas. Mode terpisah (?only=): kanvas seukuran bagian itu saja, bukan ukuran layout,
+    // jadi Browser Source di OBS bisa dibuat persis sebesar panelnya dan dipindah bebas.
+    let W = canvasFmt.w;
+    let H = canvasFmt.h;
+    if (ONLY) {
+      const opts = { format: canvasFmt.id, camw: camW, alertImg: hasImg('alerts') };
+      const canvas = gamerSoloCanvas(ONLY, opts);
+      const size = gamerPartSize(ONLY, opts);
+      W = canvas.w;
+      H = canvas.h;
+      document.body.classList.add('solo');
+      const el = partEl(ONLY);
+      placeAt(el, GAMER_SOLO_PAD, GAMER_SOLO_PAD);
+      if (ONLY !== 'cam') el.style.width = `${size.w}px`;
+      if (ONLY === 'stats' || ONLY === 'feed' || ONLY === 'alerts') el.style.height = `${size.h}px`;
+      if (ONLY === 'feed') el.style.flexDirection = 'column';
+      if (ONLY === 'alerts') el.style.alignItems = 'center';
+    } else {
+      // Posisi hasil drag di panel: ?xy_feed=1360,126 (pojok kiri atas, dalam px kanvas format ini).
+      for (const part of PARTS) {
+        const m = /^(-?\d{1,4}),(-?\d{1,4})$/.exec(params.get(`xy_${part}`) || '');
+        if (m) placeAt(partEl(part), clamp(Number(m[1]), -400, W), clamp(Number(m[2]), -400, H));
+      }
+    }
+    document.documentElement.style.setProperty('--cw', `${W}px`);
+    document.documentElement.style.setProperty('--ch', `${H}px`);
+
+    $('title').textContent = txt('title');
+    $('game').textContent = txt('game');
+    $('xpLabel').textContent = txt('goalTitle');
+    for (const id of ['kViewers', 'kFollows', 'kDiamonds']) $(id).textContent = txt(id);
+    const nameOverride = txt('name');
     if (nameOverride) $('camName').textContent = nameOverride;
+    const LVL = txt('lvl');
 
     // ---- State: hitungan sejak live dimulai. Disimpan di browser OBS supaya tidak hilang saat source dimuat ulang. ----
     const STORE_KEY = `streamover.gamer.${params.get('key') || 'local'}`;
@@ -151,11 +246,11 @@
     function renderXp() {
       const level = Math.floor(state.diamonds / GOAL) + 1;
       const into = state.diamonds % GOAL;
-      $('xpLevel').textContent = `LVL ${level}`;
+      $('xpLevel').textContent = `${LVL} ${level}`;
       $('xpNums').textContent = `${fmt(into)} / ${fmt(GOAL)}`;
       $('xpFill').style.width = `${(into / GOAL) * 100}%`;
       if (lastLevel !== null && level > lastLevel) {
-        enqueue({ kind: 'level', headline: tpl.words.level, name: `LEVEL ${level}`, sub: 'Target gift tercapai', avatar: '' });
+        enqueue({ kind: 'level', headline: txt('hLevel'), name: `LEVEL ${level}`, sub: txt('sLevel'), avatar: '' });
         const xp = root.querySelector('.g-xp');
         xp.classList.remove('flash');
         void xp.offsetWidth;
@@ -168,19 +263,19 @@
     function tick() {
       const live = DEMO || (liveState === 'connected' && state.liveSince);
       root.classList.toggle('is-live', Boolean(live));
-      if (!live) { $('liveText').textContent = 'OFFLINE'; return; }
+      if (!live) { $('liveText').textContent = txt('offline'); return; }
       const since = DEMO ? demoStart : state.liveSince;
       const s = Math.max(0, Math.floor((Date.now() - since) / 1000));
       const hh = String(Math.floor(s / 3600)).padStart(2, '0');
       const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
       const ss = String(s % 60).padStart(2, '0');
-      $('liveText').textContent = `LIVE ${hh}:${mm}:${ss}`;
+      $('liveText').textContent = `${txt('live')} ${hh}:${mm}:${ss}`;
     }
     const demoStart = Date.now() - (1 * 3600 + 23 * 60 + 7) * 1000;
     setInterval(tick, 1000);
 
     // ---- Killfeed ----
-    const FEED_TAG = { gift: 'GIFT', follow: 'FOLLOW', share: 'SHARE', chat: 'CHAT' };
+    const FEED_TAG = { gift: txt('tagGift'), follow: txt('tagFollow'), share: txt('tagShare'), chat: txt('tagChat') };
     function feedRow(msg) {
       const li = document.createElement('li');
       li.className = `g-feed-row k-${msg.type}`;
@@ -193,8 +288,8 @@
       const detail = document.createElement('span');
       detail.className = 'g-feed-detail';
       if (msg.type === 'gift') detail.textContent = `${msg.gift.name} ×${msg.gift.count}`;
-      if (msg.type === 'follow') detail.textContent = 'mengikuti';
-      if (msg.type === 'share') detail.textContent = 'membagikan live';
+      if (msg.type === 'follow') detail.textContent = txt('dFollow');
+      if (msg.type === 'share') detail.textContent = txt('dShare');
       if (msg.type === 'chat') detail.textContent = String(msg.text || '').slice(0, 60);
       li.append(tag, name, detail);
       return li;
@@ -213,10 +308,10 @@
       const name = msg.user?.nickname || msg.user?.uniqueId || 'Penonton';
       if (msg.type === 'gift') {
         const d = (Number(msg.gift.diamonds) || 0) * (Number(msg.gift.count) || 1);
-        return { kind: 'gift', headline: tpl.words.gift, name, sub: `${msg.gift.name} ×${msg.gift.count}${d ? ` · +${fmt(d)} XP` : ''}`, avatar: msg.user?.avatar, image: msg.gift.image };
+        return { kind: 'gift', headline: txt('hGift'), name, sub: `${msg.gift.name} ×${msg.gift.count}${d ? ` · +${fmt(d)} XP` : ''}`, avatar: msg.user?.avatar, image: msg.gift.image };
       }
-      if (msg.type === 'follow') return { kind: 'follow', headline: tpl.words.follow, name, sub: 'mulai mengikuti', avatar: msg.user?.avatar };
-      if (msg.type === 'share') return { kind: 'share', headline: tpl.words.share, name, sub: 'membagikan live ini', avatar: msg.user?.avatar };
+      if (msg.type === 'follow') return { kind: 'follow', headline: txt('hFollow'), name, sub: txt('sFollow'), avatar: msg.user?.avatar };
+      if (msg.type === 'share') return { kind: 'share', headline: txt('hShare'), name, sub: txt('sShare'), avatar: msg.user?.avatar };
       return null;
     }
 
@@ -281,7 +376,16 @@
         burst.append(p);
       }
 
-      card.append(burst, head, body);
+      card.append(burst);
+      // Gambar atau GIF kustom di atas judul alert.
+      if (hasImg('alerts')) {
+        const art = document.createElement('img');
+        art.className = 'g-alert-img';
+        art.src = imgUrl('alerts');
+        art.alt = '';
+        card.append(art);
+      }
+      card.append(head, body);
       return card;
     }
 
@@ -379,8 +483,8 @@
           const move = (ev) => {
             // Shift: tanpa grid, untuk posisi yang lebih halus.
             const g = ev.shiftKey ? 1 : GRID;
-            x = clamp(Math.round((ev.clientX - offX) / g) * g, 0, Math.max(0, 1920 - r.width));
-            y = clamp(Math.round((ev.clientY - offY) / g) * g, 0, Math.max(0, 1080 - r.height));
+            x = clamp(Math.round((ev.clientX - offX) / g) * g, 0, Math.max(0, W - r.width));
+            y = clamp(Math.round((ev.clientY - offY) / g) * g, 0, Math.max(0, H - r.height));
             placeAt(el, x, y);
           };
           const up = () => {

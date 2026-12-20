@@ -550,6 +550,13 @@ a[href], button, summary, select, label[for], [role="button"], [role="tab"], [ro
 @keyframes ga-pulse { 50% { transform: translate(-50%, -50%) scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .ga-head { animation: none; } }
 .gamer-part-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 12px; font-weight: 700; }
+.gamer-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.gamer-color { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 6px 6px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.gamer-img-thumb { width: 96px; height: 54px; border-radius: 10px; border: 1px solid var(--line); background: repeating-conic-gradient(rgba(0, 0, 0, 0.08) 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
+.gamer-img-thumb.has-img { background: var(--thumb) center / contain no-repeat; }
+/* Pratinjau gamer format portrait: kanvas 1080×1920 ditampilkan tegak. */
+.stage.is-portrait { aspect-ratio: 9 / 16; max-width: 360px; margin: 0 auto; }
+.stage.is-portrait iframe { width: 1080px; height: 1920px; }
 .gamer-part-row .btn.primary { background: var(--ink); color: var(--ink-text); border-color: transparent; }
 .stage.is-editable iframe { pointer-events: auto; }
 

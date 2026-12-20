@@ -1267,6 +1267,12 @@
           <div class="text-[11px] opacity-60">Template dipakai: <b id="gamerActiveName">-</b></div>
         </div>
 
+        <div class="glass-strong rounded-[24px] p-5 flex items-center gap-4 flex-wrap">
+          <div class="text-[13px] font-bold">Format</div>
+          <div class="chips js-gamerformat" role="radiogroup" aria-label="Format overlay gamer"></div>
+          <p id="gamerFormatHint" class="hint flex-1 min-w-[220px]"></p>
+        </div>
+
         <div id="gamerGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3" role="radiogroup" aria-label="Template gamer"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1279,8 +1285,8 @@
               <iframe data-frame="gamer" data-demo="1" data-edit="1" title="Pratinjau overlay gamer. Drag setiap bagian untuk memindahkan posisinya"></iframe>
               <span class="stage-label">Gamer</span>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <p class="hint flex-1 min-w-[220px]">Drag bagian yang bergaris putus-putus di pratinjau untuk memindahkan posisinya. Posisi menempel ke kotak 10 px, tahan Shift untuk geser halus. Posisi ikut di semua link OBS, jadi salin ulang link setelah menggeser.</p>
+            <div id="gamerPosRow" class="flex items-center gap-2 flex-wrap">
+              <p class="hint flex-1 min-w-[220px]">Drag bagian yang bergaris putus-putus di pratinjau untuk memindahkan posisinya. Posisi menempel ke kotak 10 px, tahan Shift untuk geser halus. Posisi disimpan terpisah untuk landscape dan portrait, jadi salin ulang link setelah menggeser.</p>
               <button id="gamerPosReset" class="btn ghost small" type="button">Reset posisi</button>
             </div>
             <div class="flex gap-2 flex-wrap">
@@ -1293,7 +1299,7 @@
           </div>
           <div class="glass rounded-[24px] p-5 space-y-3">
             <div class="text-[12px] font-bold">Pakai di OBS</div>
-            <p class="text-[11px] opacity-70">Tambahkan Browser Source 1920×1080 di atas tangkapan game, lalu taruh webcam kamu tepat di dalam bingkai kamera. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</p>
+            <p class="text-[11px] opacity-70">Tambahkan Browser Source dengan ukuran yang tertera di bawah link, di atas tangkapan game, lalu taruh webcam kamu tepat di dalam bingkai kamera. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</p>
             <div data-link="gamer"></div>
           </div>
         </div>
@@ -1328,29 +1334,26 @@
           </div>
 
           <div class="glass rounded-[24px] p-5 space-y-4">
-            <div class="text-[12px] font-bold">Teks &amp; target</div>
-            <div class="field">
-              <label for="gamerTitle" class="field-label">Judul stream</label>
-              <input id="gamerTitle" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="40" placeholder="Push rank malam ini">
-            </div>
-            <div class="field">
-              <label for="gamerGame" class="field-label">Nama game</label>
-              <input id="gamerGame" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="40" placeholder="Nama game yang dimainkan">
-            </div>
-            <div class="field">
-              <label for="gamerName" class="field-label">Nama di bingkai kamera</label>
-              <input id="gamerName" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="24" placeholder="Kosong: pakai username TikTok">
-            </div>
+            <div class="text-[12px] font-bold">Target gift</div>
             <div class="field">
               <label for="gamerGoal" class="field-label">Target diamond per level</label>
               <input id="gamerGoal" type="number" min="10" max="100000" step="10" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none">
             </div>
-            <div class="field">
-              <label for="gamerGoalTitle" class="field-label">Judul bar XP</label>
-              <input id="gamerGoalTitle" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="30" placeholder="GIFT GOAL">
-            </div>
             <p class="hint">Setiap diamond dari gift mengisi bar XP. Saat penuh, level naik dengan animasi besar, lalu bar mulai lagi. Hitungan follow, diamond, dan level mulai dari nol setiap live baru tersambung.</p>
+            <p class="hint">Judul stream, nama game, nama kamera, dan judul bar XP sekarang ada di kartu Kustom per bagian di bawah.</p>
           </div>
+        </div>
+
+        <div class="glass-strong rounded-[24px] p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-[16px] font-bold tracking-tight">Kustom per bagian</h2>
+              <p class="hint mt-1">Atur warna, font, teks, dan gambar setiap bagian sendiri-sendiri. Yang tidak diubah tetap ikut template. Bagian bertanda • sudah dikustom.</p>
+            </div>
+            <button id="gamerStyleReset" class="btn ghost small" type="button">Reset bagian ini</button>
+          </div>
+          <div id="gamerStyleTabs" class="chips" role="tablist" aria-label="Bagian yang diedit"></div>
+          <div id="gamerStyleBody" class="space-y-4"></div>
         </div>
       </main>
     </section>

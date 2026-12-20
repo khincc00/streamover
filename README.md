@@ -231,11 +231,14 @@ Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk to
 
 ## Gamer Studio
 
-Satu overlay 1920×1080 untuk streaming game (`/overlay/gamer.html`). Pasang di OBS di atas tangkapan game, lalu taruh webcam di dalam bingkai kamera.
+Overlay untuk streaming game (`/overlay/gamer.html`). Pasang di OBS di atas tangkapan game, lalu taruh webcam di dalam bingkai kamera.
+
+- **Format:** **Landscape 16:9** (1920×1080) atau **Portrait 9:16** (1080×1920, parameter `fmt=p`). Dipilih paling atas di halaman. Portrait punya tata letak sendiri, dan posisi hasil drag disimpan terpisah untuk tiap format.
 
 - **Template:** Neon Arena, Tactical Ops, Retro Arcade, Battle Royale, dan Fantasy RPG. Tiap template punya bentuk, huruf, animasi, dan kata alert sendiri.
 - **Bagian overlay:** bar status atas (timer live, judul, nama game, penonton, follow, diamond), bingkai kamera, killfeed, alert besar, dan bar XP. Tiap bagian bisa dimatikan.
-- **Mode overlay:** **Satu overlay** (semua bagian di satu link) atau **Terpisah per bagian** (setiap bagian ditambahkan satu per satu dan punya link OBS sendiri, dengan parameter `only=`).
+- **Mode overlay:** **Satu overlay** (semua bagian di satu link seukuran format) atau **Terpisah per bagian** (setiap bagian ditambahkan satu per satu dan punya link OBS sendiri, dengan parameter `only=`). Di mode terpisah, setiap link seukuran bagiannya sendiri, bukan ukuran layout. Ukuran Browser Source yang pas tertulis di bawah tiap link (sudah termasuk jarak tepi 40 px untuk hiasan).
+- **Kustom per bagian:** setiap bagian punya warna sendiri (aksen, aksen 2, teks, latar panel dan kepekatannya), font, pilihan **Polos** (tanpa hiasan template), gambar unggahan (PNG, JPG, WebP, atau GIF, maks 3 MB), dan semua teksnya (judul, label, judul dan teks alert, awalan level). Gambar dipakai sebagai latar bar status, bingkai di atas kamera, latar baris killfeed, gambar di atas judul alert, atau ikon bar XP. Parameter: `<bagian>_acc`, `_acc2`, `_tc`, `_bg`, `_bga`, `_font`, `_plain`, `_img`, dan teks `x_<id>`.
 - **Atur posisi:** drag setiap bagian di pratinjau. Posisi menempel ke kotak 10 px (tahan Shift untuk geser halus) dan ikut di link OBS (`xy_<bagian>=x,y`). Salin ulang link setelah menggeser. **Reset posisi** mengembalikan tata letak template.
 - **Bar XP:** diamond dari gift mengisi bar. Saat target per level tercapai, level naik dengan animasi besar.
 - **Hitungan** follow, diamond, dan level disimpan di browser OBS dan mulai dari nol setiap live baru tersambung.

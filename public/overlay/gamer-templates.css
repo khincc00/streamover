@@ -1,4 +1,4 @@
-/* Overlay Gamer: tata letak 1920×1080 dan 5 template.
+/* Overlay Gamer: tata letak 1920×1080 (atau portrait 1080×1920) dan 5 template.
    Setiap template mengatur warna lewat variabel, lalu menambah bentuk dan animasinya sendiri. */
 
 @property --ang {
@@ -9,8 +9,9 @@
 
 html, body {
   margin: 0;
-  width: 1920px;
-  height: 1080px;
+  /* Landscape 1920×1080, portrait 1080×1920, atau seukuran satu bagian di mode terpisah. Diatur dari skrip. */
+  width: var(--cw, 1920px);
+  height: var(--ch, 1080px);
   overflow: hidden;
   background: transparent;
 }
@@ -293,6 +294,20 @@ body.demo {
 /* ---------- Posisi hasil drag ---------- */
 .g-bar.pos-custom { width: 1840px; }
 .g-xp.pos-custom { transform: none; animation-name: g-fadein; }
+
+/* ---------- Gambar kustom per bagian ---------- */
+.g-cam-frame { display: none; }
+[data-img].g-cam .g-cam-frame {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--part-img) center / 100% 100% no-repeat;
+}
+.g-cam-plate { z-index: 3; }
+.g-xp-icon { width: 40px; height: 40px; object-fit: contain; align-self: center; }
+.g-alert-img { max-width: 380px; max-height: 220px; object-fit: contain; animation: g-float 1.8s ease-in-out infinite; }
 
 /* ---------- Mode atur posisi (hanya di pratinjau panel) ---------- */
 .edit [data-part] {
@@ -722,3 +737,74 @@ body.demo {
 @keyframes rpg-aura { 50% { box-shadow: 0 0 0 4px rgba(26, 15, 7, 0.9), 0 0 0 6px var(--acc), 0 0 70px rgba(139, 92, 246, 0.8); } }
 @keyframes rpg-rise { from { transform: translateY(40px) scale(0.8); opacity: 0; letter-spacing: 0.4em; } }
 @keyframes rpg-unroll { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+
+/* =====================================================================
+   KUSTOM PER BAGIAN: dipasang dari panel, menimpa warna dan hiasan template
+   ===================================================================== */
+[data-cbg].g-bar,
+[data-cbg] .g-feed-row,
+[data-cbg] .g-alert-body,
+[data-cbg] .g-xp-track,
+[data-cbg] .g-cam-plate { background: var(--panel) !important; }
+[data-img].g-bar,
+[data-img] .g-feed-row { background: var(--part-img) center / cover no-repeat, var(--panel) !important; }
+[data-cbg] .g-alert-body,
+[data-ctext] .g-alert-body { color: var(--text) !important; }
+[data-cbg] .g-alert-sub,
+[data-ctext] .g-alert-sub { color: var(--muted) !important; }
+[data-ctext] .g-title,
+[data-ctext] .g-cam-plate { color: var(--text) !important; }
+/* Polos: tanpa garis, bayangan, sudut, dan bentuk dari template. */
+[data-plain].g-bar,
+[data-plain] .g-feed-row,
+[data-plain] .g-alert-body,
+[data-plain] .g-xp-track,
+[data-plain] .g-cam-plate {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  clip-path: none !important;
+}
+[data-plain].g-bar::before,
+[data-plain].g-bar::after,
+[data-plain] .g-alert-body::after,
+[data-plain] .g-cam-c,
+[data-plain].g-cam::before,
+[data-plain].g-cam::after { display: none !important; }
+[data-plain].g-cam { border: 0 !important; box-shadow: none !important; }
+
+/* =====================================================================
+   FORMAT PORTRAIT 1080×1920
+   ===================================================================== */
+.fmt-p .g-bar {
+  left: 40px;
+  right: 40px;
+  top: 40px;
+  height: 128px;
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 10px;
+  column-gap: 24px;
+  padding: 0 24px;
+}
+.fmt-p .g-titles { order: 3; flex: 1 1 100%; }
+.fmt-p .g-stats { margin-left: auto; gap: 24px; }
+.fmt-p .g-bar.pos-custom { width: 1000px; }
+.fmt-p .g[data-cam='tl'] .g-cam,
+.fmt-p .g[data-cam='tr'] .g-cam { top: 210px; }
+.fmt-p .g[data-cam='bl'] .g-cam,
+.fmt-p .g[data-cam='br'] .g-cam { bottom: 170px; }
+.fmt-p .g.no-stats[data-cam^='t'] .g-cam { top: 40px; }
+.fmt-p .g.no-xp[data-cam^='b'] .g-cam { bottom: 40px; }
+.fmt-p .g-feed { top: 210px; }
+.fmt-p .g.no-stats .g-feed { top: 40px; }
+.fmt-p .g[data-cam='tr'] .g-feed { top: auto; bottom: 170px; }
+.fmt-p .g[data-cam='tr'].no-xp .g-feed { bottom: 40px; }
+.fmt-p .g-alert-stage { left: 40px; width: 1000px; top: 760px; }
+/* Judul alert template dibuat untuk lebar 1920, jadi diperkecil supaya muat di layar tegak. */
+.fmt-p .g-alert { zoom: 0.72; }
+.fmt-p .g-xp { width: 960px; bottom: 40px; }
+
+/* Mode terpisah: setiap bagian ditaruh di pojok kanvasnya sendiri tanpa animasi geser dari luar layar. */
+.solo .g-bar, .solo .g-xp { animation-name: g-fadein; }
+.solo .g-xp { transform: none; }

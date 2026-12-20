@@ -7,7 +7,10 @@ import { NOWPLAYING_TEMPLATES, DEFAULT_NOWPLAYING_TEMPLATE, isNowPlayingTemplate
 import { DEFAULT_PERSPECTIVE, PERSPECTIVE_LIMITS } from '/shared/perspective.js';
 import { applyOverlayBg } from '/shared/overlayBg.js';
 import { GLOBAL_THEMES } from '/shared/themes.js';
-import { GAMER_TEMPLATES, DEFAULT_GAMER_TEMPLATE, isGamerTemplate, GAMER_CAM_POSITIONS, isGamerCamPosition } from '/shared/gamerTemplates.js';
+import {
+  GAMER_TEMPLATES, DEFAULT_GAMER_TEMPLATE, isGamerTemplate, GAMER_CAM_POSITIONS, isGamerCamPosition,
+  GAMER_FORMATS, gamerFormat, GAMER_FONTS, GAMER_TEXT_FIELDS, GAMER_IMAGE_ROLES, gamerSoloCanvas,
+} from '/shared/gamerTemplates.js';
 import { NOTIFY_SOUNDS, NOTIFY_VOLUME, isNotifySound, playNotify } from '/shared/notifySound.js';
 import { RUNNING_ANIMATIONS, DEFAULT_RUNNING_ANIMATION, isRunningAnimation, RUNNING_DIRECTIONS, DEFAULT_RUNNING_DIRECTION, isRunningDirection, RUNNING_SPEED, isRunningTicker, RUNNING_ORIENTATIONS, DEFAULT_RUNNING_ORIENTATION, isRunningOrientation, RUNNING_DIRECTION_LABELS_V } from '/shared/runningTextTemplates.js';
 import { isNpStyle, renderNpStyle, layoutNpStyle } from '/shared/npStyles.js';
@@ -208,35 +211,67 @@ const GAMER_MODES = [
   { id: 'split', label: 'Terpisah per bagian' },
 ];
 const GAMER_DEFAULTS = {
-  mode: 'single', pos: {},
-  tpl: DEFAULT_GAMER_TEMPLATE, cam: 'bl', camw: 480, title: '', game: '', name: '', goal: 1000, goalTitle: '',
+  mode: 'single', format: 'landscape', pos: { landscape: {}, portrait: {} },
+  tpl: DEFAULT_GAMER_TEMPLATE, cam: 'bl', camw: 480, goal: 1000,
   duration: 5, feedChat: false, accent: '', parts: { stats: true, cam: true, feed: true, alerts: true, xp: true },
+  texts: {}, style: {},
 };
+// Gaya kustom satu bagian. '' berarti ikut template. img: versi gambar unggahan (0 = tanpa gambar).
+const GAMER_STYLE_DEFAULTS = { acc: '', acc2: '', text: '', bg: '', bga: 80, font: '', plain: false, img: 0 };
+const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
 
 function normalizeGamer(saved = {}) {
   const g = { ...GAMER_DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) };
   const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
   const parts = {};
   for (const part of GAMER_PARTS) parts[part.id] = g.parts?.[part.id] !== false;
-  // Posisi hasil drag di pratinjau: { feed: { x, y } }. Bagian tanpa posisi memakai tata letak template.
+  const format = gamerFormat(g.format).id;
+  // Posisi hasil drag di pratinjau, terpisah untuk setiap format: { landscape: { feed: { x, y } }, portrait: {} }.
+  // Bagian tanpa posisi memakai tata letak template. Data lama ({ feed: { x, y } }) dianggap landscape.
+  const oldFlat = g.pos && !g.pos.landscape && !g.pos.portrait;
   const pos = {};
-  for (const part of GAMER_PARTS) {
-    const p = g.pos?.[part.id];
-    if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
-      pos[part.id] = { x: clampTo(Math.round(Number(p.x)), { min: 0, max: 1920 }), y: clampTo(Math.round(Number(p.y)), { min: 0, max: 1080 }) };
+  for (const f of GAMER_FORMATS) {
+    pos[f.id] = {};
+    const src = oldFlat ? (f.id === 'landscape' ? g.pos : {}) : g.pos?.[f.id];
+    for (const part of GAMER_PARTS) {
+      const p = src?.[part.id];
+      if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
+        pos[f.id][part.id] = { x: clampTo(Math.round(Number(p.x)), { min: 0, max: f.w }), y: clampTo(Math.round(Number(p.y)), { min: 0, max: f.h }) };
+      }
     }
+  }
+  // Teks kustom. Pengaturan lama menyimpan title, game, name, dan goalTitle langsung di g.
+  const texts = {};
+  for (const fields of Object.values(GAMER_TEXT_FIELDS)) {
+    for (const f of fields) {
+      const v = text(g.texts?.[f.id] ?? g[f.id], f.max).trim();
+      if (v) texts[f.id] = v;
+    }
+  }
+  const style = {};
+  for (const part of GAMER_PARTS) {
+    const st = { ...GAMER_STYLE_DEFAULTS, ...(g.style?.[part.id] || {}) };
+    style[part.id] = {
+      acc: isHex(st.acc) ? st.acc : '',
+      acc2: isHex(st.acc2) ? st.acc2 : '',
+      text: isHex(st.text) ? st.text : '',
+      bg: isHex(st.bg) ? st.bg : '',
+      bga: clampTo(Math.round(Number(st.bga)), { min: 0, max: 100 }) || 0,
+      font: GAMER_FONTS.some((f) => f.id === st.font) ? st.font : '',
+      plain: Boolean(st.plain),
+      img: Number(st.img) > 0 ? Number(st.img) : 0,
+    };
   }
   return {
     mode: GAMER_MODES.some((m) => m.id === g.mode) ? g.mode : 'single',
+    format,
     pos,
+    texts,
+    style,
     tpl: isGamerTemplate(g.tpl) ? g.tpl : GAMER_DEFAULTS.tpl,
     cam: isGamerCamPosition(g.cam) ? g.cam : GAMER_DEFAULTS.cam,
     camw: clampTo(Math.round(Number(g.camw)) || 480, { min: 280, max: 800 }),
-    title: text(g.title, 40),
-    game: text(g.game, 40),
-    name: text(g.name, 24),
     goal: clampTo(Math.round(Number(g.goal)) || 1000, { min: 10, max: 100000 }),
-    goalTitle: text(g.goalTitle, 30),
     duration: clampTo(Math.round(Number(g.duration)) || 5, { min: 2, max: 15 }),
     feedChat: Boolean(g.feedChat),
     accent: /^#[0-9a-f]{6}$/i.test(g.accent) ? g.accent : '',
@@ -558,16 +593,26 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('camw', g.camw);
     params.set('goal', g.goal);
     params.set('duration', g.duration * 1000);
-    if (g.title) params.set('title', g.title);
-    if (g.game) params.set('game', g.game);
-    if (g.name) params.set('name', g.name);
-    if (g.goalTitle) params.set('goaltitle', g.goalTitle);
+    if (g.format === 'portrait') params.set('fmt', 'p');
     if (g.feedChat) params.set('feedchat', '1');
     if (g.accent) params.set('accent', g.accent.slice(1));
+    for (const [id, value] of Object.entries(g.texts)) params.set(`x_${id}`, value);
     for (const part of GAMER_PARTS) {
       if (!g.parts[part.id]) params.set(part.id, '0');
-      const p = g.pos[part.id];
-      if (p) params.set(`xy_${part.id}`, `${p.x},${p.y}`);
+      const p = g.pos[g.format][part.id];
+      // Mode terpisah: setiap link seukuran bagiannya, jadi posisi dari layout tidak dipakai.
+      if (p && g.mode !== 'split') params.set(`xy_${part.id}`, `${p.x},${p.y}`);
+      const st = g.style[part.id];
+      if (st.acc) params.set(`${part.id}_acc`, st.acc.slice(1));
+      if (st.acc2) params.set(`${part.id}_acc2`, st.acc2.slice(1));
+      if (st.text) params.set(`${part.id}_tc`, st.text.slice(1));
+      if (st.bg) {
+        params.set(`${part.id}_bg`, st.bg.slice(1));
+        params.set(`${part.id}_bga`, st.bga);
+      }
+      if (st.font) params.set(`${part.id}_font`, st.font);
+      if (st.plain) params.set(`${part.id}_plain`, '1');
+      if (st.img) params.set(`${part.id}_img`, st.img);
     }
     // Mode terpisah: link ini hanya menampilkan satu bagian.
     if (item?.part) params.set('only', item.part);
@@ -1512,6 +1557,17 @@ function renderLinks() {
       code.textContent = url;
 
       card.append(top, code);
+      // Gamer Studio: ukuran Browser Source yang pas. Mode terpisah memakai ukuran bagian, bukan ukuran layout.
+      if (key === 'gamer') {
+        const g = settings.gamer;
+        const size = item?.part
+          ? gamerSoloCanvas(item.part, { format: g.format, camw: g.camw, alertImg: Boolean(g.style.alerts.img) })
+          : gamerFormat(g.format);
+        const hint = document.createElement('p');
+        hint.className = 'hint';
+        hint.textContent = `Ukuran Browser Source: ${size.w} × ${size.h}`;
+        card.append(hint);
+      }
       wrap.append(card);
     }
   }
@@ -1538,7 +1594,7 @@ function refreshPreviewSoon() {
 // The overlays are sized for 1920×1080, so each preview scales that canvas to fit its card.
 function fitStages() {
   for (const stage of document.querySelectorAll('.stage')) {
-    stage.style.setProperty('--scale', stage.clientWidth / PREVIEW_WIDTH);
+    stage.style.setProperty('--scale', stage.clientWidth / (Number(stage.dataset.canvasW) || PREVIEW_WIDTH));
   }
 }
 
@@ -2469,48 +2525,64 @@ function renderGamerTemplates() {
   }
 }
 
+// Bagian yang sedang diedit di kartu Kustom per bagian. Tidak disimpan.
+let gamerEditPart = 'stats';
+
 function renderGamerControls() {
   const g = settings.gamer;
   renderGamerTemplates();
-  const camWrap = document.querySelector('.js-gamercam');
-  camWrap.replaceChildren();
-  for (const pos of GAMER_CAM_POSITIONS) {
-    const chip = document.createElement('button');
-    chip.className = 'chip';
-    chip.type = 'button';
-    chip.setAttribute('role', 'radio');
-    chip.setAttribute('aria-checked', String(g.cam === pos.id));
-    chip.textContent = pos.label;
-    chip.addEventListener('click', () => {
-      settings.gamer.cam = pos.id;
-      // Memilih sudut membuang posisi drag kamera, supaya kamera pindah ke sudut itu.
-      delete settings.gamer.pos.cam;
-      renderGamerControls();
-      changedGamer();
-    });
-    camWrap.append(chip);
-  }
-  const modeWrap = document.querySelector('.js-gamermode');
-  modeWrap.replaceChildren();
-  for (const mode of GAMER_MODES) {
-    const chip = document.createElement('button');
-    chip.className = 'chip';
-    chip.type = 'button';
-    chip.setAttribute('role', 'radio');
-    chip.setAttribute('aria-checked', String(g.mode === mode.id));
-    chip.textContent = mode.label;
-    chip.addEventListener('click', () => {
-      settings.gamer.mode = mode.id;
-      renderGamerControls();
-      changedGamer();
-    });
-    modeWrap.append(chip);
-  }
+  const chips = (selector, items, current, pick) => {
+    const wrap = document.querySelector(selector);
+    wrap.replaceChildren();
+    for (const it of items) {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.type = 'button';
+      chip.setAttribute('role', 'radio');
+      chip.setAttribute('aria-checked', String(current === it.id));
+      chip.textContent = it.label;
+      chip.addEventListener('click', () => pick(it.id));
+      wrap.append(chip);
+    }
+  };
+  chips('.js-gamerformat', GAMER_FORMATS, g.format, (id) => {
+    settings.gamer.format = id;
+    renderGamerControls();
+    changedGamer();
+  });
+  const fmt = gamerFormat(g.format);
+  $('gamerFormatHint').textContent = g.mode === 'split'
+    ? `Format ${fmt.label} dipakai untuk tata letak di pratinjau. Di mode terpisah, setiap link seukuran bagiannya sendiri.`
+    : `Kanvas ${fmt.w} × ${fmt.h}. Buat Browser Source di OBS dengan ukuran ini.`;
+  // Pratinjau mengikuti format: portrait ditampilkan tegak.
+  const stage = document.querySelector('[data-frame="gamer"]').closest('.stage');
+  stage.classList.toggle('is-portrait', g.format === 'portrait');
+  stage.dataset.canvasW = fmt.w;
+  fitStages();
+
+  chips('.js-gamercam', GAMER_CAM_POSITIONS, g.cam, (id) => {
+    settings.gamer.cam = id;
+    // Memilih sudut membuang posisi drag kamera, supaya kamera pindah ke sudut itu.
+    delete settings.gamer.pos[settings.gamer.format].cam;
+    renderGamerControls();
+    changedGamer();
+  });
+  chips('.js-gamermode', GAMER_MODES, g.mode, (id) => {
+    settings.gamer.mode = id;
+    renderGamerControls();
+    changedGamer();
+  });
   const split = g.mode === 'split';
   $('gamerModeHint').textContent = split
-    ? 'Setiap bagian punya link OBS sendiri, jadi bisa dipasang dan diatur satu per satu di OBS. Tambahkan bagian yang kamu perlukan saja.'
-    : 'Semua bagian ada di satu link OBS. Bagian yang tidak dicentang tidak tampil.';
+    ? 'Setiap bagian punya link OBS sendiri yang ukurannya pas dengan bagian itu saja (bukan ukuran layout), jadi bisa dipasang, digeser, dan diubah ukurannya satu per satu di OBS.'
+    : 'Semua bagian ada di satu link OBS seukuran layout. Bagian yang tidak dicentang tidak tampil.';
   $('gamerPartsTitle').textContent = split ? 'Tambah bagian (satu link per bagian)' : 'Bagian overlay';
+  // Drag posisi hanya berarti untuk satu overlay. Di mode terpisah posisi diatur di OBS.
+  const frame = document.querySelector('[data-frame="gamer"]');
+  if (split) delete frame.dataset.edit;
+  else frame.dataset.edit = '1';
+  stage.classList.toggle('is-editable', !split);
+  $('gamerPosRow').hidden = split;
   const partsWrap = $('gamerParts');
   partsWrap.replaceChildren();
   for (const part of GAMER_PARTS) {
@@ -2548,15 +2620,11 @@ function renderGamerControls() {
       partsWrap.append(label);
     }
   }
-  $('gamerPosReset').disabled = !Object.keys(g.pos).length;
+  $('gamerPosReset').disabled = !Object.keys(g.pos[g.format]).length;
   $('gamerCamW').value = g.camw;
   $('gamerCamWOut').textContent = `${g.camw}px`;
   $('gamerCamW').disabled = g.cam === 'off';
-  $('gamerTitle').value = g.title;
-  $('gamerGame').value = g.game;
-  $('gamerName').value = g.name;
   $('gamerGoal').value = g.goal;
-  $('gamerGoalTitle').value = g.goalTitle;
   $('gamerDuration').value = g.duration;
   $('gamerDurationOut').textContent = `${g.duration} detik`;
   $('gamerFeedChat').checked = g.feedChat;
@@ -2564,6 +2632,257 @@ function renderGamerControls() {
   $('gamerAccent').value = g.accent || tpl.colors[0];
   $('gamerAccentAuto').disabled = !g.accent;
   $('gamerActiveName').textContent = tpl.label;
+  renderGamerStyleEditor();
+}
+
+// Warna bawaan template untuk isian warna yang belum dikustom.
+function gamerTemplateColor(key) {
+  const tpl = GAMER_TEMPLATES.find((t) => t.id === settings.gamer.tpl);
+  if (key === 'acc') return settings.gamer.accent || tpl.colors[0];
+  if (key === 'acc2') return tpl.colors[1];
+  if (key === 'bg') return tpl.colors[2];
+  return tpl.id === 'rpg' ? '#f6ead0' : '#ffffff';
+}
+
+// Kartu Kustom per bagian: warna, font, teks, dan gambar untuk satu bagian.
+// Dibuat ulang hanya saat bagian atau template berganti, supaya fokus di kolom teks tidak hilang saat mengetik.
+function renderGamerStyleEditor() {
+  const g = settings.gamer;
+  const partId = gamerEditPart;
+  const st = g.style[partId];
+  const part = GAMER_PARTS.find((p) => p.id === partId);
+  const tpl = GAMER_TEMPLATES.find((t) => t.id === g.tpl);
+
+  const tabs = $('gamerStyleTabs');
+  tabs.replaceChildren();
+  for (const p of GAMER_PARTS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.setAttribute('role', 'tab');
+    chip.setAttribute('aria-selected', String(p.id === partId));
+    chip.setAttribute('aria-checked', String(p.id === partId));
+    const custom = gamerPartCustomized(p.id);
+    chip.textContent = custom ? `${p.label} •` : p.label;
+    chip.addEventListener('click', () => {
+      gamerEditPart = p.id;
+      renderGamerStyleEditor();
+    });
+    tabs.append(chip);
+  }
+
+  const body = $('gamerStyleBody');
+  body.replaceChildren();
+  const changed = () => {
+    changedGamer();
+    $('gamerStyleReset').disabled = !gamerPartCustomized(partId);
+    const tab = tabs.querySelector('[aria-selected="true"]');
+    if (tab) tab.textContent = gamerPartCustomized(partId) ? `${part.label} •` : part.label;
+  };
+
+  // Warna
+  const colorsTitle = document.createElement('div');
+  colorsTitle.className = 'field-label';
+  colorsTitle.textContent = 'Warna';
+  const colors = document.createElement('div');
+  colors.className = 'gamer-colors';
+  const COLOR_FIELDS = [
+    { key: 'acc', label: 'Aksen' },
+    { key: 'acc2', label: 'Aksen 2' },
+    { key: 'text', label: 'Teks' },
+    { key: 'bg', label: 'Latar panel' },
+  ];
+  for (const f of COLOR_FIELDS) {
+    const cell = document.createElement('div');
+    cell.className = 'gamer-color';
+    const label = document.createElement('label');
+    label.className = 'color';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = st[f.key] || gamerTemplateColor(f.key);
+    label.append(`${f.label} `, input);
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'btn ghost small';
+    reset.textContent = 'Template';
+    reset.title = `Pakai warna ${f.label.toLowerCase()} dari template`;
+    reset.disabled = !st[f.key];
+    input.addEventListener('input', () => {
+      st[f.key] = input.value;
+      reset.disabled = false;
+      if (f.key === 'bg') alphaWrap.hidden = false;
+      changed();
+    });
+    reset.addEventListener('click', () => {
+      st[f.key] = '';
+      input.value = gamerTemplateColor(f.key);
+      reset.disabled = true;
+      if (f.key === 'bg') alphaWrap.hidden = true;
+      changed();
+    });
+    cell.append(label, reset);
+    colors.append(cell);
+  }
+  const alphaWrap = document.createElement('div');
+  alphaWrap.className = 'field';
+  alphaWrap.hidden = !st.bg;
+  const alphaHead = document.createElement('div');
+  alphaHead.className = 'field-head';
+  const alphaLabel = document.createElement('label');
+  alphaLabel.htmlFor = 'gamerStyleAlpha';
+  alphaLabel.textContent = 'Kepekatan latar';
+  const alphaOut = document.createElement('output');
+  alphaOut.textContent = `${st.bga}%`;
+  alphaHead.append(alphaLabel, alphaOut);
+  const alpha = document.createElement('input');
+  alpha.type = 'range';
+  alpha.id = 'gamerStyleAlpha';
+  alpha.min = '0';
+  alpha.max = '100';
+  alpha.step = '5';
+  alpha.value = st.bga;
+  alpha.addEventListener('input', () => {
+    st.bga = Number(alpha.value);
+    alphaOut.textContent = `${st.bga}%`;
+    changed();
+  });
+  alphaWrap.append(alphaHead, alpha);
+
+  // Font dan hiasan
+  const fontField = document.createElement('div');
+  fontField.className = 'field';
+  const fontLabel = document.createElement('label');
+  fontLabel.className = 'field-label';
+  fontLabel.htmlFor = 'gamerStyleFont';
+  fontLabel.textContent = 'Font';
+  const font = document.createElement('select');
+  font.id = 'gamerStyleFont';
+  font.className = 'w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none';
+  for (const f of GAMER_FONTS) {
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    opt.textContent = f.id ? f.label : `${f.label} (${tpl.label})`;
+    opt.selected = st.font === f.id;
+    font.append(opt);
+  }
+  font.addEventListener('change', () => {
+    st.font = font.value;
+    changed();
+  });
+  fontField.append(fontLabel, font);
+
+  const plainLabel = document.createElement('label');
+  plainLabel.className = 'check';
+  const plain = document.createElement('input');
+  plain.type = 'checkbox';
+  plain.checked = st.plain;
+  plain.addEventListener('change', () => {
+    st.plain = plain.checked;
+    changed();
+  });
+  plainLabel.append(plain, ' Polos: tanpa garis, sudut, dan bayangan dari template');
+
+  // Gambar
+  const imgField = document.createElement('div');
+  imgField.className = 'field';
+  const imgTitle = document.createElement('div');
+  imgTitle.className = 'field-label';
+  imgTitle.textContent = 'Gambar';
+  const imgRow = document.createElement('div');
+  imgRow.className = 'flex items-center gap-2 flex-wrap';
+  const thumb = document.createElement('div');
+  thumb.className = 'gamer-img-thumb';
+  if (st.img) {
+    thumb.classList.add('has-img');
+    thumb.style.setProperty('--thumb', `url("/api/overlay-bg/gamer-${partId}?v=${st.img}")`);
+  }
+  const upload = document.createElement('label');
+  upload.className = 'btn small';
+  upload.textContent = st.img ? 'Ganti' : 'Unggah';
+  const file = document.createElement('input');
+  file.type = 'file';
+  file.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  file.hidden = true;
+  upload.append(file);
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'btn ghost small';
+  remove.textContent = 'Hapus';
+  remove.disabled = !st.img;
+  file.addEventListener('change', async (event) => {
+    const picked = event.target.files?.[0];
+    event.target.value = '';
+    if (!picked) return;
+    if (picked.size > OVERLAY_BG_MAX_BYTES) return toast('Gambar terlalu besar, maksimal 3 MB');
+    try {
+      await soundRequest(`/api/overlay-bg/gamer-${partId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': picked.type || 'application/octet-stream' },
+        body: picked,
+      });
+      // Versi baru membuat overlay memuat gambar baru.
+      st.img = Date.now();
+      changedGamer();
+      renderGamerStyleEditor();
+      toast('Gambar diunggah');
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  remove.addEventListener('click', async () => {
+    try {
+      await soundRequest(`/api/overlay-bg/gamer-${partId}`, { method: 'DELETE' });
+      st.img = 0;
+      changedGamer();
+      renderGamerStyleEditor();
+      toast('Gambar dihapus');
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  imgRow.append(thumb, upload, remove);
+  const imgHint = document.createElement('p');
+  imgHint.className = 'hint';
+  imgHint.textContent = `${GAMER_IMAGE_ROLES[partId]}. PNG, JPG, WebP, atau GIF, maksimal 3 MB.`;
+  imgField.append(imgTitle, imgRow, imgHint);
+
+  // Teks
+  const textsTitle = document.createElement('div');
+  textsTitle.className = 'field-label';
+  textsTitle.textContent = 'Teks';
+  const texts = document.createElement('div');
+  texts.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  for (const f of GAMER_TEXT_FIELDS[partId]) {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    label.className = 'field-label';
+    label.htmlFor = `gamerText_${f.id}`;
+    label.textContent = f.label;
+    const input = document.createElement('input');
+    input.id = `gamerText_${f.id}`;
+    input.className = 'w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none';
+    input.maxLength = f.max;
+    input.value = g.texts[f.id] || '';
+    input.placeholder = f.ph || (f.def === null ? tpl.words[f.word] : f.def);
+    input.addEventListener('input', () => {
+      const v = input.value.trim().slice(0, f.max);
+      if (v) g.texts[f.id] = v;
+      else delete g.texts[f.id];
+      changed();
+    });
+    field.append(label, input);
+    texts.append(field);
+  }
+
+  body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle, texts);
+  $('gamerStyleReset').disabled = !gamerPartCustomized(partId);
+}
+
+function gamerPartCustomized(partId) {
+  const st = settings.gamer.style[partId];
+  const custom = st.acc || st.acc2 || st.text || st.bg || st.font || st.plain || st.img;
+  return Boolean(custom || GAMER_TEXT_FIELDS[partId].some((f) => settings.gamer.texts[f.id]));
 }
 
 function changedGamer() {
@@ -2583,10 +2902,6 @@ function bindGamer() {
   };
   onInput('gamerCamW', 'camw', Number, 'gamerCamWOut', (v) => `${v}px`);
   onInput('gamerDuration', 'duration', Number, 'gamerDurationOut', (v) => `${v} detik`);
-  onInput('gamerTitle', 'title', (v) => v.trim().slice(0, 40), null);
-  onInput('gamerGame', 'game', (v) => v.trim().slice(0, 40), null);
-  onInput('gamerName', 'name', (v) => v.trim().slice(0, 24), null);
-  onInput('gamerGoalTitle', 'goalTitle', (v) => v.trim().slice(0, 30), null);
   onInput('gamerAccent', 'accent', (v) => v, null);
   $('gamerAccent').addEventListener('input', () => { $('gamerAccentAuto').disabled = false; });
   // Target gift disimpan saat kolom selesai diisi, supaya angka setengah jadi tidak langsung dipakai.
@@ -2603,6 +2918,23 @@ function bindGamer() {
     settings.gamer.accent = '';
     renderGamerControls();
     changedGamer();
+  });
+  // Reset kustom satu bagian. Gambar yang sudah diunggah ikut dihapus dari server.
+  $('gamerStyleReset').addEventListener('click', async () => {
+    const partId = gamerEditPart;
+    const st = settings.gamer.style[partId];
+    if (st.img) {
+      try {
+        await soundRequest(`/api/overlay-bg/gamer-${partId}`, { method: 'DELETE' });
+      } catch (err) {
+        return toast(err.message);
+      }
+    }
+    settings.gamer.style[partId] = { ...GAMER_STYLE_DEFAULTS };
+    for (const f of GAMER_TEXT_FIELDS[partId]) delete settings.gamer.texts[f.id];
+    renderGamerStyleEditor();
+    changedGamer();
+    toast('Bagian ini kembali ke template');
   });
   // Chat hanya tampil di overlay gamer kalau "Tampilkan chat di killfeed" aktif. Kalau masih mati, tombol tes
   // menyalakannya dulu dan menunggu pratinjau tersambung lagi, supaya chat tes benar-benar terlihat.
@@ -2634,7 +2966,7 @@ function bindGamer() {
     }
   });
   $('gamerPosReset').addEventListener('click', () => {
-    settings.gamer.pos = {};
+    settings.gamer.pos[settings.gamer.format] = {};
     renderGamerControls();
     changedGamer();
     toast('Posisi kembali ke tata letak template');
@@ -2647,7 +2979,8 @@ function bindGamer() {
     const x = Number(data.x);
     const y = Number(data.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-    settings.gamer.pos[data.part] = { x: clampTo(Math.round(x), { min: 0, max: 1920 }), y: clampTo(Math.round(y), { min: 0, max: 1080 }) };
+    const fmt = gamerFormat(settings.gamer.format);
+    settings.gamer.pos[fmt.id][data.part] = { x: clampTo(Math.round(x), { min: 0, max: fmt.w }), y: clampTo(Math.round(y), { min: 0, max: fmt.h }) };
     $('gamerPosReset').disabled = false;
     saveSettings();
     renderLinks();
