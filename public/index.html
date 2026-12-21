@@ -35,6 +35,7 @@
         <a href="#/soundboard" data-nav="soundboard" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Soundboard</a>
         <a href="#/caption" data-nav="caption" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Auto Caption</a>
         <a href="#/board" data-nav="board" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Papan Skor</a>
+        <a href="#/streamers" data-nav="streamers" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Streamer<span id="streamersLiveBadge" class="live-badge ml-auto" hidden></span></a>
         <a href="#/gamer" data-nav="gamer" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Gamer Studio<span class="ml-auto text-[10px] bg-black/10 px-1.5 py-0.5 rounded-full">5</span></a>
         <a href="#/settings" data-nav="settings" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Settings</a>
       </nav>
@@ -84,6 +85,7 @@
         <a href="#/soundboard" data-nav="soundboard" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">soundboard</a>
         <a href="#/caption" data-nav="caption" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">caption</a>
         <a href="#/board" data-nav="board" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">papan skor</a>
+        <a href="#/streamers" data-nav="streamers" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">streamer</a>
         <a href="#/gamer" data-nav="gamer" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">gamer</a>
         <a href="#/settings" data-nav="settings" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">settings</a>
       </div>
@@ -1251,6 +1253,33 @@
               <button id="boardTest" class="h-9 px-4 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Kirim contoh ke overlay</button>
             </div>
             <p class="hint">Skor dihitung sejak live dimulai, dan mulai dari nol setiap kali live baru tersambung. Pratinjau di atas selalu menampilkan contoh. Tombol contoh hanya mengirim data ke overlay, tidak mengubah skor asli.</p>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ STREAMER ============ -->
+    <section data-view="streamers" class="min-w-0" hidden>
+      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+        <div class="space-y-5">
+          <div class="flex items-end justify-between gap-3 flex-wrap">
+            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Streamer</h1>
+            <div id="streamersSummary" class="text-[11px] opacity-60" aria-live="polite"></div>
+          </div>
+
+          <div class="glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-[16px] font-bold tracking-tight">Sedang live</h2>
+              <button id="streamersRefresh" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Muat ulang</button>
+            </div>
+            <div id="streamersLive" class="streamer-grid"></div>
+            <p id="streamersLiveEmpty" class="hint" hidden>Belum ada yang live saat ini.</p>
+          </div>
+
+          <div class="glass rounded-[24px] p-5 space-y-3">
+            <h2 class="text-[16px] font-bold tracking-tight">Semua yang sudah daftar</h2>
+            <p class="hint">Status live terbaca saat streamer menghubungkan live TikTok-nya di panel Streamover. Daftar diperbarui otomatis tiap 20 detik.</p>
+            <ul id="streamersAll" class="divide-y divide-black/5 dark:divide-white/10"></ul>
           </div>
         </div>
       </main>

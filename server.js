@@ -449,6 +449,38 @@ app.post('/api/connect', async (req, res) => {
   }
 });
 
+// ---- Daftar streamer: semua akun yang terdaftar, dan siapa yang sedang live ----
+
+const TIKTOK_USERNAME = /^[A-Za-z0-9._]{2,24}$/;
+
+// The TikTok username an account last typed in its panel, from its saved settings.
+function savedTikTokUsername(userId) {
+  try {
+    const file = path.join(here, 'data', 'users', userId, 'settings.json');
+    const name = String(JSON.parse(fs.readFileSync(file, 'utf8')).username || '').trim().replace(/^@/, '');
+    return TIKTOK_USERNAME.test(name) ? name : '';
+  } catch {
+    return '';
+  }
+}
+
+// Live means the account's panel is connected to a TikTok live right now.
+// Accounts that haven't been loaded since the server started have no connection.
+app.get('/api/streamers', (req, res) => {
+  const list = store.users.map((user) => {
+    const status = contexts.get(user.id)?.live.status();
+    const live = status?.state === 'connected';
+    return {
+      name: user.username,
+      tiktok: (live && status.username) || savedTikTokUsername(user.id),
+      live,
+      me: user.id === req.user.id,
+    };
+  });
+  list.sort((a, b) => (b.live - a.live) || a.name.localeCompare(b.name));
+  res.json({ streamers: list });
+});
+
 app.post('/api/disconnect', async (req, res) => {
   await req.ctx.live.stop();
   res.json(req.ctx.live.status());

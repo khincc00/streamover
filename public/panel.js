@@ -43,7 +43,7 @@ const OVERLAYS = {
 };
 
 // Halaman sesuai menu sidebar: Dashboard, Template Studio, Spotify Studio, YT Music Studio, Alert, Running text, Overlay Lab, Settings.
-const VIEW_NAMES = ['home', 'musik', 'ytmusic', 'running', 'soundboard', 'caption', 'board', 'gamer', 'settings'];
+const VIEW_NAMES = ['home', 'musik', 'ytmusic', 'running', 'soundboard', 'caption', 'board', 'streamers', 'gamer', 'settings'];
 // Template chat, alert, dan Overlay Lab ada di satu halaman dengan tab. Link lama (#/chat, #/alert, #/lab) tetap membuka tab yang sama.
 const STUDIO_TABS = { studio: 'chat', chat: 'chat', alert: 'alert', lab: 'lab' };
 
@@ -772,6 +772,7 @@ function route() {
   refreshPreview();
   updateDock();
   if (view === 'soundboard') loadSoundboard().catch((err) => toast(err.message));
+  if (view === 'streamers') loadStreamers();
 }
 
 // ---- Status ----
@@ -2347,6 +2348,105 @@ function bindLyricsPicker() {
   });
   $('lyricsAuto').addEventListener('click', () => chooseLyrics(null));
   renderLyricsNow();
+}
+
+// ---- Streamer: semua akun yang sudah daftar, dan link langsung ke yang sedang live ----
+
+const STREAMERS_POLL_MS = 20000;
+
+function tiktokUrl(name, live) {
+  const handle = encodeURIComponent(name);
+  return live ? `https://www.tiktok.com/@${handle}/live` : `https://www.tiktok.com/@${handle}`;
+}
+
+function streamerAvatar(person) {
+  const el = document.createElement('div');
+  el.className = 'streamer-avatar';
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = (person.tiktok || person.name).charAt(0);
+  return el;
+}
+
+function streamerNames(person) {
+  const box = document.createElement('div');
+  box.className = 'flex-1 min-w-0';
+  const title = document.createElement('div');
+  title.className = 'text-[13px] font-bold truncate';
+  title.textContent = person.tiktok ? `@${person.tiktok}` : person.name;
+  if (person.me) title.textContent += ' (kamu)';
+  const sub = document.createElement('div');
+  sub.className = 'text-[11px] opacity-60 truncate';
+  sub.textContent = person.tiktok ? `Akun Streamover: ${person.name}` : 'Belum mengisi username TikTok';
+  box.append(title, sub);
+  return box;
+}
+
+function liveCard(person) {
+  const card = document.createElement('div');
+  card.className = 'streamer-card';
+  const watch = document.createElement('a');
+  watch.className = 'watch-btn';
+  watch.href = tiktokUrl(person.tiktok, true);
+  watch.target = '_blank';
+  watch.rel = 'noopener noreferrer';
+  watch.textContent = 'Tonton live';
+  watch.setAttribute('aria-label', `Tonton live @${person.tiktok} di TikTok`);
+  card.append(streamerAvatar(person), streamerNames(person), watch);
+  return card;
+}
+
+function streamerRow(person) {
+  const row = document.createElement('li');
+  row.className = 'flex items-center gap-3 py-3';
+  const side = document.createElement('div');
+  side.className = 'flex items-center gap-3 shrink-0';
+  const pill = document.createElement('span');
+  pill.className = person.live ? 'live-pill' : 'offline-pill';
+  pill.textContent = person.live ? 'LIVE' : 'Offline';
+  side.append(pill);
+  if (person.tiktok) {
+    const link = document.createElement('a');
+    link.className = person.live ? 'watch-btn' : 'profile-link';
+    link.href = tiktokUrl(person.tiktok, person.live);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = person.live ? 'Tonton live' : 'Profil TikTok';
+    side.append(link);
+  }
+  row.append(streamerAvatar(person), streamerNames(person), side);
+  return row;
+}
+
+function renderStreamers(list) {
+  const live = list.filter((person) => person.live && person.tiktok);
+  $('streamersLive').replaceChildren(...live.map(liveCard));
+  $('streamersLiveEmpty').hidden = live.length > 0;
+  $('streamersAll').replaceChildren(...list.map(streamerRow));
+  $('streamersSummary').textContent = `${list.length} terdaftar • ${live.length} sedang live`;
+  const badge = $('streamersLiveBadge');
+  badge.hidden = live.length === 0;
+  badge.textContent = live.length ? `${live.length} live` : '';
+}
+
+async function loadStreamers() {
+  try {
+    const { streamers } = await api('/api/streamers');
+    renderStreamers(streamers);
+  } catch (err) {
+    if (currentView() === 'streamers') toast(err.message);
+  }
+}
+
+function bindStreamers() {
+  $('streamersRefresh').addEventListener('click', loadStreamers);
+  // The sidebar badge stays current on every page, but a tab in the background doesn't ask.
+  setInterval(() => {
+    if (!document.hidden) loadStreamers();
+  }, STREAMERS_POLL_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadStreamers();
+  });
+  loadStreamers();
 }
 
 // ---- Soundboard: 10 slot. Tiap slot berisi suara yang diunggah sendiri dan dimainkan di overlay OBS ----
@@ -4084,6 +4184,7 @@ bindLyricsPicker();
 bindTts();
 bindSoundboard();
 bindBoard();
+bindStreamers();
 bindGamer();
 bindCaption();
 

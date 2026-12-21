@@ -17,6 +17,7 @@ Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan t
 - [Soundboard](#soundboard)
 - [Auto Caption](#auto-caption)
 - [Papan Skor](#papan-skor)
+- [Streamer](#streamer)
 - [Gamer Studio](#gamer-studio)
 - [Settings dan tes overlay](#settings-dan-tes-overlay)
 - [Daftar overlay dan parameter URL](#daftar-overlay-dan-parameter-url)
@@ -54,6 +55,7 @@ Menu di sisi kiri (di HP, menu ada di bagian atas):
 | **Soundboard** | 10 slot suara |
 | **Auto Caption** | Caption suara realtime |
 | **Papan Skor** | Top gifter dan top tap |
+| **Streamer** | Semua akun yang sudah daftar, siapa yang sedang live, dan link ke live-nya |
 | **Gamer Studio** | Overlay lengkap untuk streaming game, 5 template |
 | **Settings** | Akun, key YouTube API, dan tes overlay |
 
@@ -228,6 +230,17 @@ Dua papan peringkat untuk satu sesi live. Menu **Papan Skor** di panel.
 - **Kirim contoh ke overlay:** mengirim contoh ke overlay yang terbuka tanpa mengubah skor asli, jadi aman dipakai saat live.
 
 Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk top gifter, dan `?board=tappers` untuk top tap. Parameter lain ada di [daftar parameter](#daftar-overlay-dan-parameter-url). Link lengkapnya disalin dari panel.
+
+## Streamer
+
+Daftar semua akun Streamover yang sudah daftar. Menu **Streamer** di panel.
+
+- **Sedang live:** kartu untuk tiap streamer yang sedang live, dengan tombol **Tonton live** yang membuka `tiktok.com/@username/live` di tab baru. Di menu samping ada tanda merah berisi jumlah yang sedang live.
+- **Semua yang sudah daftar:** semua akun, yang live di atas. Akun yang offline punya link ke profil TikTok-nya.
+- **Status live** hanya terbaca kalau streamer menghubungkan live TikTok-nya di panel Streamover. Live di TikTok tanpa menekan **Hubungkan** tetap tampil Offline.
+- **Username TikTok** diambil dari yang terakhir diisi streamer di panelnya. Akun yang belum pernah mengisinya tampil dengan nama akun Streamover, tanpa link.
+- Daftar diperbarui sendiri tiap 20 detik selama tab panel terbuka, atau lewat tombol **Muat ulang**.
+- Hanya akun yang login yang bisa melihat daftar ini.
 
 ## Gamer Studio
 
