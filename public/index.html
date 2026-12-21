@@ -33,10 +33,9 @@
         <a href="#/ytmusic" data-nav="ytmusic" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">YT Music Studio</a>
         <a href="#/running" data-nav="running" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Running Text</a>
         <a href="#/soundboard" data-nav="soundboard" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Soundboard</a>
-        <a href="#/caption" data-nav="caption" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Auto Caption</a>
         <a href="#/board" data-nav="board" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Papan Skor</a>
-        <a href="#/streamers" data-nav="streamers" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Streamer<span id="streamersLiveBadge" class="live-badge ml-auto" hidden></span></a>
         <a href="#/gamer" data-nav="gamer" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Gamer Studio<span class="ml-auto text-[10px] bg-black/10 px-1.5 py-0.5 rounded-full">5</span></a>
+        <a href="#/streamers" data-nav="streamers" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Streamer<span id="streamersLiveBadge" class="live-badge ml-auto" hidden></span></a>
         <a href="#/settings" data-nav="settings" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Settings</a>
       </nav>
       <div class="mt-auto p-3 rounded-[14px] bg-black text-white">
@@ -83,10 +82,9 @@
         <a href="#/ytmusic" data-nav="ytmusic" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">yt music</a>
         <a href="#/running" data-nav="running" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">running</a>
         <a href="#/soundboard" data-nav="soundboard" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">soundboard</a>
-        <a href="#/caption" data-nav="caption" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">caption</a>
         <a href="#/board" data-nav="board" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">papan skor</a>
-        <a href="#/streamers" data-nav="streamers" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">streamer</a>
         <a href="#/gamer" data-nav="gamer" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">gamer</a>
+        <a href="#/streamers" data-nav="streamers" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">streamer</a>
         <a href="#/settings" data-nav="settings" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">settings</a>
       </div>
     </header>
@@ -206,13 +204,12 @@
       </main>
     </section>
 
-    <!-- ============ TEMPLATE & ALERT STUDIO (Template chat, Alert, dan Overlay Lab dalam satu halaman) ============ -->
+    <!-- ============ TEMPLATE & ALERT STUDIO (Template chat dan Alert dalam satu halaman) ============ -->
     <section data-view="studio" class="min-w-0" hidden>
       <div class="px-4 md:px-6 pt-6 max-w-[1280px] mx-auto">
         <nav class="yt-tabs" aria-label="Pilih halaman template dan alert">
           <a href="#/chat" class="yt-tab" data-studio-tab="chat" aria-selected="true">Template chat</a>
           <a href="#/alert" class="yt-tab" data-studio-tab="alert" aria-selected="false">Alert</a>
-          <a href="#/lab" class="yt-tab" data-studio-tab="lab" aria-selected="false">Overlay Lab</a>
         </nav>
       </div>
 
@@ -350,6 +347,11 @@
               <button data-test="follow" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes follow</button>
               <button data-test="share" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes share</button>
             </div>
+            <div class="space-y-2">
+              <div class="text-[12px] font-bold">Pakai di OBS</div>
+              <p class="hint">Tambahkan sebagai Browser Source. Link sudah memuat template, warna, dan perspektif yang dipilih, jadi salin ulang setelah mengubahnya.</p>
+              <div data-link="chat"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -485,61 +487,6 @@
       </div>
     </div>
 
-    <!-- ============ OVERLAY LAB ============ -->
-    <div data-subview="lab" class="min-w-0" hidden>
-      <div class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-[22px] md:text-[26px] font-black">Overlay lab • kanvas 1920x1080</h1>
-            <div class="flex gap-2">
-              <button class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold js-reload" type="button">Muat ulang pratinjau</button>
-            </div>
-          </div>
-
-          <div class="glass rounded-[24px] p-3">
-            <div class="relative w-full aspect-[16/9] rounded-[16px] overflow-hidden border border-black/10 bg-white checker">
-              <div class="absolute" style="left: 2%; top: 4%; width: 26%">
-                <div class="rounded-[12px] border border-black/20 bg-white/90 p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
-                  <div class="text-[10px] font-bold tracking-normal opacity-60 flex items-center justify-between mb-1"><span>Chat • live</span><span class="w-2 h-2 rounded-full bg-[#00FF88]"></span></div>
-                  <div class="stage" style="--scale: 0.2"><iframe data-frame="chat" title="Pratinjau chat" tabindex="-1"></iframe></div>
-                </div>
-              </div>
-              <div class="absolute" style="left: 62%; top: 6%; width: 34%">
-                <div class="rounded-[12px] border border-black/20 bg-white/90 p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
-                  <div class="text-[10px] font-bold tracking-normal opacity-60 flex items-center justify-between mb-1"><span>Spotify • live</span><span class="w-2 h-2 rounded-full bg-[#00FF88]"></span></div>
-                  <div class="stage" style="--scale: 0.3"><iframe data-frame="nowplaying" title="Pratinjau Spotify" tabindex="-1"></iframe></div>
-                </div>
-              </div>
-              <div class="absolute" style="left: 2%; top: 60%; width: 26%">
-                <div class="rounded-[12px] border border-black/20 bg-white/90 p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
-                  <div class="text-[10px] font-bold tracking-normal opacity-60 flex items-center justify-between mb-1"><span>YT Music • live</span><span class="w-2 h-2 rounded-full" style="background: #FF0000"></span></div>
-                  <div class="stage" style="--scale: 0.2"><iframe data-frame="youtube" title="Pratinjau YT Music" tabindex="-1"></iframe></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-            <div class="glass-strong rounded-[24px] p-5">
-              <h3 class="font-bold text-[14px] tracking-tight">Link untuk OBS</h3>
-              <p class="mt-1 text-[11px] opacity-60">Tambahkan sebagai Browser Source. Background sudah transparan.</p>
-              <div class="mt-4 grid gap-3">
-                <div data-link="chat"></div>
-                <div data-link="alerts"></div>
-                <div data-link="nowplaying"></div>
-                <div data-link="lyrics"></div>
-              <div data-link="lyricsyt"></div>
-                <div data-link="youtube"></div>
-                <div data-link="runningtext"></div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-
     </section>
 
     <!-- ============ SPOTIFY STUDIO ============ -->
@@ -564,7 +511,6 @@
                 <div class="flex-1 h-8 rounded-[8px] border border-black/10" style="background: #D5E8FF"></div>
                 <div class="flex-1 h-8 rounded-[8px] border border-black/10" style="background: #FFD6E8"></div>
               </div>
-              <a href="#/lab" class="mt-4 block text-center w-full h-9 leading-9 rounded-full bg-black text-white text-[11px] font-bold">Lihat di Overlay Lab →</a>
               <div class="mt-3 text-[10px] opacity-60" id="spotifySummary">Sumber: Spotify</div>
             </div>
           </div>
@@ -688,7 +634,6 @@
               </div>
               <p class="hint">Lirik tersinkron dari LRCLIB, tanpa perlu login. Baris yang sedang dinyanyikan disorot dengan kilau. Lagu tanpa lirik tersinkron tidak menampilkan apa-apa. Podcast tidak punya lirik.</p>
               <div data-link="lyrics"></div>
-              <div data-link="lyricsyt"></div>
               <div class="stage" style="--scale: 0.4">
                 <iframe data-frame="lyrics" data-demo="1" title="Pratinjau lirik" tabindex="-1"></iframe>
                 <span class="stage-label">Lirik</span>
@@ -771,7 +716,6 @@
                 <div class="flex-1 h-8 rounded-[8px] border border-black/10" style="background: #D5E8FF"></div>
                 <div class="flex-1 h-8 rounded-[8px] border border-black/10" style="background: #FFD6E8"></div>
               </div>
-              <a href="#/lab" class="mt-4 block text-center w-full h-9 leading-9 rounded-full bg-black text-white text-[11px] font-bold">Lihat di Overlay Lab →</a>
               <div class="mt-3 text-[10px] opacity-60" id="youtubeSummary">Sumber: YT Music</div>
             </div>
           </div>
@@ -833,6 +777,12 @@
               <div class="stage" style="--scale: 0.4">
                 <iframe data-frame="youtube" data-demo="1" title="Pratinjau YT Music" tabindex="-1"></iframe>
                 <span class="stage-label">Musik</span>
+              </div>
+              <div class="space-y-2">
+                <div class="text-[12px] font-bold">Pakai di OBS</div>
+                <p class="hint">Judul lagu dan lirik YT Music. Tambahkan sebagai Browser Source, lalu salin ulang setelah mengubah template atau perspektif.</p>
+                <div data-link="youtube"></div>
+                <div data-link="lyricsyt"></div>
               </div>
               <div class="field">
                 <div class="field-head"><span class="field-label">Perspektif YT Music</span><button class="btn ghost small js-persp-reset" type="button" data-persp="youtube">Reset</button></div>
@@ -1088,73 +1038,6 @@
               <div class="text-[12px] font-bold">Pakai di OBS</div>
               <p class="hint">Tambahkan sebagai Browser Source. Suara diputar oleh overlay ini, jadi audionya ikut tertangkap OBS. Overlay tidak tampil di layar.</p>
               <div data-link="soundboard"></div>
-            </div>
-          </div>
-        </div>
-      </main>
-    </section>
-
-    <!-- ============ AUTO CAPTION ============ -->
-    <section data-view="caption" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
-        <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Auto caption</h1>
-            <div class="text-[11px] opacity-60">Suara dari mikrofon jadi teks di overlay • Chrome atau Edge</div>
-          </div>
-
-          <p id="capUnsupported" class="text-[12px] text-red-600" role="alert" hidden>Browser ini tidak mendukung pengenalan suara. Buka panel ini di Google Chrome atau Microsoft Edge.</p>
-
-          <div class="glass-strong rounded-[24px] p-5 space-y-4">
-            <div class="flex items-center gap-2 flex-wrap">
-              <button id="capToggle" class="h-10 px-5 rounded-full bg-black text-white text-[12px] font-bold disabled:opacity-40" type="button">Mulai caption</button>
-              <button id="capClear" class="h-10 px-5 rounded-full bg-white border border-black/10 text-[12px] font-bold" type="button">Bersihkan layar</button>
-              <span id="capStatus" class="text-[12px] opacity-60" role="status" aria-live="polite">Belum jalan</span>
-            </div>
-            <div class="rounded-[16px] bg-black text-white p-4 min-h-[88px]">
-              <div class="text-[10px] tracking-normal opacity-60">Terdengar</div>
-              <div id="capPreview" class="mt-1 text-[18px] font-bold leading-snug"></div>
-            </div>
-            <div class="lib-row">
-              <input id="capTestText" type="text" maxlength="200" placeholder="Ketik teks untuk tes overlay tanpa mikrofon" aria-label="Teks tes caption">
-              <button id="capTestSend" class="btn small" type="button">Kirim tes</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass rounded-[24px] p-5 space-y-4">
-              <div class="text-[12px] font-bold">Pengaturan</div>
-              <div class="field">
-                <div class="field-head"><label for="capMic">Mikrofon</label><button id="capMicRefresh" class="btn ghost small" type="button">Muat ulang daftar</button></div>
-                <select id="capMic" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
-                <div class="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden" aria-hidden="true"><div id="capLevel" class="h-full w-0 bg-[#00C853] transition-[width] duration-75"></div></div>
-                <p id="capMicHint" class="hint">Nama mikrofon muncul setelah akses mikrofon diizinkan. Bar hijau bergerak saat mikrofon yang dipilih menangkap suara.</p>
-                <p class="hint"><b>Penting:</b> pengenalan suara browser memakai <b>mikrofon default macOS</b>, bukan pilihan di sini. Samakan keduanya di System Settings → Sound → Input. Kalau bar hijau bergerak tapi tulisan tidak muncul, biasanya mikrofon default berbeda.</p>
-              </div>
-              <div class="field">
-                <div class="field-head"><label for="capLang">Bahasa yang diucapkan</label></div>
-                <select id="capLang" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
-              </div>
-              <div class="field">
-                <div class="field-head"><label for="capSize">Ukuran teks</label><output id="capSizeOut">48</output></div>
-                <input type="range" id="capSize" min="20" max="120" value="48">
-              </div>
-              <div class="field">
-                <div class="field-head"><label for="capHold">Lama tampil setelah selesai bicara (detik)</label><output id="capHoldOut">4</output></div>
-                <input type="range" id="capHold" min="1" max="30" value="4">
-              </div>
-              <div class="field">
-                <div class="field-head"><label for="capFont">Jenis huruf</label></div>
-                <select id="capFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
-              </div>
-              <label class="color">Warna teks<input type="color" id="capColor" value="#ffffff"></label>
-              <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" id="capBox" checked> Kotak gelap di belakang teks</label>
-            </div>
-            <div class="glass rounded-[24px] p-5 space-y-3">
-              <div class="text-[12px] font-bold">Pakai di OBS</div>
-              <p class="hint">Tambahkan sebagai Browser Source (1920×1080). Caption tampil di bagian bawah layar.</p>
-              <p class="hint">Pengenalan suara berjalan di tab panel ini, bukan di OBS. Biarkan tab ini tetap terbuka selama live, dan izinkan akses mikrofon saat diminta. Suara dikirim ke layanan pengenalan suara milik Google atau Microsoft, jadi perlu internet.</p>
-              <div data-link="captions"></div>
             </div>
           </div>
         </div>

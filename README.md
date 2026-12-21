@@ -1,6 +1,6 @@
 # Streamover
 
-Overlay untuk OBS dari live TikTok. Menampilkan chat, alert gift/follow/share, pembaca komentar dengan suara, lagu dan lirik dari Spotify dan YT Music, permintaan lagu dari chat, running text, soundboard, auto caption, dan papan skor (top gifter dan top tap).
+Overlay untuk OBS dari live TikTok. Menampilkan chat, alert gift/follow/share, pembaca komentar dengan suara, lagu dan lirik dari Spotify dan YT Music, permintaan lagu dari chat, running text, soundboard, papan skor (top gifter dan top tap), overlay gamer, dan daftar streamer (top gifter dan top tap).
 
 Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan tidak ada data yang dikirim ke server lain selain koneksi ke TikTok dan layanan yang kamu aktifkan sendiri (Spotify, YouTube, LRCLIB, dan layanan pengenalan suara browser).
 
@@ -15,10 +15,9 @@ Semua berjalan di komputer kamu. Server hanya mendengarkan di `127.0.0.1`, dan t
 - [YT Music Studio](#yt-music-studio)
 - [Running Text Studio](#running-text-studio)
 - [Soundboard](#soundboard)
-- [Auto Caption](#auto-caption)
 - [Papan Skor](#papan-skor)
-- [Streamer](#streamer)
 - [Gamer Studio](#gamer-studio)
+- [Streamer](#streamer)
 - [Settings dan tes overlay](#settings-dan-tes-overlay)
 - [Daftar overlay dan parameter URL](#daftar-overlay-dan-parameter-url)
 - [Pakai di OBS](#pakai-di-obs)
@@ -48,15 +47,14 @@ Menu di sisi kiri (di HP, menu ada di bagian atas):
 | Menu | Isinya |
 |---|---|
 | **Dashboard** | Koneksi TikTok, live overview, aktivitas penonton, dan link OBS utama |
-| **Template & Alert** | Template chat, pengaturan alert, pembaca komentar, dan Overlay Lab |
+| **Template & Alert** | Template chat, pengaturan alert, dan pembaca komentar |
 | **Spotify Studio** | Lagu Spotify, antrean request, template lagu, lirik, dan pilihan lirik |
 | **YT Music Studio** | Mode pemutar, playlist, antrean request, daftar blokir |
 | **Running Text** | Sampai 6 running text, masing-masing dengan link OBS sendiri |
 | **Soundboard** | 10 slot suara |
-| **Auto Caption** | Caption suara realtime |
 | **Papan Skor** | Top gifter dan top tap |
-| **Streamer** | Semua akun yang sudah daftar, siapa yang sedang live, dan link ke live-nya |
 | **Gamer Studio** | Overlay lengkap untuk streaming game, 5 template |
+| **Streamer** | Semua akun yang sudah daftar, siapa yang sedang live, dan link ke live-nya |
 | **Settings** | Akun, key YouTube API, dan tes overlay |
 
 ## Dashboard
@@ -96,10 +94,6 @@ Di Beranda ada kartu **Tema global**. Satu pilihan di sana mengatur template cha
 - Alert muncul untuk gift (setelah satu rangkaian gift selesai), follow, dan share. Alert diputar satu per satu, jadi tidak saling tumpang tindih.
 - Alert memakai template, animasi, warna, dan gambar latar yang sama dengan chat.
 - **Suara notifikasi:** chat dan alert punya pengaturan suara sendiri. Pilihannya Mati, Ding, Pop, Chime, atau Suara sendiri (MP3, WAV, atau OGG, maks 1 MB), dengan volume. Chat bawaannya Mati, dan alert bawaannya Ding. Tombol **Coba suara** memutarnya di panel.
-
-### Overlay Lab
-
-Pratinjau semua overlay utama (chat, Spotify, YT Music) dalam kanvas 1920×1080, dengan link OBS masing-masing. Tombol **Muat ulang pratinjau** memperbarui tampilannya.
 
 ## Pembaca komentar (suara)
 
@@ -188,31 +182,9 @@ Running text adalah teks yang berjalan atau bergantian kata di layar. Sampai **6
 
 Overlay: `http://127.0.0.1:3000/overlay/running-text.html`. Link tiap running text disalin dari halaman ini atau dari Dashboard.
 
-## Plane Launch (game)
-
-Game Plane Launch 3D (dari repo PLANE LAUNCH) ikut di Streamover, di `public/game/`.
-
-- **Link:** `http://127.0.0.1:3000/game/index.html?key=<kunci overlay>`. Pakai kunci overlay dari akun Anda. Tanpa kunci, game tetap tampil tapi tidak menerima gift.
-- **Gift TikTok:** dengan kunci, game menerima gift dari Streamover dan memakai preset Mode Live (gift naik dan turun sesuai jumlah koin).
-- **Panel Atur Gift:** tidak ada tombol dan tidak ada link di halaman. Ketuk 5 kali di pojok kiri atas dalam 2 detik untuk membukanya. Pengaturannya tersimpan di browser tempat game dibuka.
-
 ## Soundboard
 
 Menu **Soundboard** punya 10 slot. Tiap slot bisa diberi nama, diisi suara sendiri (MP3, WAV, atau OGG, maksimal 5 MB), dimainkan, lalu dihapus. Isi file dicek sebelum disimpan, jadi file yang bukan audio ditolak. Suara dimainkan oleh overlay soundboard di OBS (link ada di halaman Soundboard), jadi audionya ikut tertangkap OBS. Volume dan tombol **Hentikan semua** juga ada di halaman itu.
-
-## Auto Caption
-
-Mengubah suara streamer menjadi teks realtime di layar. Menu **Auto Caption** di panel.
-
-- **Browser:** Google Chrome atau Microsoft Edge. Pengenalan suara memakai layanan Google (Chrome) atau Microsoft (Edge), jadi perlu internet.
-- **Cara jalan:** pengenalan suara berjalan di tab panel, bukan di OBS. Biarkan tab panel terbuka selama live, dan izinkan akses mikrofon saat diminta.
-- **Mikrofon:** pilih mikrofon dari daftar. Bar hijau menunjukkan mikrofon itu menangkap suara. Pilihan mikrofon tersimpan, dan kalau mikrofonnya tidak tersambung, caption memakai mikrofon default. Tombol **Muat ulang daftar** menampilkan mikrofon yang baru tersambung.
-- **Bahasa:** Bahasa Indonesia (bawaan), Inggris (US dan UK), Jawa, Sunda, Melayu, Jepang, dan Korea.
-- **Tampilan:** ukuran, jenis huruf, warna teks, lama tampil setelah kalimat selesai, dan kotak gelap di belakang teks. Teks yang belum final tampil sedikit lebih redup.
-- **Perspektif:** tidak ada. Caption selalu datar di bawah layar supaya mudah dibaca.
-- **Tes:** kolom **Kirim tes** mengirim teks ke overlay tanpa mikrofon.
-
-Overlay: `http://127.0.0.1:3000/overlay/captions.html`, dengan parameter `size`, `font`, `color`, `hold` (ms), dan `box` (`1` atau `0`). Link lengkapnya disalin dari panel.
 
 ## Papan Skor
 
@@ -231,17 +203,6 @@ Dua papan peringkat untuk satu sesi live. Menu **Papan Skor** di panel.
 
 Overlay: `http://127.0.0.1:3000/overlay/leaderboard.html?board=gifters` untuk top gifter, dan `?board=tappers` untuk top tap. Parameter lain ada di [daftar parameter](#daftar-overlay-dan-parameter-url). Link lengkapnya disalin dari panel.
 
-## Streamer
-
-Daftar semua akun Streamover yang sudah daftar. Menu **Streamer** di panel.
-
-- **Sedang live:** kartu untuk tiap streamer yang sedang live, dengan tombol **Tonton live** yang membuka `tiktok.com/@username/live` di tab baru. Di menu samping ada tanda merah berisi jumlah yang sedang live.
-- **Semua yang sudah daftar:** semua akun, yang live di atas. Akun yang offline punya link ke profil TikTok-nya.
-- **Status live** hanya terbaca kalau streamer menghubungkan live TikTok-nya di panel Streamover. Live di TikTok tanpa menekan **Hubungkan** tetap tampil Offline.
-- **Username TikTok** diambil dari yang terakhir diisi streamer di panelnya. Akun yang belum pernah mengisinya tampil dengan nama akun Streamover, tanpa link.
-- Daftar diperbarui sendiri tiap 20 detik selama tab panel terbuka, atau lewat tombol **Muat ulang**.
-- Hanya akun yang login yang bisa melihat daftar ini.
-
 ## Gamer Studio
 
 Overlay untuk streaming game (`/overlay/gamer.html`). Pasang di OBS di atas tangkapan game, lalu taruh webcam di dalam bingkai kamera.
@@ -256,6 +217,17 @@ Overlay untuk streaming game (`/overlay/gamer.html`). Pasang di OBS di atas tang
 - **Bar XP:** diamond dari gift mengisi bar. Saat target per level tercapai, level naik dengan animasi besar.
 - **Hitungan** follow, diamond, dan level disimpan di browser OBS dan mulai dari nol setiap live baru tersambung.
 - Bunyi alert mengikuti suara notifikasi di halaman Alert.
+
+## Streamer
+
+Daftar semua akun Streamover yang sudah daftar. Menu **Streamer** di panel.
+
+- **Sedang live:** kartu untuk tiap streamer yang sedang live, dengan tombol **Tonton live** yang membuka `tiktok.com/@username/live` di tab baru. Di menu samping ada tanda merah berisi jumlah yang sedang live.
+- **Semua yang sudah daftar:** semua akun, yang live di atas. Akun yang offline punya link ke profil TikTok-nya.
+- **Status live** hanya terbaca kalau streamer menghubungkan live TikTok-nya di panel Streamover. Live di TikTok tanpa menekan **Hubungkan** tetap tampil Offline.
+- **Username TikTok** diambil dari yang terakhir diisi streamer di panelnya. Akun yang belum pernah mengisinya tampil dengan nama akun Streamover, tanpa link.
+- Daftar diperbarui sendiri tiap 20 detik selama tab panel terbuka, atau lewat tombol **Muat ulang**.
+- Hanya akun yang login yang bisa melihat daftar ini.
 
 ## Settings dan tes overlay
 
@@ -278,7 +250,6 @@ Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kun
 | Pembaca komentar | `overlay/tts.html` | `chat`, `alert`, `join`, `prefix`, `rate`, `voice` |
 | Player YT Music | `overlay/player.html` | `video` (`0` = sembunyikan video) |
 | Soundboard | `overlay/soundboard.html` | (tidak ada tampilan, hanya suara) |
-| Auto caption | `overlay/captions.html` | `size`, `font`, `color`, `hold` (ms), `box` (`1`/`0`) |
 | Papan skor | `overlay/leaderboard.html` | `board` (`gifters`/`tappers`), `theme` (`glass`/`neon`/`gold`/`minimal`/`custom`), `pos` (`tl`/`tr`/`bl`/`br`), `n`, `size`, `color`, `accent`, `bg`, `bga`, `font`, `titleFont`, `titleColor`, `title`, `rx`, `ry`, `pd` |
 
 Keterangan:
@@ -292,7 +263,7 @@ Keterangan:
 
 1. Di panel kontrol, isi username TikTok (tanpa @) lalu klik **Hubungkan**.
 2. Di OBS, tambahkan **Browser Source** untuk tiap overlay. Salin link dari panel, lalu tempel.
-3. Ukuran yang disarankan: chat 500×700, alert 1280×720, dan caption, papan skor, serta lirik 1920×1080 (sesuaikan dengan kanvas).
+3. Ukuran yang disarankan: chat 500×700, alert 1280×720, dan papan skor serta lirik 1920×1080 (sesuaikan dengan kanvas).
 4. Background overlay sudah transparan. Tidak perlu Chroma Key.
 5. Setiap perubahan pengaturan menghasilkan link baru. Salin ulang link dari panel lalu tempel ke Browser Source, atau klik kanan source → **Refresh** setelah link diganti.
 
@@ -302,7 +273,7 @@ Overlay chat dan alert tidak butuh login. Kunci overlay di link sudah cukup.
 
 - Setiap akun punya koneksi TikTok, pengaturan, Spotify, dan kunci overlay sendiri. Perubahan di satu akun tidak mengubah akun lain.
 - Kunci overlay ada di setiap link dari panel. Siapa pun yang punya link itu bisa melihat overlay, tapi tidak bisa mengubah pengaturan. Kalau link bocor, daftar ulang atau minta kunci baru dari panel.
-- Halaman overlay hanya membaca data. Pengecualiannya pemutar YouTube dan extension YT Music, yang melaporkan status lagu dengan kunci yang sama. Mengubah pengaturan, mengirim caption, dan mengatur papan skor hanya bisa dari panel yang sudah login.
+- Halaman overlay hanya membaca data. Pengecualiannya pemutar YouTube dan extension YT Music, yang melaporkan status lagu dengan kunci yang sama. Mengubah pengaturan dan mengatur papan skor hanya bisa dari panel yang sudah login.
 
 ## Pasang di VPS (Linux) untuk https://streamover.khincreator.com
 
@@ -454,5 +425,5 @@ deploy/                    Caddyfile (dipakai di server) dan contoh service syst
 - **Gift.** Alert gift hanya muncul saat satu rangkaian gift selesai (`repeatEnd`), supaya combo tidak memunculkan puluhan alert. Skor top gifter dihitung dari diamond setiap gift. Perilaku ini belum diuji dengan live sungguhan. Jika ada gift yang tidak muncul, catat namanya dan kabari untuk diperbaiki.
 - **Tap layar.** Setiap tap dihitung di papan top tap, tapi tidak dikirim satu per satu ke overlay dan tidak masuk ke aktivitas, supaya tidak membanjiri.
 - **Chat lama.** Riwayat chat yang dikirim TikTok saat kamu join tidak ditampilkan (`processInitialData: false`).
-- **Auto caption dan pembaca komentar** memakai kemampuan browser (pengenalan suara dan sintesis suara). Hasilnya bisa berbeda antar browser dan sistem operasi.
+- **Pembaca komentar** memakai kemampuan browser (sintesis suara). Hasilnya bisa berbeda antar browser dan sistem operasi.
 - **Ketentuan TikTok.** Pastikan pemakaian sesuai ketentuan layanan TikTok dan hanya untuk akun yang kamu kelola atau yang sudah memberi izin.

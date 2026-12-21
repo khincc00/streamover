@@ -37,15 +37,14 @@ const OVERLAYS = {
   soundboard: { label: 'Soundboard', file: 'soundboard.html' },
   gifters: { label: 'Top gifter', file: 'leaderboard.html', board: 'gifters' },
   tappers: { label: 'Top tap', file: 'leaderboard.html', board: 'tappers' },
-  captions: { label: 'Auto caption', file: 'captions.html' },
   runningtext: { label: 'Running text', file: 'running-text.html' },
   gamer: { label: 'Overlay gamer', file: 'gamer.html' },
 };
 
-// Halaman sesuai menu sidebar: Dashboard, Template Studio, Spotify Studio, YT Music Studio, Alert, Running text, Overlay Lab, Settings.
-const VIEW_NAMES = ['home', 'musik', 'ytmusic', 'running', 'soundboard', 'caption', 'board', 'streamers', 'gamer', 'settings'];
-// Template chat, alert, dan Overlay Lab ada di satu halaman dengan tab. Link lama (#/chat, #/alert, #/lab) tetap membuka tab yang sama.
-const STUDIO_TABS = { studio: 'chat', chat: 'chat', alert: 'alert', lab: 'lab' };
+// Halaman sesuai menu sidebar: Dashboard, Template Studio, Spotify Studio, YT Music Studio, Alert, Running text, Soundboard, Papan Skor, Gamer Studio, Streamer, Settings.
+const VIEW_NAMES = ['home', 'musik', 'ytmusic', 'running', 'soundboard', 'board', 'gamer', 'streamers', 'settings'];
+// Template chat dan alert ada di satu halaman dengan tab. Link lama #/lab (Overlay Lab, sudah dihapus) membuka tab chat.
+const STUDIO_TABS = { studio: 'chat', chat: 'chat', alert: 'alert', lab: 'chat' };
 
 // Batas overlay running text. Tiap overlay punya link OBS sendiri.
 const RUNNING_MAX = 6;
@@ -111,13 +110,6 @@ const settings = {
   ttsPrefix: false, // kalau aktif, hanya komentar yang diawali !tts yang dibaca
   ttsRate: 1, // kecepatan bicara, 0.5 sampai 2
   ttsVoice: '', // nama suara. Kosong berarti otomatis, suara bahasa Indonesia kalau ada
-  capLang: 'id-ID', // bahasa yang diucapkan streamer, untuk auto caption
-  capMic: '', // deviceId mikrofon untuk auto caption. Kosong berarti mikrofon default
-  capSize: 48, // ukuran teks caption dalam px
-  capFont: 'default', // jenis huruf caption, id dari RUNNING_TEXT_FONTS
-  capColor: '#ffffff', // warna teks caption
-  capHold: 4, // detik caption tetap tampil setelah kalimat selesai
-  capBox: true, // kotak gelap di belakang teks caption
   username: '',
   ...DEFAULT_CHAT_STYLE,
   ...readJson(SETTINGS_KEY),
@@ -133,18 +125,6 @@ const PERSP_TARGETS = [...PERSP_KEYS, 'runningtext'];
 const CHAT_MODES = [
   { id: 'history', label: 'Riwayat chat' },
   { id: 'latest', label: '1 pesan terbaru' },
-];
-
-// Bahasa untuk auto caption. Browser hanya mengenali satu bahasa dalam satu waktu.
-const CAPTION_LANGS = [
-  { id: 'id-ID', label: 'Bahasa Indonesia' },
-  { id: 'en-US', label: 'English (US)' },
-  { id: 'en-GB', label: 'English (UK)' },
-  { id: 'jv-ID', label: 'Basa Jawa' },
-  { id: 'su-ID', label: 'Basa Sunda' },
-  { id: 'ms-MY', label: 'Bahasa Melayu' },
-  { id: 'ja-JP', label: '日本語' },
-  { id: 'ko-KR', label: '한국어' },
 ];
 
 // Papan skor (top gifter dan top tap): tampilan yang sama untuk keduanya, dan judul masing-masing.
@@ -317,13 +297,6 @@ function sanitizeSettings() {
   settings.ttsPrefix = Boolean(settings.ttsPrefix);
   settings.ttsRate = clampTo(Number(settings.ttsRate) || 1, { min: 0.5, max: 2 });
   settings.ttsVoice = typeof settings.ttsVoice === 'string' ? settings.ttsVoice.slice(0, 100) : '';
-  if (!CAPTION_LANGS.some((l) => l.id === settings.capLang)) settings.capLang = 'id-ID';
-  settings.capMic = typeof settings.capMic === 'string' ? settings.capMic.slice(0, 200) : '';
-  settings.capSize = clampTo(Number(settings.capSize) || 48, { min: 20, max: 120 });
-  if (!isRunningTextFont(settings.capFont)) settings.capFont = 'default';
-  if (!/^#[0-9a-f]{6}$/i.test(settings.capColor)) settings.capColor = '#ffffff';
-  settings.capHold = clampTo(Number(settings.capHold) || 4, { min: 1, max: 30 });
-  settings.capBox = settings.capBox !== false;
   settings.npWidth = clampTo(Number(settings.npWidth) || 560, { min: 300, max: 1000 });
   if (!CHAT_MODES.some((m) => m.id === settings.chatMode)) settings.chatMode = 'history';
   settings.chatHold = clampTo(Number(settings.chatHold) || 6, { min: 2, max: 120 });
@@ -675,17 +648,9 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('rate', settings.ttsRate);
     if (settings.ttsVoice) params.set('voice', settings.ttsVoice);
   }
-  if (key === 'captions') {
-    params.set('size', settings.capSize);
-    params.set('font', settings.capFont);
-    params.set('color', settings.capColor.slice(1));
-    params.set('hold', settings.capHold * 1000);
-    params.set('box', settings.capBox ? '1' : '0');
-  }
   // Pembaca komentar dan soundboard tidak tampil di layar, jadi tidak ada perspektif.
-  // Caption selalu datar di bawah layar supaya mudah dibaca.
   // Overlay gamer memenuhi layar, jadi juga tanpa perspektif.
-  if (!['tts', 'soundboard', 'captions', 'gamer'].includes(key)) {
+  if (!['tts', 'soundboard', 'gamer'].includes(key)) {
     const perspKey = OVERLAYS[key].board ? 'boards' : styleKey;
     const persp = key === 'runningtext' ? item.persp : settings.persp[perspKey];
     params.set('rx', persp.rx);
@@ -3256,312 +3221,6 @@ function bindSoundboard() {
   });
 }
 
-// ---- Auto caption: pengenalan suara berjalan di tab panel ini, lalu teksnya dikirim ke overlay caption ----
-
-const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
-const CAPTION_SEND_MS = 150;
-let recognition = null;
-let captionOn = false; // the streamer pressed start and has not pressed stop
-let captionSentAt = 0;
-let captionLastInterim = '';
-let captionTimer = null;
-
-// Requests can arrive out of order, so each caption carries the time it was sent and the overlay keeps the newest.
-function sendCaption(text, final) {
-  api('/api/caption', { text, final, seq: Date.now() }).catch(() => {});
-}
-
-// Unfinished text changes many times a second. At most one update goes out every CAPTION_SEND_MS,
-// and a finished sentence always goes out right away.
-function queueCaption(text, final) {
-  $('capPreview').textContent = text;
-  clearTimeout(captionTimer);
-  if (final) {
-    captionLastInterim = '';
-    sendCaption(text, true);
-    return;
-  }
-  if (text === captionLastInterim) return;
-  const wait = CAPTION_SEND_MS - (Date.now() - captionSentAt);
-  if (wait > 0) {
-    captionTimer = setTimeout(() => queueCaption(text, false), wait);
-    return;
-  }
-  captionSentAt = Date.now();
-  captionLastInterim = text;
-  sendCaption(text, false);
-}
-
-function renderCaptionState(text) {
-  $('capToggle').textContent = captionOn ? 'Hentikan caption' : 'Mulai caption';
-  $('capStatus').textContent = text;
-}
-
-const CAPTION_ERRORS = {
-  'not-allowed': 'Akses mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan browser.',
-  'service-not-allowed': 'Browser tidak mengizinkan pengenalan suara di halaman ini.',
-  'audio-capture': 'Mikrofon tidak ditemukan.',
-  'language-not-supported': 'Bahasa ini tidak didukung browser.',
-};
-
-// Error jaringan berulang berarti layanan pengenalan suara tidak bisa dihubungi (internet, VPN, atau firewall).
-// Percobaan diulang dengan jeda yang makin panjang, lalu berhenti dengan pesan yang jelas.
-const CAPTION_MAX_NETWORK_FAILS = 5;
-let captionNetworkFails = 0;
-// Sessions that ended with no speech recognised. Reset when a result arrives.
-let captionSilentStarts = 0;
-
-function createRecognition() {
-  const rec = new SpeechRecognitionApi();
-  rec.continuous = true;
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-
-  rec.onstart = () => {
-    captionNetworkFails = 0;
-    renderCaptionState(captionSilentStarts >= 2
-      ? 'Mendengarkan, tapi belum ada suara yang dikenali. Cek mikrofon default di System Settings → Sound → Input.'
-      : 'Mendengarkan…');
-  };
-  rec.onresult = (event) => {
-    captionSilentStarts = 0;
-    let interim = '';
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const result = event.results[i];
-      const text = result[0].transcript.trim();
-      if (!text) continue;
-      if (result.isFinal) queueCaption(text, true);
-      else interim += `${interim ? ' ' : ''}${text}`;
-    }
-    if (interim) queueCaption(interim, false);
-  };
-  rec.onerror = (event) => {
-    // Our own stop is normal. Silence is counted, so a microphone that never hears speech is reported.
-    if (event.error === 'no-speech') {
-      captionSilentStarts += 1;
-      return;
-    }
-    if (event.error === 'aborted') return;
-    if (event.error === 'network') {
-      captionNetworkFails += 1;
-      if (captionNetworkFails >= CAPTION_MAX_NETWORK_FAILS) {
-        captionOn = false;
-        closeMic();
-        renderCaptionState('Layanan pengenalan suara tidak bisa dihubungi. Periksa internet, VPN, atau firewall, lalu mulai lagi.');
-        return;
-      }
-      renderCaptionState(`Koneksi ke layanan suara terputus, mencoba lagi (${captionNetworkFails}/${CAPTION_MAX_NETWORK_FAILS})…`);
-      return;
-    }
-    captionOn = false;
-    closeMic();
-    renderCaptionState(CAPTION_ERRORS[event.error] || `Gagal: ${event.error}`);
-  };
-  // Chrome ends recognition after a pause or about a minute. While caption is on, it starts again.
-  rec.onend = () => {
-    if (!captionOn) {
-      renderCaptionState('Berhenti');
-      return;
-    }
-    // After a network error, wait longer each time (0.5 s, 1 s, 2 s, ...) instead of restarting at once.
-    const delay = captionNetworkFails ? Math.min(8000, 500 * 2 ** (captionNetworkFails - 1)) : 250;
-    setTimeout(() => {
-      if (captionOn) listen();
-    }, delay);
-  };
-  return rec;
-}
-
-// ---- Mikrofon untuk caption: dipilih dari daftar, dan bar level menunjukkan mikrofon itu menangkap suara ----
-
-let micStream = null;
-let micMeter = null; // { context, frame } while the level bar is running
-
-// Opens the chosen microphone. Without a choice, or when the chosen one is gone, the default is used.
-async function openMic() {
-  closeMic();
-  const audio = settings.capMic ? { deviceId: { exact: settings.capMic } } : true;
-  try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio });
-  } catch (err) {
-    if (!settings.capMic || err.name !== 'OverconstrainedError') throw err;
-    toast('Mikrofon yang dipilih tidak ada, memakai mikrofon default');
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  }
-  startMeter(micStream);
-  // Device names are only readable after access is granted, so the list is filled again now.
-  loadMics().catch(() => {});
-  return micStream.getAudioTracks()[0];
-}
-
-function closeMic() {
-  if (micMeter) {
-    cancelAnimationFrame(micMeter.frame);
-    micMeter.context.close().catch(() => {});
-    micMeter = null;
-  }
-  micStream?.getTracks().forEach((track) => track.stop());
-  micStream = null;
-  $('capLevel').style.width = '0';
-}
-
-function startMeter(stream) {
-  const context = new AudioContext();
-  const analyser = context.createAnalyser();
-  analyser.fftSize = 512;
-  context.createMediaStreamSource(stream).connect(analyser);
-  const data = new Uint8Array(analyser.fftSize);
-  micMeter = { context, frame: 0 };
-  const tick = () => {
-    analyser.getByteTimeDomainData(data);
-    let peak = 0;
-    for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
-    $('capLevel').style.width = `${Math.min(100, (peak / 128) * 160)}%`;
-    micMeter.frame = requestAnimationFrame(tick);
-  };
-  tick();
-}
-
-async function loadMics() {
-  const select = $('capMic');
-  const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default');
-  const options = [new Option('Default sistem', '')];
-  devices.forEach((d, i) => options.push(new Option(d.label || `Mikrofon ${i + 1}`, d.deviceId)));
-  select.replaceChildren(...options);
-  // A saved microphone that isn't plugged in stays chosen, so it comes back when it is plugged in again.
-  if (settings.capMic && !devices.some((d) => d.deviceId === settings.capMic)) {
-    select.append(new Option('Mikrofon tersimpan (tidak tersambung)', settings.capMic));
-  }
-  select.value = settings.capMic;
-}
-
-// Recognition is given the chosen microphone's track. Chrome then listens to that microphone
-// instead of the default one.
-function listen() {
-  const track = micStream?.getAudioTracks()[0];
-  recognition.lang = settings.capLang;
-  try {
-    if (track && track.readyState === 'live') recognition.start(track);
-    else recognition.start();
-  } catch {
-    // Already running.
-  }
-}
-
-async function startCaption() {
-  recognition ||= createRecognition();
-  captionOn = true;
-  captionNetworkFails = 0;
-  captionSilentStarts = 0;
-  renderCaptionState('Meminta akses mikrofon…');
-  try {
-    await openMic();
-  } catch {
-    captionOn = false;
-    renderCaptionState(CAPTION_ERRORS['not-allowed']);
-    return;
-  }
-  if (captionOn) listen();
-}
-
-function stopCaption() {
-  captionOn = false;
-  recognition?.stop();
-  closeMic();
-  renderCaptionState('Berhenti');
-}
-
-function bindCaption() {
-  const supported = Boolean(SpeechRecognitionApi);
-  $('capUnsupported').hidden = supported;
-  $('capToggle').disabled = !supported;
-  $('capToggle').addEventListener('click', () => (captionOn ? stopCaption() : startCaption()));
-
-  $('capClear').addEventListener('click', () => {
-    $('capPreview').textContent = '';
-    clearTimeout(captionTimer);
-    sendCaption('', true);
-  });
-
-  const sendTest = () => {
-    const text = $('capTestText').value.trim();
-    if (!text) return;
-    queueCaption(text, true);
-  };
-  $('capTestSend').addEventListener('click', sendTest);
-  $('capTestText').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') sendTest();
-  });
-
-  const mic = $('capMic');
-  if (navigator.mediaDevices?.enumerateDevices) {
-    loadMics().catch(() => {});
-    navigator.mediaDevices.addEventListener('devicechange', () => loadMics().catch(() => {}));
-  }
-  mic.addEventListener('change', async () => {
-    settings.capMic = mic.value;
-    saveSettings();
-    if (!captionOn) return;
-    // Switch while running: open the new microphone, then restart recognition so it listens to it.
-    try {
-      await openMic();
-    } catch {
-      toast('Mikrofon itu tidak bisa dibuka');
-    }
-    recognition?.stop();
-  });
-  // Asking for access once makes the browser reveal the microphone names.
-  $('capMicRefresh').addEventListener('click', async () => {
-    try {
-      if (!micStream) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((track) => track.stop());
-      }
-      await loadMics();
-    } catch {
-      toast('Akses mikrofon ditolak');
-    }
-  });
-
-  const lang = $('capLang');
-  for (const l of CAPTION_LANGS) lang.append(new Option(l.label, l.id));
-  lang.value = settings.capLang;
-  lang.addEventListener('change', () => {
-    settings.capLang = lang.value;
-    saveSettings();
-    // The new language is used when recognition starts again, which onend does by itself.
-    if (captionOn) recognition?.stop();
-  });
-
-  bindSetting('capSize', 'capSize', 'capSizeOut');
-  bindSetting('capHold', 'capHold', 'capHoldOut');
-
-  const font = $('capFont');
-  for (const f of RUNNING_TEXT_FONTS) font.append(new Option(f.label, f.id));
-  font.value = settings.capFont;
-  font.addEventListener('change', () => {
-    settings.capFont = font.value;
-    saveSettings();
-    renderLinks();
-  });
-
-  const color = $('capColor');
-  color.value = settings.capColor;
-  color.addEventListener('input', () => {
-    settings.capColor = color.value;
-    saveSettings();
-    renderLinks();
-  });
-
-  const box = $('capBox');
-  box.checked = settings.capBox;
-  box.addEventListener('change', () => {
-    settings.capBox = box.checked;
-    saveSettings();
-    renderLinks();
-  });
-}
-
 // ---- Template custom: background, warna, dan font sendiri untuk overlay lagu (Spotify dan YT Music) ----
 
 function renderNpCustom() {
@@ -4186,7 +3845,6 @@ bindSoundboard();
 bindBoard();
 bindStreamers();
 bindGamer();
-bindCaption();
 
 renderAnims();
 renderGradients();

@@ -34,7 +34,6 @@ const PANEL_SETTING_KEYS = [
   'npBgColor', 'npTextColor', 'npAccentColor', 'npFont', 'npBgVer', 'chatBg', 'chatBgVer', 'runBgVer',
   'chatSnd', 'chatSndVol', 'chatSndVer', 'alertSnd', 'alertSndVol', 'alertSndVer',
   'ttsChat', 'ttsAlert', 'ttsPrefix', 'ttsRate', 'ttsVoice', 'chatAlign', 'alertAlign',
-  'capLang', 'capMic', 'capSize', 'capFont', 'capColor', 'capHold', 'capBox',
   'board', 'gamer',
 ];
 
@@ -1175,19 +1174,6 @@ app.post('/api/soundboard/play', (req, res) => {
 
 app.post('/api/soundboard/stop', (req, res) => {
   hub.broadcast(req.ctx.userId, { type: 'sound-stop' });
-  res.json({ ok: true });
-});
-
-// ---- Auto caption: the panel turns the streamer's voice into text and the caption overlay shows it ----
-
-const CAPTION_MAX = 400;
-
-// `final` is false while the sentence is still being heard, and true once the browser settles on it.
-// An empty text clears the overlay. `seq` lets the overlay drop an update that arrives after a newer one.
-app.post('/api/caption', (req, res) => {
-  const text = String(req.body?.text ?? '').replace(/\s+/g, ' ').trim().slice(-CAPTION_MAX);
-  const seq = Number(req.body?.seq) || 0;
-  hub.broadcast(req.ctx.userId, { type: 'caption', text, final: Boolean(req.body?.final), seq });
   res.json({ ok: true });
 });
 
