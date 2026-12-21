@@ -181,7 +181,8 @@ export async function checkEmbeddable(videoId, apiKey) {
   return canPlay(video) ? 'ok' : 'blocked';
 }
 
-// The playlist ID from a YouTube playlist link, or a bare playlist ID. Returns null when there isn't one.
+// The playlist ID from a YouTube or YouTube Music link (playlist, watch, youtu.be, or a Mix), or a bare playlist ID.
+// Returns null when there isn't one.
 export function parsePlaylistId(input) {
   const text = String(input ?? '').trim();
   if (/^(PL|UU|LL|FL|OL|RD)[A-Za-z0-9_-]{10,}$/.test(text)) return text;
@@ -192,9 +193,72 @@ export function parsePlaylistId(input) {
     return null;
   }
   const host = url.hostname.replace(/^www\./, '');
-  if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(host)) return null;
+  if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) return null;
   const list = url.searchParams.get('list');
   return list && /^[A-Za-z0-9_-]{10,}$/.test(list) ? list : null;
+}
+
+// A Mix is made by YouTube for each viewer (its ID starts with RD). The YouTube API can't read it,
+// so it is always read from the watch page.
+export function isMixId(listId) {
+  return /^RD/.test(listId);
+}
+
+// Finds every object stored under one of these keys, anywhere in the page data.
+function collect(node, keys, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  for (const [key, value] of Object.entries(node)) {
+    if (keys.includes(key)) out.push(value);
+    else collect(value, keys, out);
+  }
+  return out;
+}
+
+const textOf = (field) => field?.simpleText ?? field?.runs?.map((run) => run.text).join('') ?? '';
+
+// Reads a playlist or Mix without a key, from the list beside the video on the watch page. That list holds
+// the first 100 or so videos of a playlist, and about 25 of a Mix. Videos that can't be played are left out.
+export async function fetchPlaylistPage(listId, max) {
+  const params = new URLSearchParams({ list: listId, hl: 'id' });
+  // A Mix made from one video has that video's ID after RD; starting from it keeps the Mix the same.
+  const seed = /^RD([A-Za-z0-9_-]{11})$/.exec(listId);
+  if (seed) params.set('v', seed[1]);
+  const res = await fetch(`https://www.youtube.com/watch?${params}`, { headers: PAGE_HEADERS });
+  if (!res.ok) throw new Error(`YouTube menolak membuka playlist (HTTP ${res.status})`);
+  const html = await res.text();
+  const match = /var ytInitialData = (\{.*?\});<\/script>/s.exec(html);
+  let data = null;
+  try {
+    data = match ? JSON.parse(match[1]) : null;
+  } catch {
+    data = null;
+  }
+  const items = [];
+  const seen = new Set();
+  for (const video of collect(data, ['playlistPanelVideoRenderer'])) {
+    const videoId = video.videoId;
+    if (!VIDEO_ID.test(videoId ?? '') || seen.has(videoId) || video.unplayableText) continue;
+    seen.add(videoId);
+    items.push({ videoId, title: textOf(video.title), channel: textOf(video.shortBylineText) });
+    if (items.length >= max) break;
+  }
+  if (!items.length) {
+    throw new Error('Playlist tidak ditemukan atau kosong. Pastikan playlist-nya publik atau tidak dibatasi, dan link-nya benar.');
+  }
+  return items;
+}
+
+// The IDs, out of these, that oEmbed says can be embedded. Used without a key, 8 checks at a time.
+export async function fetchEmbeddableIdsWithoutKey(ids) {
+  const playable = new Set();
+  for (let start = 0; start < ids.length; start += 8) {
+    const batch = ids.slice(start, start + 8);
+    const checks = await Promise.all(batch.map((id) => oembedInfo(id).catch(() => ({ status: 'missing' }))));
+    batch.forEach((id, n) => {
+      if (checks[n].status === 'ok') playable.add(id);
+    });
+  }
+  return playable;
 }
 
 // Reads the videos of a YouTube playlist, up to max. Deleted and private videos are left out.

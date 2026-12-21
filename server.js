@@ -16,7 +16,7 @@ import { FeedBuffer } from './src/feed.js';
 import { RequestQueue, parseRequest } from './src/queue.js';
 import { MusicLibrary } from './src/library.js';
 import { Leaderboard, BOARDS, SAMPLE_BOARDS } from './src/leaderboard.js';
-import { searchVideo, searchVideos, checkEmbeddable, oembedInfo, parseVideoId, parsePlaylistId, fetchPlaylistItems, fetchEmbeddableIds } from './src/youtube.js';
+import { searchVideo, searchVideos, checkEmbeddable, oembedInfo, parseVideoId, parsePlaylistId, isMixId, fetchPlaylistItems, fetchPlaylistPage, fetchEmbeddableIds, fetchEmbeddableIdsWithoutKey } from './src/youtube.js';
 import { SESSION_COOKIE, sessionTokenFrom, tooManyAttempts } from './src/auth.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -635,16 +635,31 @@ app.post('/api/youtube/key/delete', (req, res) => {
 // Imports a YouTube playlist link into a playlist. Songs the owner blocked from playing outside YouTube are skipped.
 const IMPORT_MAX = 200;
 const IMPORT_REPLACE_MAX = 10;
+// Reads a playlist for import. With a key, the YouTube API reads it (up to IMPORT_MAX songs). A Mix, an import
+// without a key, and a playlist the API refuses are read from the watch page instead.
+async function playlistItemsFor(listId, key) {
+  if (key && !isMixId(listId)) {
+    try {
+      return await fetchPlaylistItems(listId, key, IMPORT_MAX);
+    } catch (err) {
+      const items = await fetchPlaylistPage(listId, IMPORT_MAX).catch(() => null);
+      if (items) return items;
+      throw err;
+    }
+  }
+  return fetchPlaylistPage(listId, IMPORT_MAX);
+}
+
 app.post('/api/library/playlists/:id/import', async (req, res) => {
   const playlist = req.ctx.library.findPlaylist(req.params.id);
   if (!playlist) return res.status(404).json({ error: 'Playlist tidak ditemukan' });
   const key = youtubeKeyOf(req.ctx);
-  if (!key) return res.status(400).json({ error: 'Import playlist butuh YouTube API. Hubungkan di Settings.' });
   const listId = parsePlaylistId(req.body?.link);
-  if (!listId) return res.status(400).json({ error: 'Link playlist YouTube tidak valid' });
+  if (!listId) return res.status(400).json({ error: 'Link playlist atau Mix YouTube tidak valid. Link harus berisi list=…' });
   try {
-    const items = await fetchPlaylistItems(listId, key, IMPORT_MAX);
-    const playable = await fetchEmbeddableIds(items.map((item) => item.videoId), key);
+    const items = await playlistItemsFor(listId, key);
+    const ids = items.map((item) => item.videoId);
+    const playable = key ? await fetchEmbeddableIds(ids, key) : await fetchEmbeddableIdsWithoutKey(ids);
     // Blocked songs get another upload of the same song, up to IMPORT_REPLACE_MAX, since each one costs a search.
     let replaced = 0;
     const songs = [];

@@ -919,7 +919,7 @@ function renderYouTubeKey(info) {
   const from = info.source === 'panel' ? 'dari panel' : 'dari .env';
   $('ytKeyStatus').textContent = info.connected
     ? `Terhubung (${from}): ${info.masked}`
-    : 'Belum terhubung. Pencarian request dan import playlist tidak aktif.';
+    : 'Belum terhubung. Request dan import playlist tetap jalan lewat halaman YouTube.';
   // Only a key connected here can be removed here; a key in .env belongs to the server.
   $('ytKeyDisconnect').disabled = info.source !== 'panel';
 }

@@ -157,13 +157,13 @@ Bagian di halaman ini:
 - **Mode putar:** pilih player YouTube atau tab YT Music (extension).
 - **Urutan putar:** **Berurutan** atau **Acak**.
 - **Playlist & antrian:**
-  - **Import playlist:** tempel link playlist YouTube (`?list=…`) lalu klik **Import playlist**. Import memakai YouTube API.
+  - **Import playlist:** tempel link playlist atau Mix YouTube / YouTube Music (link apa pun yang berisi `list=…`, termasuk `youtu.be`) lalu klik **Import playlist**. Dengan key, playlist dibaca lewat YouTube API (sampai 200 lagu). Tanpa key, atau kalau API menolak, playlist dibaca dari halaman YouTube (sekitar 100 lagu pertama). **Mix** (`list=RD…`) dibuat YouTube untuk tiap penonton dan tidak bisa dibaca API, jadi selalu dibaca dari halaman, sekitar 25 lagu. Lagu yang tidak bisa diputar di luar YouTube dilewati atau diganti versi lain.
   - Tambah, ubah nama, dan hapus playlist. Tambah atau hapus lagu di dalam playlist.
   - Masukkan satu lagu atau seluruh playlist ke antrean dari panel. Lagu dari panel tidak kena batas request chat.
 - **Song Requests:** daftar permintaan dari chat, dengan status pencarian YouTube-nya.
 - **Blacklists:** blokir penonton tertentu atau lagu tertentu. Request dari penonton atau lagu yang diblokir diabaikan, dan tetap tampil di aktivitas.
 
-Request dari chat dicari di YouTube. Tanpa key, pencarian membaca halaman hasil YouTube (cara yang sama dengan AI-VTuber v2): hanya video biasa yang dipilih, bukan live dan bukan yang lebih dari 10 menit, dan hanya yang bisa diputar di luar YouTube (dicek lewat oEmbed). Dengan key, pencarian memakai YouTube API dan juga menyaring video yang dibatasi umur atau diblokir di wilayah siaran. Wilayahnya Indonesia, atau isi `YOUTUBE_REGION` (kode negara) di `.env`. Hubungkan key di halaman **Settings** panel, atau isi `YOUTUBE_API_KEY` di `.env`. Import playlist tetap butuh key. Lagu dari playlist yang memakai link tidak memerlukan key.
+Request dari chat dicari di YouTube. Tanpa key, pencarian membaca halaman hasil YouTube (cara yang sama dengan AI-VTuber v2): hanya video biasa yang dipilih, bukan live dan bukan yang lebih dari 10 menit, dan hanya yang bisa diputar di luar YouTube (dicek lewat oEmbed). Dengan key, pencarian memakai YouTube API dan juga menyaring video yang dibatasi umur atau diblokir di wilayah siaran. Wilayahnya Indonesia, atau isi `YOUTUBE_REGION` (kode negara) di `.env`. Hubungkan key di halaman **Settings** panel, atau isi `YOUTUBE_API_KEY` di `.env`. Import playlist juga jalan tanpa key.
 
 Overlay YT Music: `http://127.0.0.1:3000/overlay/nowplaying.html?source=youtube`. Overlay player video (kalau mode player YouTube dipakai di OBS): `http://127.0.0.1:3000/overlay/player.html`, dengan `?video=0` untuk menyembunyikan video dan hanya memakai audionya.
 
@@ -233,7 +233,7 @@ Daftar semua akun Streamover yang sudah daftar. Menu **Streamer** di panel.
 
 - **Akun Streamover:** nama akun dan tombol **Keluar**.
 - **Status koneksi:** TikTok, Spotify, dan YT Music.
-- **YouTube API:** tempel key dari Google Cloud (YouTube Data API v3). Dipakai untuk mencari request dan mengimpor playlist. Tanpa key, request tetap dicari lewat halaman YouTube, tapi import playlist tidak bisa.
+- **YouTube API:** tempel key dari Google Cloud (YouTube Data API v3). Dipakai untuk mencari request dan mengimpor playlist. Tanpa key, request dicari dan playlist diimpor lewat halaman YouTube.
 - **Tes overlay:** kirim contoh chat, gift, follow, dan share ke overlay tanpa harus live. Tombol **+ Chat Manual** dan **Trigger Gift Manual** di Dashboard juga memakai contoh ini.
 
 ## Daftar overlay dan parameter URL

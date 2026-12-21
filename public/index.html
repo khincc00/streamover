@@ -847,7 +847,7 @@
                   <button id="plAddSong" class="btn small" type="button">Tambah lagu</button>
                 </div>
                 <div class="lib-row">
-                  <input id="plImportLink" placeholder="Link playlist YouTube (…?list=…)" aria-label="Link playlist YouTube">
+                  <input id="plImportLink" placeholder="Link playlist atau Mix YouTube (…?list=…)" aria-label="Link playlist atau Mix YouTube">
                   <button id="plImport" class="btn small" type="button">Import playlist</button>
                 </div>
                 <ol id="plSongs" class="lib-list"></ol>
@@ -1288,7 +1288,7 @@
 
         <div class="glass-strong rounded-[24px] p-6 max-w-[720px] space-y-3">
           <h2 class="text-[16px] font-bold tracking-tight">YouTube API</h2>
-          <p class="text-[12px] opacity-60">Dipakai untuk mencari request dari chat dan mengimpor playlist YouTube. Tanpa key, request tetap dicari lewat halaman YouTube, dan playlist dengan link tetap bisa diputar. Import playlist butuh key.</p>
+          <p class="text-[12px] opacity-60">Dipakai untuk mencari request dari chat dan mengimpor playlist YouTube. Tanpa key, request dicari dan playlist diimpor lewat halaman YouTube. Import tanpa key mengambil sekitar 100 lagu pertama.</p>
           <p id="ytKeyStatus" class="hint" role="status">Belum terhubung</p>
           <div class="lib-row">
             <input id="ytKeyInput" type="password" autocomplete="off" placeholder="Tempel API key dari Google Cloud" aria-label="YouTube API key">
