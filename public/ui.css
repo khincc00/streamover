@@ -839,3 +839,139 @@ body.has-dock { padding-bottom: 140px; }
 .app-content .pos-input { min-height: 32px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
 .pos-size { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-soft); }
 @media (max-width: 640px) { .pos-row { grid-template-columns: 1fr 1fr 1fr; } .pos-name { grid-column: 1 / -1; } }
+
+/* =====================================================================
+   WARNA AKHIR: netral dan satu aksen oranye bakar, tanpa gradasi
+   biru-ungu dan tanpa gumpalan warna di latar. Lapisan kaca tetap,
+   tetapi tipis dan hampir buram, supaya teks dan kartu tegas.
+   ===================================================================== */
+:root {
+  --bg: #f1f0ed;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-2: rgba(24, 24, 27, 0.035);
+  --surface-3: #ffffff;
+  --surface-solid: #ffffff;
+  --border: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.15);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 10px 28px -16px rgba(24, 24, 27, 0.18);
+  --glass-blur: blur(16px) saturate(120%);
+  --text: #1c1917;
+  --text-soft: #57534e;
+  --text-faint: #8a847d;
+  --ink: #1c1917;
+  --accent: #e2530a;
+  --accent-hover: #c2440a;
+  --accent-grad: var(--accent);
+  --accent-soft: rgba(226, 83, 10, 0.1);
+  --accent-text: #b4430a;
+  --focus: rgba(226, 83, 10, 0.24);
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+}
+:root[data-theme="dark"] {
+  --bg: #101011;
+  --surface: rgba(29, 29, 31, 0.92);
+  --surface-2: rgba(255, 255, 255, 0.04);
+  --surface-3: rgba(255, 255, 255, 0.08);
+  --surface-solid: #1d1d1f;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.7);
+  --text: #ededec;
+  --text-soft: #a8a29e;
+  --text-faint: #6f6a65;
+  --ink: #ededec;
+  --accent: #ff6b1f;
+  --accent-hover: #ff8547;
+  --accent-soft: rgba(255, 107, 31, 0.14);
+  --accent-text: #ff9a5c;
+  --focus: rgba(255, 107, 31, 0.3);
+}
+body.app-body { background: radial-gradient(1400px 700px at 75% -20%, rgba(255, 255, 255, 0.85), transparent 60%), var(--bg); }
+:root[data-theme="dark"] body.app-body { background: radial-gradient(1400px 700px at 75% -20%, rgba(255, 255, 255, 0.04), transparent 60%), var(--bg); }
+body.app-body::before, body.app-body::after { display: none; }
+.ui-card::before, .ui-stat::before { display: none; }
+
+/* Elemen utama memakai tinta, aksen hanya untuk aksi dan penanda */
+.brand-mark { background: var(--ink); color: var(--bg); box-shadow: none; }
+.avatar-btn { background: var(--ink); color: var(--bg); box-shadow: none; }
+.nav-link[aria-current="page"] { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08), inset 0 0 0 1px var(--border); }
+:root[data-theme="dark"] .nav-link[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--border); }
+.nav-link[aria-current="page"] svg { color: var(--accent); }
+.nav-link[aria-current="page"] .nav-count { background: var(--accent-soft); color: var(--accent-text); }
+.mnav-link[aria-current="page"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.ui-btn-primary, .btn.primary, .gamer-part-row .btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(24, 24, 27, 0.2);
+}
+.ui-btn-primary:hover, .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); filter: none; }
+.ui-btn, .btn { background: var(--surface-3); border-color: var(--border-strong); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05); }
+:root[data-theme="dark"] .ui-btn, :root[data-theme="dark"] .btn { box-shadow: none; }
+.ui-btn:hover, .btn:hover { background: var(--surface-2); }
+.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.btn.ghost:hover { background: var(--surface-2); }
+.ui-btn.is-on { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
+.chip { background: var(--surface-3); border-color: var(--border-strong); }
+.chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
+.yt-tabs, :root[data-theme="dark"] .yt-tabs { background: var(--surface-2); border-color: var(--border); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ui-option.is-on, .tpl[aria-checked="true"] { background: var(--surface-3); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.lib-item[aria-current="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); border-color: var(--border); }
+.ui-stat-accent { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
+.ui-stat-accent .ui-stat-value, .ui-stat-accent .ui-stat-label, .ui-stat-accent .ui-stat-label svg { color: var(--bg); }
+.ui-stat-accent .ui-stat-foot { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+.ui-stat-label svg { background: var(--surface-2); box-shadow: none; color: var(--text-soft); }
+.ui-stat-accent .ui-stat-label svg { background: rgba(255, 255, 255, 0.12); color: var(--accent); }
+:root[data-theme="dark"] .ui-stat-accent .ui-stat-label svg { background: rgba(0, 0, 0, 0.08); }
+.welcome-icon { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+.ui-badge-accent { background: var(--accent-soft); color: var(--accent-text); }
+#chatGrid .ring-2.ring-black { box-shadow: 0 0 0 2px var(--accent) !important; }
+.gamer-card[aria-checked="true"] .gamer-art { box-shadow: 0 0 0 2px var(--accent); }
+.gamer-card[aria-checked="true"] .gamer-card-name { color: var(--text); }
+.gamer-card[aria-checked="true"] .gamer-card-name::before { content: '● '; color: var(--accent); }
+.pos-row.is-selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.status[data-state="connected"] .dot { box-shadow: none; }
+::selection { background: rgba(226, 83, 10, 0.2); color: inherit; }
+
+/* ---------- Ketepatan tata letak ---------- */
+/* Tombol utama selalu oranye (aturan tombol biasa di atas tidak boleh menimpanya) */
+.ui-btn.ui-btn-primary, .btn.primary, .gamer-part-row .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ui-btn.ui-btn-primary:hover, .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.ui-btn.ui-btn-primary:disabled { background: var(--accent); opacity: 0.4; }
+.ui-btn.ui-btn-danger { color: #c2410c; }
+:root[data-theme="dark"] .ui-btn.ui-btn-danger { color: #ff8a65; }
+
+/* Kolom samping (Pakai di OBS, Adaptasi Warna) tidak ikut memanjang; ia mengikuti layar saat menggulir */
+.ui-page .grid:has(> .md\:col-span-2),
+.ui-page .grid:has(> .lg\:col-span-2) { align-items: start; }
+@media (min-width: 1024px) {
+  .ui-page .grid:has(> .md\:col-span-2) > :not(.md\:col-span-2),
+  .ui-page .grid:has(> .lg\:col-span-2) > :not(.lg\:col-span-2) { position: sticky; top: 84px; }
+}
+
+/* Kolom isian di dalam baris flex tidak membawa jarak bawahnya, jadi tombol di sampingnya sejajar */
+.app-content .flex > .field { margin-bottom: 0; }
+.app-content .flex.items-end > .ui-btn,
+.app-content .flex.items-end > .btn { height: 36px; }
+
+/* Judul kartu dan keterangannya: ukuran dan jarak sama di semua halaman */
+.ui-card-sub { font-size: 13px; line-height: 1.5; color: var(--text-soft); opacity: 1 !important; }
+.ui-card > .ui-card-title + .hint,
+.ui-card > .ui-card-title + p { margin-top: 4px; }
+
+/* Soundboard: tiga tombol slot dalam satu baris yang rata */
+#soundGrid .ui-option .flex { flex-wrap: nowrap; gap: 6px; }
+#soundGrid .ui-option .ui-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+#soundGrid .ui-option > .text-\[10px\] { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-faint); opacity: 1; }
+
+/* Jarak antar kartu dalam satu halaman seragam 20px */
+.ui-page.space-y-6 > * + * { margin-top: 20px; }
+.ui-page .grid.gap-4 { gap: 20px; }
+.ui-btn.ui-btn-primary:disabled { background: var(--surface-2); border-color: var(--border); color: var(--text-faint); opacity: 1; box-shadow: none; }
