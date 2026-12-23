@@ -205,11 +205,11 @@ const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
 
 const GAMER_TEXT_IDS = new Set(Object.values(GAMER_TEXT_FIELDS).flat().map((f) => f.id));
 
-// Ukuran bagian hasil tarik pegangan di pratinjau: 0.4 sampai 2.5, kelipatan 0.05. 1 berarti ukuran asli.
+// Ukuran bagian hasil tarik pegangan di pratinjau: 0.4 sampai 2.5, per 0.01. 1 berarti ukuran asli.
 function gamerScale(v) {
   const n = Number(v);
   if (!Number.isFinite(n) || n <= 0) return 1;
-  return Math.min(2.5, Math.max(0.4, Math.round(n * 20) / 20));
+  return Math.min(2.5, Math.max(0.4, Math.round(n * 100) / 100));
 }
 
 function normalizeGamer(saved = {}) {
@@ -2671,6 +2671,8 @@ function renderGamerControls() {
   else frame.dataset.edit = '1';
   stage.classList.toggle('is-editable', !split);
   $('gamerPosRow').hidden = split;
+  $('gamerPosGrid').hidden = split;
+  renderGamerPosGrid();
   const partsWrap = $('gamerParts');
   partsWrap.replaceChildren();
   for (const part of GAMER_PARTS) {
@@ -2954,6 +2956,114 @@ function renderGamerStyleEditor() {
     body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle, texts);
   }
   $('gamerStyleReset').disabled = !gamerPartCustomized(partId);
+}
+
+// ---- Posisi dan ukuran yang presisi: kolom X, Y, dan ukuran untuk tiap bagian ----
+// gamerRects: posisi sebenarnya di pratinjau (dilaporkan overlay), dipakai untuk bagian yang belum digeser.
+let gamerRects = {};
+let gamerSelectedPart = '';
+
+function gamerFrame() {
+  return document.querySelector('[data-frame="gamer"]');
+}
+
+function sendToGamerPreview(message) {
+  gamerFrame()?.contentWindow?.postMessage(message, location.origin);
+}
+
+function renderGamerPosGrid() {
+  const grid = $('gamerPosGrid');
+  if (!grid) return;
+  const g = settings.gamer;
+  const fmt = gamerFormat(g.format);
+  grid.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'pos-row pos-head';
+  head.innerHTML = '<span>Bagian</span><span>X</span><span>Y</span><span>Ukuran</span><span></span>';
+  grid.append(head);
+  for (const part of GAMER_PARTS) {
+    if (!g.parts[part.id] || (part.id === 'cam' && g.cam === 'off')) continue;
+    const saved = g.pos[fmt.id][part.id];
+    const now = saved || gamerRects[part.id];
+    const row = document.createElement('div');
+    row.className = 'pos-row';
+    row.dataset.part = part.id;
+    row.classList.toggle('is-selected', gamerSelectedPart === part.id);
+    const name = document.createElement('button');
+    name.type = 'button';
+    name.className = 'pos-name';
+    name.textContent = part.label;
+    name.title = 'Pilih bagian ini di pratinjau';
+    name.addEventListener('click', () => {
+      gamerSelectedPart = part.id;
+      sendToGamerPreview({ type: 'gamer-select', part: part.id });
+      for (const r of grid.querySelectorAll('.pos-row')) r.classList.toggle('is-selected', r.dataset.part === part.id);
+    });
+    const field = (key, value, opts) => {
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.className = 'ui-input pos-input';
+      input.dataset.key = key;
+      input.step = opts.step;
+      input.min = opts.min;
+      input.max = opts.max;
+      input.value = value ?? '';
+      input.placeholder = 'auto';
+      input.setAttribute('aria-label', `${opts.label} ${part.label}`);
+      input.addEventListener('input', () => applyPosInput(part.id, row));
+      return input;
+    };
+    const x = field('x', now?.x, { step: 1, min: 0, max: fmt.w, label: 'Posisi X' });
+    const y = field('y', now?.y, { step: 1, min: 0, max: fmt.h, label: 'Posisi Y' });
+    const size = field('s', now ? Math.round((now.s || 1) * 100) : '', { step: 1, min: 40, max: 250, label: 'Ukuran persen' });
+    const sizeWrap = document.createElement('label');
+    sizeWrap.className = 'pos-size';
+    sizeWrap.append(size, '%');
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'btn ghost small';
+    reset.textContent = 'Reset';
+    reset.disabled = !saved;
+    reset.addEventListener('click', () => {
+      delete settings.gamer.pos[fmt.id][part.id];
+      changedGamer();
+      renderGamerControls();
+    });
+    row.append(name, x, y, sizeWrap, reset);
+    grid.append(row);
+  }
+}
+
+// Angka yang diketik langsung diterapkan ke pratinjau dan disimpan, tanpa memuat ulang pratinjau.
+function applyPosInput(partId, row) {
+  const fmt = gamerFormat(settings.gamer.format);
+  const val = (key) => row.querySelector(`[data-key="${key}"]`).value;
+  const fallback = gamerRects[partId] || { x: 0, y: 0, s: 1 };
+  const x = val('x') === '' ? fallback.x : Number(val('x'));
+  const y = val('y') === '' ? fallback.y : Number(val('y'));
+  const pct = val('s') === '' ? (fallback.s || 1) * 100 : Number(val('s'));
+  if (![x, y, pct].every(Number.isFinite)) return;
+  const s = gamerScale(pct / 100);
+  const pos = { x: clampTo(Math.round(x), { min: 0, max: fmt.w }), y: clampTo(Math.round(y), { min: 0, max: fmt.h }) };
+  if (s !== 1) pos.s = s;
+  settings.gamer.pos[fmt.id][partId] = pos;
+  sendToGamerPreview({ type: 'gamer-set', part: partId, x: pos.x, y: pos.y, s });
+  row.querySelector('button.btn').disabled = false;
+  $('gamerPosReset').disabled = false;
+  saveSettings();
+  renderLinks();
+}
+
+// Isi ulang kolom satu bagian dari posisi terbaru, kecuali kolom yang sedang diketik.
+function syncPosRow(partId, pos) {
+  const row = $('gamerPosGrid')?.querySelector(`.pos-row[data-part="${partId}"]`);
+  if (!row) return;
+  const values = { x: pos.x, y: pos.y, s: Math.round((pos.s || 1) * 100) };
+  for (const [key, v] of Object.entries(values)) {
+    const input = row.querySelector(`[data-key="${key}"]`);
+    if (input && document.activeElement !== input) input.value = v;
+  }
+  row.querySelector('button.btn').disabled = !settings.gamer.pos[gamerFormat(settings.gamer.format).id][partId];
 }
 
 // Satu teks overlay: kolom isian dan sakelar Tampil. Kosong berarti teks bawaan template (terlihat sebagai contoh).
@@ -3498,6 +3608,18 @@ function bindGamer() {
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin) return;
     const data = event.data;
+    if (data?.type === 'gamer-rects' && data.parts && typeof data.parts === 'object') {
+      gamerRects = data.parts;
+      for (const [part, pos] of Object.entries(gamerRects)) {
+        if (!settings.gamer.pos[gamerFormat(settings.gamer.format).id][part]) syncPosRow(part, pos);
+      }
+      return;
+    }
+    if (data?.type === 'gamer-select' && GAMER_PARTS.some((p) => p.id === data.part)) {
+      gamerSelectedPart = data.part;
+      for (const r of document.querySelectorAll('#gamerPosGrid .pos-row')) r.classList.toggle('is-selected', r.dataset.part === data.part);
+      return;
+    }
     if (data?.type !== 'gamer-pos' || !GAMER_PARTS.some((p) => p.id === data.part)) return;
     const x = Number(data.x);
     const y = Number(data.y);
@@ -3506,6 +3628,7 @@ function bindGamer() {
     settings.gamer.pos[fmt.id][data.part] = { x: clampTo(Math.round(x), { min: 0, max: fmt.w }), y: clampTo(Math.round(y), { min: 0, max: fmt.h }) };
     const scale = gamerScale(data.s);
     if (scale !== 1) settings.gamer.pos[fmt.id][data.part].s = scale;
+    syncPosRow(data.part, { ...settings.gamer.pos[fmt.id][data.part], s: scale });
     $('gamerPosReset').disabled = false;
     saveSettings();
     renderLinks();

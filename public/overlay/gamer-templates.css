@@ -496,34 +496,45 @@ body.demo {
 .edit .g-resize {
   display: block;
   position: absolute;
-  right: -22px;
-  bottom: -22px;
-  width: 28px;
-  height: 28px;
+  right: -30px;
+  bottom: -30px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: #fff;
-  border: 4px solid #4ade80;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  border: 8px solid #4ade80;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
   cursor: nwse-resize;
   z-index: 20;
-  scale: 1;
+  /* Tetap seukuran ini berapa pun skala bagiannya */
+  scale: var(--inv, 1);
+  transform-origin: center;
   clip-path: none;
   transform: none;
   animation: none;
+  touch-action: none;
 }
+.edit .g-resize::after { content: ''; position: absolute; inset: -18px; border-radius: 50%; }
 .edit .g-resize:hover { background: #4ade80; }
-.edit .resizing .g-size-badge {
-  display: block;
+.edit [data-part].selected { outline: 3px solid #4ade80; outline-offset: 8px; }
+.edit .g-size-badge {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
+  left: 0;
+  top: -64px;
+  padding: 6px 14px;
+  border-radius: 10px;
   background: #4ade80;
   color: #052e16;
-  font: 700 22px system-ui, sans-serif;
+  font: 700 30px/1.2 ui-monospace, Menlo, monospace;
+  white-space: nowrap;
   z-index: 21;
+  scale: var(--inv, 1);
+  transform-origin: 0 100%;
+  pointer-events: none;
 }
+.edit .selected > .g-size-badge,
+.edit .resizing > .g-size-badge,
+.edit .dragging > .g-size-badge { display: block; }
 /* Bagian yang memotong isinya (killfeed, kamera) tetap menampilkan pegangan */
 
 /* ---------- Animasi bersama ---------- */

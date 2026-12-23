@@ -828,3 +828,14 @@ body.has-dock { padding-bottom: 140px; }
 .trig-audio { height: 32px; max-width: 220px; }
 .app-content .grid > .field { margin-bottom: 0; align-content: start; }
 @media (min-width: 640px) { .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Gamer Studio: kolom posisi dan ukuran per bagian */
+.pos-grid { display: grid; gap: 6px; }
+.pos-row { display: grid; grid-template-columns: minmax(120px, 1.4fr) 1fr 1fr 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 10px; }
+.pos-row.is-selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pos-head { font-size: 11.5px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 0; padding-bottom: 0; }
+.pos-name { text-align: left; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; }
+.pos-name:hover { color: var(--accent-text); }
+.app-content .pos-input { min-height: 32px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+.pos-size { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-soft); }
+@media (max-width: 640px) { .pos-row { grid-template-columns: 1fr 1fr 1fr; } .pos-name { grid-column: 1 / -1; } }

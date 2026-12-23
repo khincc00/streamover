@@ -203,10 +203,12 @@
 
     const SCALE_MIN = 0.4;
     const SCALE_MAX = 2.5;
+    // Skala per 1%. --inv dipakai pegangan ukuran supaya ukurannya tetap sama berapa pun skala bagiannya.
     function setScale(el, value) {
-      const v = clamp(Math.round(value * 20) / 20, SCALE_MIN, SCALE_MAX);
+      const v = clamp(Math.round(value * 100) / 100, SCALE_MIN, SCALE_MAX);
       el.style.scale = v === 1 ? '' : String(v);
       el.dataset.scale = v;
+      el.style.setProperty('--inv', String(1 / v));
       return v;
     }
     function placeAt(el, x, y) {
@@ -239,7 +241,7 @@
       // Posisi dan ukuran hasil drag di panel: ?xy_feed=1360,126 atau ?xy_feed=1360,126,1.25
       // (pojok kiri atas dalam px kanvas format ini, lalu skala bagian itu).
       for (const part of PARTS) {
-        const m = /^(-?\d{1,4}),(-?\d{1,4})(?:,(\d(?:\.\d{1,2})?))?$/.exec(params.get(`xy_${part}`) || '');
+        const m = /^(-?\d{1,4}),(-?\d{1,4})(?:,(\d(?:\.\d{1,3})?))?$/.exec(params.get(`xy_${part}`) || '');
         if (!m) continue;
         placeAt(partEl(part), clamp(Number(m[1]), -400, W), clamp(Number(m[2]), -400, H));
         if (m[3]) setScale(partEl(part), Number(m[3]));
@@ -738,15 +740,49 @@
       document.body.classList.add('edit');
       const GRID = 10;
       const scaleOf = (el) => Number(el.dataset.scale) || 1;
-      const send = (part, el) => parent.postMessage({
-        type: 'gamer-pos', part, x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 0, s: scaleOf(el),
-      }, location.origin);
+      const posOf = (el) => ({ x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 0 });
+      const send = (part, el) => parent.postMessage({ type: 'gamer-pos', part, ...posOf(el), s: scaleOf(el) }, location.origin);
+      // Posisi dan ukuran semua bagian saat ini, supaya kolom angka di panel menampilkan nilai yang sebenarnya.
+      const reportAll = () => {
+        const parts = {};
+        for (const part of PARTS) {
+          const el = partEl(part);
+          if (el.hidden) continue;
+          const r = el.getBoundingClientRect();
+          parts[part] = { x: Math.round(r.left), y: Math.round(r.top), s: scaleOf(el) };
+        }
+        parent.postMessage({ type: 'gamer-rects', parts }, location.origin);
+      };
+      // Bagian yang sedang dipilih bisa diatur dengan keyboard.
+      let selected = null;
+      const badgeOf = (el) => el.querySelector(':scope > .g-size-badge');
+      const showBadge = (el) => {
+        const { x, y } = posOf(el);
+        badgeOf(el).textContent = `${x}, ${y} · ${Math.round(scaleOf(el) * 100)}%`;
+      };
+      const select = (part) => {
+        for (const p of PARTS) partEl(p).classList.toggle('selected', p === part);
+        selected = part;
+        const el = partEl(part);
+        if (!el.classList.contains('pos-custom')) {
+          const r = el.getBoundingClientRect();
+          placeAt(el, Math.round(r.left), Math.round(r.top));
+        }
+        showBadge(el);
+        parent.postMessage({ type: 'gamer-select', part }, location.origin);
+      };
+      let sendTimer = null;
+      const sendSoon = (part, el) => {
+        clearTimeout(sendTimer);
+        sendTimer = setTimeout(() => send(part, el), 250);
+      };
+
       for (const part of PARTS) {
         const el = partEl(part);
         // Pegangan di pojok kanan bawah: tarik untuk memperbesar atau memperkecil bagian ini.
         const handle = document.createElement('span');
         handle.className = 'g-resize';
-        handle.title = 'Tarik untuk ubah ukuran';
+        handle.title = 'Tarik untuk ubah ukuran (Shift: kelipatan 10%)';
         el.append(handle);
         const badge = document.createElement('span');
         badge.className = 'g-size-badge';
@@ -755,26 +791,36 @@
           if (e.button !== 0) return;
           e.preventDefault();
           e.stopPropagation();
+          select(part);
           handle.setPointerCapture(e.pointerId);
-          const r = el.getBoundingClientRect();
-          placeAt(el, Math.round(r.left), Math.round(r.top));
           const startS = scaleOf(el);
-          const baseW = r.width / startS;
-          const baseH = r.height / startS;
+          const r = el.getBoundingClientRect();
+          const w = r.width;
+          const h = r.height;
           const startX = e.clientX;
           const startY = e.clientY;
           el.classList.add('resizing');
+          let frame = 0;
+          let last = null;
+          const apply = () => {
+            frame = 0;
+            const { dx, dy, shift } = last;
+            // Tarikan diproyeksikan ke diagonal bagian itu, jadi ukuran berubah mulus ke arah mana pun.
+            const factor = (w * (w + dx) + h * (h + dy)) / (w * w + h * h);
+            let v = startS * factor;
+            if (shift) v = Math.round(v * 10) / 10;
+            setScale(el, v);
+            showBadge(el);
+          };
           const move = (ev) => {
-            // Ikuti arah tarikan yang paling jauh, supaya bagian yang pendek (bar) tetap mudah diubah.
-            const byW = (r.width + ev.clientX - startX) / baseW;
-            const byH = (r.height + ev.clientY - startY) / baseH;
-            const v = setScale(el, Math.abs(byW - startS) > Math.abs(byH - startS) ? byW : byH);
-            badge.textContent = `${Math.round(v * 100)}%`;
+            last = { dx: ev.clientX - startX, dy: ev.clientY - startY, shift: ev.shiftKey };
+            if (!frame) frame = requestAnimationFrame(apply);
           };
           const up = () => {
             handle.removeEventListener('pointermove', move);
             handle.removeEventListener('pointerup', up);
             handle.removeEventListener('pointercancel', up);
+            if (frame) { cancelAnimationFrame(frame); if (last) apply(); }
             el.classList.remove('resizing');
             send(part, el);
           };
@@ -785,20 +831,19 @@
         el.addEventListener('pointerdown', (e) => {
           if (e.button !== 0) return;
           e.preventDefault();
+          select(part);
           el.setPointerCapture(e.pointerId);
           const r = el.getBoundingClientRect();
           const offX = e.clientX - r.left;
           const offY = e.clientY - r.top;
-          let x = Math.round(r.left);
-          let y = Math.round(r.top);
-          placeAt(el, x, y);
           el.classList.add('dragging');
           const move = (ev) => {
-            // Shift: tanpa grid, untuk posisi yang lebih halus.
+            // Menempel ke kotak 10 px. Shift: geser bebas per pixel.
             const g = ev.shiftKey ? 1 : GRID;
-            x = clamp(Math.round((ev.clientX - offX) / g) * g, 0, Math.max(0, W - r.width));
-            y = clamp(Math.round((ev.clientY - offY) / g) * g, 0, Math.max(0, H - r.height));
+            const x = clamp(Math.round((ev.clientX - offX) / g) * g, 0, Math.max(0, W - r.width));
+            const y = clamp(Math.round((ev.clientY - offY) / g) * g, 0, Math.max(0, H - r.height));
             placeAt(el, x, y);
+            showBadge(el);
           };
           const up = () => {
             el.removeEventListener('pointermove', move);
@@ -812,6 +857,48 @@
           el.addEventListener('pointercancel', up);
         });
       }
+
+      // Keyboard: panah geser 1 px (Shift 10 px), + / - ukuran 1% (Shift 10%), 0 kembali 100%, Esc batal pilih.
+      window.addEventListener('keydown', (e) => {
+        if (!selected) return;
+        const el = partEl(selected);
+        const step = e.shiftKey ? 10 : 1;
+        const { x, y } = posOf(el);
+        const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+        if (moves[e.key]) {
+          placeAt(el, clamp(x + moves[e.key][0], 0, W), clamp(y + moves[e.key][1], 0, H));
+        } else if (e.key === '+' || e.key === '=') {
+          setScale(el, scaleOf(el) + (e.shiftKey ? 0.1 : 0.01));
+        } else if (e.key === '-' || e.key === '_') {
+          setScale(el, scaleOf(el) - (e.shiftKey ? 0.1 : 0.01));
+        } else if (e.key === '0') {
+          setScale(el, 1);
+        } else if (e.key === 'Escape') {
+          el.classList.remove('selected');
+          selected = null;
+          return;
+        } else {
+          return;
+        }
+        e.preventDefault();
+        showBadge(el);
+        sendSoon(selected, el);
+      });
+
+      // Angka dari panel (kolom X, Y, ukuran) diterapkan langsung tanpa memuat ulang pratinjau.
+      window.addEventListener('message', (event) => {
+        if (event.origin !== location.origin) return;
+        const d = event.data;
+        if (d?.type === 'gamer-select' && PARTS.includes(d.part)) { select(d.part); return; }
+        if (d?.type !== 'gamer-set' || !PARTS.includes(d.part)) return;
+        const el = partEl(d.part);
+        placeAt(el, clamp(Math.round(Number(d.x) || 0), 0, W), clamp(Math.round(Number(d.y) || 0), 0, H));
+        setScale(el, Number(d.s) || 1);
+        showBadge(el);
+      });
+
+      // Laporan awal setelah animasi masuk selesai, supaya posisinya sudah tetap.
+      setTimeout(reportAll, 1400);
     }
 
     loadConfig().finally(() => connectHub(handle));

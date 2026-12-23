@@ -1245,9 +1245,10 @@
               <span class="stage-label">Gamer</span>
             </div>
             <div id="gamerPosRow" class="flex items-center gap-2 flex-wrap">
-              <p class="hint flex-1 min-w-[220px]">Drag bagian yang bergaris putus-putus di pratinjau untuk memindahkan posisinya, dan tarik pegangan bulat di pojok kanan bawahnya untuk mengubah ukuran (40% sampai 250%). Posisi menempel ke kotak 10 px, tahan Shift untuk geser halus. Posisi dan ukuran disimpan terpisah untuk landscape dan portrait, jadi salin ulang link setelah mengubahnya.</p>
+              <p class="hint flex-1 min-w-[220px]">Drag bagian di pratinjau untuk memindahkan, tarik pegangan bulat hijau di pojok kanan bawah untuk mengubah ukuran (40% sampai 250%, per 1%; tahan Shift untuk kelipatan 10%). Untuk presisi: klik satu bagian, lalu pakai panah (1 px, Shift 10 px), + / − (1%, Shift 10%), dan 0 untuk 100%, atau ketik angkanya di kolom di bawah. Posisi dan ukuran disimpan terpisah untuk landscape dan portrait, jadi salin ulang link setelah mengubahnya.</p>
               <button id="gamerPosReset" class="btn ghost small" type="button">Reset posisi &amp; ukuran</button>
             </div>
+            <div id="gamerPosGrid" class="pos-grid" aria-label="Posisi dan ukuran tiap bagian"></div>
             <div class="flex gap-2 flex-wrap">
               <button data-test="gift" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Tes gift</button>
               <button data-test="follow" class="ui-btn ui-btn-sm" type="button">Tes follow</button>
