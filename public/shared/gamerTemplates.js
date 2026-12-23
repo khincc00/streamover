@@ -33,9 +33,9 @@ export const GAMER_TEMPLATES = [
   {
     id: 'quest',
     label: '16-Bit Classic',
-    hint: 'Era konsol 16-bit: jendela dialog berbingkai, judul emas, teks diketik',
-    colors: ['#ffd34d', '#5be37d', '#16205e'],
-    words: { gift: 'TREASURE!', follow: 'A NEW HERO', share: 'WORD SPREADS', level: 'QUEST CLEAR' },
+    hint: 'Plastik konsol abu-abu, aksen empat warna tombol, kamera ala monitor CRT',
+    colors: ['#e0383e', '#2f5fd0', '#c9c7d0'],
+    words: { gift: 'POWER UP!', follow: 'PLAYER 2 JOINED', share: 'SHARED!', level: 'STAGE CLEAR' },
   },
 ];
 
