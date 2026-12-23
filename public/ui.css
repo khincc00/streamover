@@ -975,3 +975,178 @@ body.app-body::before, body.app-body::after { display: none; }
 .ui-page.space-y-6 > * + * { margin-top: 20px; }
 .ui-page .grid.gap-4 { gap: 20px; }
 .ui-btn.ui-btn-primary:disabled { background: var(--surface-2); border-color: var(--border); color: var(--text-faint); opacity: 1; box-shadow: none; }
+
+/* =====================================================================
+   MONOKROM + KACA: tanpa aksen warna. Tinta (hitam / putih di mode malam)
+   untuk aksi dan pilihan. Kartu kaca bening dengan blur kuat di atas latar
+   berbentuk cahaya lembut abu-putih, supaya efek kacanya terlihat.
+   ===================================================================== */
+:root {
+  --bg: #e6e5e2;
+  --surface: rgba(255, 255, 255, 0.52);
+  --surface-2: rgba(255, 255, 255, 0.38);
+  --surface-3: rgba(255, 255, 255, 0.78);
+  --surface-solid: #ffffff;
+  --border: rgba(28, 25, 23, 0.08);
+  --border-strong: rgba(28, 25, 23, 0.13);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(28, 25, 23, 0.04);
+  --glass-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 18px 40px -18px rgba(28, 25, 23, 0.22);
+  --glass-blur: blur(30px) saturate(160%);
+  --ink: #1c1917;
+  --accent: #1c1917;
+  --accent-hover: #000000;
+  --accent-grad: #1c1917;
+  --accent-soft: rgba(28, 25, 23, 0.07);
+  --accent-text: #1c1917;
+  --focus: rgba(28, 25, 23, 0.18);
+}
+:root[data-theme="dark"] {
+  --bg: #0b0b0c;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.04);
+  --surface-3: rgba(255, 255, 255, 0.1);
+  --surface-solid: #1b1b1d;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  --ink: #f2f2f0;
+  --accent: #f2f2f0;
+  --accent-hover: #ffffff;
+  --accent-grad: #f2f2f0;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-text: #f2f2f0;
+  --focus: rgba(255, 255, 255, 0.22);
+}
+
+/* Latar: bentuk cahaya putih dan bayangan abu yang bergeser sangat pelan */
+body.app-body { background: var(--bg); }
+:root[data-theme="dark"] body.app-body { background: var(--bg); }
+body.app-body::before,
+body.app-body::after { display: block; }
+body.app-body::before {
+  background:
+    radial-gradient(34vmax 30vmax at 18% 12%, rgba(255, 255, 255, 0.95), transparent 62%),
+    radial-gradient(30vmax 26vmax at 86% 24%, rgba(255, 255, 255, 0.75), transparent 62%),
+    radial-gradient(38vmax 30vmax at 70% 96%, rgba(160, 156, 150, 0.45), transparent 64%),
+    radial-gradient(28vmax 24vmax at 8% 82%, rgba(190, 186, 180, 0.4), transparent 62%);
+}
+body.app-body::after {
+  opacity: 1;
+  background: radial-gradient(26vmax 22vmax at 48% 46%, rgba(255, 255, 255, 0.55), transparent 64%);
+}
+:root[data-theme="dark"] body.app-body::before {
+  background:
+    radial-gradient(34vmax 30vmax at 18% 10%, rgba(255, 255, 255, 0.09), transparent 62%),
+    radial-gradient(30vmax 26vmax at 88% 26%, rgba(255, 255, 255, 0.06), transparent 62%),
+    radial-gradient(38vmax 30vmax at 70% 96%, rgba(255, 255, 255, 0.05), transparent 64%);
+}
+:root[data-theme="dark"] body.app-body::after { background: radial-gradient(26vmax 22vmax at 48% 46%, rgba(255, 255, 255, 0.03), transparent 64%); }
+
+/* Bahan kaca yang lebih kuat untuk sidebar, topbar, dan kartu */
+.sidebar, .ui-card, .ui-stat, .glass, .glass-strong {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.38));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .ui-card,
+:root[data-theme="dark"] .ui-stat { background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)); }
+/* Kilau tipis di sudut kiri atas kartu kaca */
+.ui-card::before, .ui-stat::before {
+  display: block;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 30%);
+  opacity: 0.55;
+}
+:root[data-theme="dark"] .ui-card::before, :root[data-theme="dark"] .ui-stat::before { background: linear-gradient(140deg, rgba(255, 255, 255, 0.08), transparent 32%); opacity: 1; }
+.topbar { background: color-mix(in srgb, var(--bg) 40%, transparent); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.pill, .status, .icon-btn { background: rgba(255, 255, 255, 0.5); border-color: var(--glass-edge); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+:root[data-theme="dark"] .pill, :root[data-theme="dark"] .status, :root[data-theme="dark"] .icon-btn { background: rgba(255, 255, 255, 0.06); }
+.pill .pill-dot[style*="accent"] { background: var(--ink) !important; }
+
+/* Kartu di dalam kartu: kaca tipis */
+.ui-option, .link, .feed li, .queue-item, .lib-item, .tpl, .ui-callout, .gamer-part-row, .gamer-color, .ui-well, .active-tpl {
+  background: rgba(255, 255, 255, 0.42);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+:root[data-theme="dark"] .ui-option, :root[data-theme="dark"] .link, :root[data-theme="dark"] .feed li,
+:root[data-theme="dark"] .queue-item, :root[data-theme="dark"] .lib-item, :root[data-theme="dark"] .tpl,
+:root[data-theme="dark"] .ui-callout, :root[data-theme="dark"] .gamer-part-row, :root[data-theme="dark"] .gamer-color,
+:root[data-theme="dark"] .ui-well, :root[data-theme="dark"] .active-tpl {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.ui-option:hover, .lib-item:hover { background: rgba(255, 255, 255, 0.62); }
+:root[data-theme="dark"] .ui-option:hover, :root[data-theme="dark"] .lib-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Isian dan tombol: kaca terang */
+.ui-input,
+.app-content input[type="text"]:not(.ui-input-bare),
+.app-content input[type="search"],
+.app-content input[type="url"],
+.app-content input[type="password"],
+.app-content input[type="number"],
+.app-content input:not([type]):not(.ui-input-bare),
+.app-content select,
+.app-content textarea,
+.lib-row input,
+.ui-input-group { background: rgba(255, 255, 255, 0.6); border-color: rgba(28, 25, 23, 0.1); }
+:root[data-theme="dark"] .ui-input,
+:root[data-theme="dark"] .app-content input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]):not(.ui-input-bare),
+:root[data-theme="dark"] .app-content select,
+:root[data-theme="dark"] .app-content textarea,
+:root[data-theme="dark"] .ui-input-group { background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.1); }
+.ui-btn, .btn, .chip, .test { background: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(28, 25, 23, 0.08), 0 0 0 1px rgba(28, 25, 23, 0.06); }
+.ui-btn:hover, .btn:hover, .chip:hover, .test:hover { background: rgba(255, 255, 255, 0.85); }
+:root[data-theme="dark"] .ui-btn, :root[data-theme="dark"] .btn, :root[data-theme="dark"] .chip, :root[data-theme="dark"] .test { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+:root[data-theme="dark"] .ui-btn:hover, :root[data-theme="dark"] .btn:hover, :root[data-theme="dark"] .chip:hover, :root[data-theme="dark"] .test:hover { background: rgba(255, 255, 255, 0.13); }
+.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* Aksi utama dan pilihan aktif: tinta */
+.ui-btn.ui-btn-primary, .btn.primary, .gamer-part-row .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.ui-btn.ui-btn-primary:hover, .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.ui-btn.ui-btn-primary:disabled { background: rgba(28, 25, 23, 0.06); border-color: transparent; color: var(--text-faint); }
+:root[data-theme="dark"] .ui-btn.ui-btn-primary:disabled { background: rgba(255, 255, 255, 0.06); }
+.ui-btn.ui-btn-danger { color: #b91c1c; }
+:root[data-theme="dark"] .ui-btn.ui-btn-danger { color: #fca5a5; }
+.chip[aria-checked="true"], .ui-btn.is-on { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
+.nav-link[aria-current="page"] { background: rgba(255, 255, 255, 0.75); color: var(--text); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(28, 25, 23, 0.08), 0 0 0 1px rgba(28, 25, 23, 0.05); }
+:root[data-theme="dark"] .nav-link[aria-current="page"] { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.nav-link[aria-current="page"] svg { color: var(--ink); }
+.nav-link[aria-current="page"] .nav-count { background: var(--ink); color: var(--bg); }
+.ui-option.is-on, .tpl[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+.lib-item[aria-current="true"] { background: rgba(255, 255, 255, 0.75); box-shadow: inset 3px 0 0 var(--ink); }
+:root[data-theme="dark"] .lib-item[aria-current="true"] { background: rgba(255, 255, 255, 0.1); }
+#chatGrid .ring-2.ring-black { box-shadow: 0 0 0 2px var(--ink) !important; }
+.gamer-card[aria-checked="true"] .gamer-art { box-shadow: 0 0 0 2px var(--ink); }
+.gamer-card[aria-checked="true"] .gamer-card-name::before { color: var(--ink); }
+.pos-row.is-selected { background: rgba(255, 255, 255, 0.6); box-shadow: inset 3px 0 0 var(--ink); }
+:root[data-theme="dark"] .pos-row.is-selected { background: rgba(255, 255, 255, 0.08); }
+.ui-stat-accent { background: var(--ink); color: var(--bg); border-color: transparent; }
+.ui-stat-accent .ui-stat-label svg { color: var(--bg); background: rgba(127, 127, 127, 0.25); }
+.welcome-icon { background: var(--ink); color: var(--bg); }
+.ui-badge-accent { background: var(--ink); color: var(--bg); }
+input[type="range"], .check input, input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
+.dock input[type="range"] { accent-color: #fff; }
+::selection { background: rgba(28, 25, 23, 0.16); color: inherit; }
+:root[data-theme="dark"] ::selection { background: rgba(255, 255, 255, 0.2); }
+.status[data-state="connected"] .dot { background: #16a34a; }
+/* Mode malam: aksi utama dan kartu statistik utama tetap tinta (putih) */
+:root[data-theme="dark"] .ui-btn.ui-btn-primary,
+:root[data-theme="dark"] .btn.primary { background: var(--ink); border-color: var(--ink); color: #0b0b0c; box-shadow: none; }
+:root[data-theme="dark"] .ui-btn.ui-btn-primary:hover,
+:root[data-theme="dark"] .btn.primary:hover { background: #fff; }
+:root[data-theme="dark"] .ui-btn.ui-btn-primary:disabled { background: rgba(255, 255, 255, 0.06); color: var(--text-faint); }
+:root[data-theme="dark"] .ui-stat.ui-stat-accent { background: var(--ink); border-color: transparent; }
+:root[data-theme="dark"] .ui-stat-accent .ui-stat-value,
+:root[data-theme="dark"] .ui-stat-accent .ui-stat-label { color: #0b0b0c; }
+:root[data-theme="dark"] .ui-stat-accent .ui-stat-foot { color: rgba(11, 11, 12, 0.6); }
+:root[data-theme="dark"] .ui-stat-accent .ui-stat-label svg { color: #0b0b0c; background: rgba(0, 0, 0, 0.08); }
+:root[data-theme="dark"] .chip[aria-checked="true"],
+:root[data-theme="dark"] .ui-btn.is-on { background: var(--ink); color: #0b0b0c; border-color: var(--ink); }
