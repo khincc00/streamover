@@ -10,6 +10,7 @@
 <body>
   <div id="root" class="g">
     <header class="g-bar" data-part="stats">
+      <span class="g-sweep" aria-hidden="true"></span>
       <div class="g-live"><span class="g-dot"></span><span id="liveText">OFFLINE</span></div>
       <div class="g-titles">
         <span id="title" class="g-title"></span>
@@ -25,6 +26,11 @@
     <div id="cam" class="g-cam" data-part="cam">
       <span class="g-cam-c c1"></span><span class="g-cam-c c2"></span><span class="g-cam-c c3"></span><span class="g-cam-c c4"></span>
       <div class="g-cam-frame"></div>
+      <div class="g-cam-hud" aria-hidden="true">
+        <span class="g-cam-meta">CAM 01 · 1080p60</span>
+        <span class="g-cam-eq"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="g-cam-cross"></span>
+      </div>
       <div class="g-cam-plate"><span class="g-cam-rec"></span><span id="camName">PLAYER 1</span></div>
     </div>
 
@@ -39,8 +45,10 @@
         <span id="xpLabel" class="g-xp-label">GIFT GOAL</span>
         <span id="xpNums" class="g-xp-nums">0 / 100</span>
       </div>
-      <div class="g-xp-track"><div id="xpFill" class="g-xp-fill"></div><div class="g-xp-ticks"></div></div>
+      <div id="xpTrack" class="g-xp-track"><div id="xpFill" class="g-xp-fill"></div><div class="g-xp-ticks"></div><div class="g-xp-spark"></div></div>
     </footer>
+
+    <div id="screenFlash" class="g-screen-flash" aria-hidden="true"></div>
   </div>
 
   <script type="module">
@@ -156,6 +164,14 @@
       $('xpIcon').hidden = false;
     }
 
+    const SCALE_MIN = 0.4;
+    const SCALE_MAX = 2.5;
+    function setScale(el, value) {
+      const v = clamp(Math.round(value * 20) / 20, SCALE_MIN, SCALE_MAX);
+      el.style.scale = v === 1 ? '' : String(v);
+      el.dataset.scale = v;
+      return v;
+    }
     function placeAt(el, x, y) {
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
@@ -182,10 +198,13 @@
       if (ONLY === 'feed') el.style.flexDirection = 'column';
       if (ONLY === 'alerts') el.style.alignItems = 'center';
     } else {
-      // Posisi hasil drag di panel: ?xy_feed=1360,126 (pojok kiri atas, dalam px kanvas format ini).
+      // Posisi dan ukuran hasil drag di panel: ?xy_feed=1360,126 atau ?xy_feed=1360,126,1.25
+      // (pojok kiri atas dalam px kanvas format ini, lalu skala bagian itu).
       for (const part of PARTS) {
-        const m = /^(-?\d{1,4}),(-?\d{1,4})$/.exec(params.get(`xy_${part}`) || '');
-        if (m) placeAt(partEl(part), clamp(Number(m[1]), -400, W), clamp(Number(m[2]), -400, H));
+        const m = /^(-?\d{1,4}),(-?\d{1,4})(?:,(\d(?:\.\d{1,2})?))?$/.exec(params.get(`xy_${part}`) || '');
+        if (!m) continue;
+        placeAt(partEl(part), clamp(Number(m[1]), -400, W), clamp(Number(m[2]), -400, H));
+        if (m[3]) setScale(partEl(part), Number(m[3]));
       }
     }
     document.documentElement.style.setProperty('--cw', `${W}px`);
@@ -221,6 +240,13 @@
       const from = shown.get(el) ?? to;
       shown.set(el, to);
       if (from === to) { el.textContent = fmt(to); return; }
+      if (to > from && el.closest('.g-stat')) {
+        const delta = document.createElement('span');
+        delta.className = 'g-delta';
+        delta.textContent = `+${fmt(to - from)}`;
+        el.closest('.g-stat').append(delta);
+        setTimeout(() => delta.remove(), 1300);
+      }
       const start = performance.now();
       const dur = 600;
       el.classList.remove('bump');
@@ -249,8 +275,9 @@
       $('xpLevel').textContent = `${LVL} ${level}`;
       $('xpNums').textContent = `${fmt(into)} / ${fmt(GOAL)}`;
       $('xpFill').style.width = `${(into / GOAL) * 100}%`;
+      $('xpTrack').style.setProperty('--p', `${(into / GOAL) * 100}%`);
       if (lastLevel !== null && level > lastLevel) {
-        enqueue({ kind: 'level', headline: txt('hLevel'), name: `LEVEL ${level}`, sub: txt('sLevel'), avatar: '' });
+        enqueue({ kind: 'level', tier: 'legendary', tag: 'ACHIEVEMENT UNLOCKED', headline: txt('hLevel'), name: `LEVEL ${level}`, sub: txt('sLevel'), avatar: '' });
         const xp = root.querySelector('.g-xp');
         xp.classList.remove('flash');
         void xp.offsetWidth;
@@ -297,21 +324,32 @@
     function pushFeed(msg) {
       if (!isShown('feed')) return;
       const feed = $('feed');
-      feed.prepend(feedRow(msg));
+      const row = feedRow(msg);
+      feed.prepend(row);
+      if (!DEMO) setTimeout(() => row.classList.add('old'), 12000);
       while (feed.children.length > FEED_MAX) feed.lastElementChild.remove();
     }
 
     // ---- Alert besar ----
     const queue = [];
     let busy = false;
+    // Tingkat "loot" dari nilai gift, seperti rarity di game: makin mahal, makin heboh efeknya.
+    const TIER_NAME = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY' };
+    function giftTier(d) {
+      if (d >= 1000) return 'legendary';
+      if (d >= 100) return 'epic';
+      if (d >= 10) return 'rare';
+      return 'common';
+    }
     function describe(msg) {
       const name = msg.user?.nickname || msg.user?.uniqueId || 'Penonton';
       if (msg.type === 'gift') {
         const d = (Number(msg.gift.diamonds) || 0) * (Number(msg.gift.count) || 1);
-        return { kind: 'gift', headline: txt('hGift'), name, sub: `${msg.gift.name} ×${msg.gift.count}${d ? ` · +${fmt(d)} XP` : ''}`, avatar: msg.user?.avatar, image: msg.gift.image };
+        const tier = giftTier(d);
+        return { kind: 'gift', tier, tag: `${TIER_NAME[tier]} DROP`, headline: txt('hGift'), name, sub: `${msg.gift.name} ×${msg.gift.count}${d ? ` · +${fmt(d)} XP` : ''}`, avatar: msg.user?.avatar, image: msg.gift.image };
       }
-      if (msg.type === 'follow') return { kind: 'follow', headline: txt('hFollow'), name, sub: txt('sFollow'), avatar: msg.user?.avatar };
-      if (msg.type === 'share') return { kind: 'share', headline: txt('hShare'), name, sub: txt('sShare'), avatar: msg.user?.avatar };
+      if (msg.type === 'follow') return { kind: 'follow', tier: 'rare', tag: '+1 FOLLOWER', headline: txt('hFollow'), name, sub: txt('sFollow'), avatar: msg.user?.avatar };
+      if (msg.type === 'share') return { kind: 'share', tier: 'rare', tag: 'LIVE SHARED', headline: txt('hShare'), name, sub: txt('sShare'), avatar: msg.user?.avatar };
       return null;
     }
 
@@ -334,7 +372,21 @@
     function alertCard(item) {
       const card = document.createElement('div');
       card.className = `g-alert k-${item.kind}`;
+      card.dataset.tier = item.tier || 'rare';
       card.style.setProperty('--show', `${SHOW_MS}ms`);
+
+      // Efek di belakang judul: gelombang kejut, sinar berputar, dan cahaya sesuai tingkat.
+      const fx = document.createElement('div');
+      fx.className = 'g-fx';
+      fx.innerHTML = '<span class="g-glow"></span><span class="g-rays"></span><span class="g-ring"></span><span class="g-ring r2"></span>';
+
+      const tag = document.createElement('div');
+      tag.className = 'g-alert-tag';
+      tag.textContent = item.tag || '';
+
+      const timer = document.createElement('div');
+      timer.className = 'g-alert-timer';
+      timer.append(document.createElement('i'));
 
       const head = document.createElement('div');
       head.className = 'g-alert-head';
@@ -376,7 +428,7 @@
         burst.append(p);
       }
 
-      card.append(burst);
+      card.append(fx, burst);
       // Gambar atau GIF kustom di atas judul alert.
       if (hasImg('alerts')) {
         const art = document.createElement('img');
@@ -385,7 +437,7 @@
         art.alt = '';
         card.append(art);
       }
-      card.append(head, body);
+      card.append(tag, head, body, timer);
       return card;
     }
 
@@ -404,6 +456,14 @@
       $('alertStage').replaceChildren(card);
       playSound();
       root.classList.add('alerting');
+      // Gift besar dan naik level: layar berkedip dan bergetar sebentar.
+      if (item.tier === 'epic' || item.tier === 'legendary') {
+        for (const [el, cls] of [[$('screenFlash'), 'on'], [root, 'hit']]) {
+          el.classList.remove(cls);
+          void el.offsetWidth;
+          el.classList.add(cls);
+        }
+      }
       await new Promise((r) => setTimeout(r, SHOW_MS));
       card.classList.add('out');
       await new Promise((r) => setTimeout(r, 450));
@@ -467,8 +527,51 @@
     if (params.get('edit') === '1') {
       document.body.classList.add('edit');
       const GRID = 10;
+      const scaleOf = (el) => Number(el.dataset.scale) || 1;
+      const send = (part, el) => parent.postMessage({
+        type: 'gamer-pos', part, x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 0, s: scaleOf(el),
+      }, location.origin);
       for (const part of PARTS) {
         const el = partEl(part);
+        // Pegangan di pojok kanan bawah: tarik untuk memperbesar atau memperkecil bagian ini.
+        const handle = document.createElement('span');
+        handle.className = 'g-resize';
+        handle.title = 'Tarik untuk ubah ukuran';
+        el.append(handle);
+        const badge = document.createElement('span');
+        badge.className = 'g-size-badge';
+        el.append(badge);
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          handle.setPointerCapture(e.pointerId);
+          const r = el.getBoundingClientRect();
+          placeAt(el, Math.round(r.left), Math.round(r.top));
+          const startS = scaleOf(el);
+          const baseW = r.width / startS;
+          const baseH = r.height / startS;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          el.classList.add('resizing');
+          const move = (ev) => {
+            // Ikuti arah tarikan yang paling jauh, supaya bagian yang pendek (bar) tetap mudah diubah.
+            const byW = (r.width + ev.clientX - startX) / baseW;
+            const byH = (r.height + ev.clientY - startY) / baseH;
+            const v = setScale(el, Math.abs(byW - startS) > Math.abs(byH - startS) ? byW : byH);
+            badge.textContent = `${Math.round(v * 100)}%`;
+          };
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            el.classList.remove('resizing');
+            send(part, el);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
         el.addEventListener('pointerdown', (e) => {
           if (e.button !== 0) return;
           e.preventDefault();
@@ -492,7 +595,7 @@
             el.removeEventListener('pointerup', up);
             el.removeEventListener('pointercancel', up);
             el.classList.remove('dragging');
-            parent.postMessage({ type: 'gamer-pos', part, x, y }, location.origin);
+            send(part, el);
           };
           el.addEventListener('pointermove', move);
           el.addEventListener('pointerup', up);

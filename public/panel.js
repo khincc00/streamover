@@ -200,6 +200,13 @@ const GAMER_DEFAULTS = {
 const GAMER_STYLE_DEFAULTS = { acc: '', acc2: '', text: '', bg: '', bga: 80, font: '', plain: false, img: 0 };
 const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
 
+// Ukuran bagian hasil tarik pegangan di pratinjau: 0.4 sampai 2.5, kelipatan 0.05. 1 berarti ukuran asli.
+function gamerScale(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 1;
+  return Math.min(2.5, Math.max(0.4, Math.round(n * 20) / 20));
+}
+
 function normalizeGamer(saved = {}) {
   const g = { ...GAMER_DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) };
   const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -217,6 +224,8 @@ function normalizeGamer(saved = {}) {
       const p = src?.[part.id];
       if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
         pos[f.id][part.id] = { x: clampTo(Math.round(Number(p.x)), { min: 0, max: f.w }), y: clampTo(Math.round(Number(p.y)), { min: 0, max: f.h }) };
+        const scale = gamerScale(p.s);
+        if (scale !== 1) pos[f.id][part.id].s = scale;
       }
     }
   }
@@ -574,7 +583,7 @@ function overlayUrl(key, item = selectedRunningText()) {
       if (!g.parts[part.id]) params.set(part.id, '0');
       const p = g.pos[g.format][part.id];
       // Mode terpisah: setiap link seukuran bagiannya, jadi posisi dari layout tidak dipakai.
-      if (p && g.mode !== 'split') params.set(`xy_${part.id}`, `${p.x},${p.y}`);
+      if (p && g.mode !== 'split') params.set(`xy_${part.id}`, p.s && p.s !== 1 ? `${p.x},${p.y},${p.s}` : `${p.x},${p.y}`);
       const st = g.style[part.id];
       if (st.acc) params.set(`${part.id}_acc`, st.acc.slice(1));
       if (st.acc2) params.set(`${part.id}_acc2`, st.acc2.slice(1));
@@ -3037,7 +3046,7 @@ function bindGamer() {
     settings.gamer.pos[settings.gamer.format] = {};
     renderGamerControls();
     changedGamer();
-    toast('Posisi kembali ke tata letak template');
+    toast('Posisi dan ukuran kembali ke tata letak template');
   });
   // Posisi dari drag di pratinjau. Pratinjau sudah menampilkan posisi baru, jadi tidak perlu dimuat ulang.
   window.addEventListener('message', (event) => {
@@ -3049,6 +3058,8 @@ function bindGamer() {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     const fmt = gamerFormat(settings.gamer.format);
     settings.gamer.pos[fmt.id][data.part] = { x: clampTo(Math.round(x), { min: 0, max: fmt.w }), y: clampTo(Math.round(y), { min: 0, max: fmt.h }) };
+    const scale = gamerScale(data.s);
+    if (scale !== 1) settings.gamer.pos[fmt.id][data.part].s = scale;
     $('gamerPosReset').disabled = false;
     saveSettings();
     renderLinks();
