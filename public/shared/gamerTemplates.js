@@ -3,36 +3,43 @@
 // Kata-kata alert per template ditulis dengan istilah gaming yang umum dipakai streamer.
 export const GAMER_TEMPLATES = [
   {
-    id: 'retro',
-    label: 'Retro Console',
-    hint: 'Kotak menu konsol retro berbingkai ungu, kursor ▶, jendela yang terbuka',
-    colors: ['#b98cff', '#ff7ad9', '#150a33'],
-    words: { gift: 'GOT ITEM!', follow: 'NEW PLAYER', share: 'LINK SHARED', level: 'LEVEL UP!' },
+    id: 'modern',
+    label: 'Modern Minimal',
+    hint: 'HUD game modern: huruf condensed, garis tipis, satu warna aksen',
+    colors: ['#d7ff3f', '#ffffff', '#0c0d10'],
+    words: { gift: 'SUPPORT', follow: 'WELCOME', share: 'SHARED', level: 'LEVEL UP' },
   },
   {
-    id: 'quest',
-    label: '16-Bit Quest',
-    hint: 'Jendela dialog petualangan 16-bit, bingkai emas, teks diketik',
-    colors: ['#ffd34d', '#5be37d', '#16205e'],
-    words: { gift: 'TREASURE!', follow: 'A NEW HERO', share: 'WORD SPREADS', level: 'QUEST CLEAR' },
+    id: 'prism',
+    label: 'Glass Prism',
+    hint: 'Kaca bening dengan garis spektrum di tepi, serpihan prisma',
+    colors: ['#9fd8ff', '#c9a8ff', '#141822'],
+    words: { gift: 'GIFT RECEIVED', follow: 'NEW FOLLOWER', share: 'STREAM SHARED', level: 'LEVEL UP' },
   },
   {
     id: 'pixelmin',
-    label: 'Pixel Minimal',
-    hint: 'Hitam-ungu minimal, tombol pixel, gerak rapi',
-    colors: ['#a25cff', '#e9d9ff', '#0b0a10'],
-    words: { gift: 'GIFT', follow: 'FOLLOW', share: 'SHARE', level: 'LEVEL UP' },
+    label: 'Pixel Art',
+    hint: 'Palet pixel terbatas, sprite permata dan bintang, gerak per frame',
+    colors: ['#ffcd75', '#ef7d57', '#1a1c2c'],
+    words: { gift: 'GOT A GIFT!', follow: 'NEW PLAYER', share: 'SHARED!', level: 'LEVEL UP!' },
   },
   {
-    id: 'sunset',
-    label: 'Pixel Sunset',
-    hint: 'Langit senja pixel bergerak, matahari, awan, transisi pita warna',
-    colors: ['#ff8a5c', '#ff4f9a', '#2a0f4f'],
-    words: { gift: 'SUPER GIFT', follow: 'NEW FRIEND', share: 'SHARED!', level: 'NEW LEVEL' },
+    id: 'anime',
+    label: 'Anime',
+    hint: 'Cel-shaded: garis tinta tebal, halftone, garis kecepatan, impact frame',
+    colors: ['#ff3d7f', '#ffd400', '#1b1f3b'],
+    words: { gift: 'SUGOI!!', follow: 'NEW NAKAMA', share: 'SPREAD IT!', level: 'LEVEL UP!!' },
+  },
+  {
+    id: 'quest',
+    label: '16-Bit Classic',
+    hint: 'Era konsol 16-bit: jendela dialog berbingkai, judul emas, teks diketik',
+    colors: ['#ffd34d', '#5be37d', '#16205e'],
+    words: { gift: 'TREASURE!', follow: 'A NEW HERO', share: 'WORD SPREADS', level: 'QUEST CLEAR' },
   },
 ];
 
-export const DEFAULT_GAMER_TEMPLATE = 'retro';
+export const DEFAULT_GAMER_TEMPLATE = 'modern';
 
 export function isGamerTemplate(id) {
   return GAMER_TEMPLATES.some((t) => t.id === id);
@@ -80,6 +87,10 @@ export const GAMER_FONTS = [
   { id: 'vt323', label: 'VT323 (pixel terminal)', css: "'VT323', monospace" },
   { id: 'silkscreen', label: 'Silkscreen (pixel)', css: "'Silkscreen', monospace" },
   { id: 'pixelify', label: 'Pixelify Sans (pixel)', css: "'Pixelify Sans', sans-serif" },
+  { id: 'barlow', label: 'Barlow Condensed', css: "'Barlow Condensed', sans-serif" },
+  { id: 'sora', label: 'Sora', css: "'Sora', sans-serif" },
+  { id: 'dela', label: 'Dela Gothic One', css: "'Dela Gothic One', sans-serif" },
+  { id: 'mplus', label: 'M PLUS Rounded', css: "'M PLUS Rounded 1c', sans-serif" },
 ];
 
 export function gamerFontCss(id) {

@@ -541,23 +541,30 @@ a[href], button, summary, select, label[for], [role="button"], [role="tab"], [ro
 /* Gambar mini tiap template: font dan bentuk khasnya */
 .gamer-art span { border-radius: 0; }
 .ga-head { font-family: 'Press Start 2P', monospace; font-size: 9px; animation-timing-function: steps(3); }
-.gamer-card[data-tpl="retro"] .ga-bar,
-.gamer-card[data-tpl="retro"] .ga-feed { border: 2px solid #efe6ff; border-radius: 3px; box-shadow: 0 0 0 2px var(--acc); background: #2a1663; }
-.gamer-card[data-tpl="retro"] .ga-cam { border: 2px solid #efe6ff; border-radius: 4px; box-shadow: 0 0 0 2px #6b3fe0; }
-.gamer-card[data-tpl="retro"] .ga-head { text-shadow: 2px 2px 0 #6b3fe0; color: #efe6ff; }
+.gamer-card[data-tpl="modern"] .ga-bar,
+.gamer-card[data-tpl="modern"] .ga-feed { border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(10, 11, 14, 0.8); }
+.gamer-card[data-tpl="modern"] .ga-cam { border: 0; box-shadow: none; outline: 1px dashed rgba(255, 255, 255, 0.35); }
+.gamer-card[data-tpl="modern"] .ga-head { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; color: #fff; text-shadow: none; animation: none; }
+.gamer-card[data-tpl="prism"] .gamer-art { background: radial-gradient(ellipse at 30% 30%, #2c3a5a, #141822 70%); }
+.gamer-card[data-tpl="prism"] .ga-bar,
+.gamer-card[data-tpl="prism"] .ga-feed { border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 6px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.gamer-card[data-tpl="prism"] .ga-bar { border-top: 2px solid #ffd27a; border-image: linear-gradient(90deg, #ff8a8a, #ffd27a, #9dffb0, #8ad8ff, #b99bff) 1; }
+.gamer-card[data-tpl="prism"] .ga-cam { border: 4px solid rgba(255, 255, 255, 0.2); border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.gamer-card[data-tpl="prism"] .ga-head { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13px; color: #fff; text-shadow: -1px 0 #ff7aa8, 1px 0 #7ac4ff; animation: none; }
+.gamer-card[data-tpl="anime"] .gamer-art { background: repeating-conic-gradient(from 0deg at 50% 46%, #1b1f3b 0 1deg, #2b3060 1deg 6deg); }
+.gamer-card[data-tpl="anime"] .ga-bar,
+.gamer-card[data-tpl="anime"] .ga-feed { background: #fff; border: 2px solid #1b1f3b; box-shadow: 2px 2px 0 #ff3d7f; transform: skewX(-8deg); }
+.gamer-card[data-tpl="anime"] .ga-cam { border: 3px solid #fff; box-shadow: 3px 3px 0 #ff3d7f; }
+.gamer-card[data-tpl="anime"] .ga-head { font-family: 'Dela Gothic One', sans-serif; font-size: 16px; color: #fff; -webkit-text-stroke: 3px #1b1f3b; paint-order: stroke fill; text-shadow: 3px 3px 0 #ff3d7f; rotate: -4deg; animation: none; }
 .gamer-card[data-tpl="quest"] .ga-bar,
 .gamer-card[data-tpl="quest"] .ga-feed { border: 2px solid #fff; border-radius: 3px; background: linear-gradient(#2b3cb0, #10175a); }
 .gamer-card[data-tpl="quest"] .ga-cam { border: 3px solid #6e5a3c; box-shadow: inset 0 0 0 1px var(--acc); }
 .gamer-card[data-tpl="quest"] .ga-head { font-family: 'Silkscreen', monospace; font-size: 12px; text-shadow: 2px 2px 0 #3a2200; }
 .gamer-card[data-tpl="pixelmin"] .ga-bar,
 .gamer-card[data-tpl="pixelmin"] .ga-feed,
-.gamer-card[data-tpl="pixelmin"] .ga-cam { border: 0; background: #0b0a10; box-shadow: 0 -2px 0 var(--acc), 0 2px 0 var(--acc), -2px 0 0 var(--acc), 2px 0 0 var(--acc); }
-.gamer-card[data-tpl="pixelmin"] .ga-head { font-family: 'Silkscreen', monospace; font-size: 13px; color: #e9d9ff; text-shadow: 2px 2px 0 var(--acc); }
-.gamer-card[data-tpl="sunset"] .gamer-art { background: linear-gradient(180deg, #2a0f4f 0 25%, #7c1f74 25% 45%, #c2417a 45% 62%, #ff6f61 62% 78%, #ffb36b 78% 90%, #ffe08a 90%); }
-.gamer-card[data-tpl="sunset"] .ga-bar,
-.gamer-card[data-tpl="sunset"] .ga-feed { border: 0; background: rgba(32, 10, 58, 0.85); }
-.gamer-card[data-tpl="sunset"] .ga-cam { border: 3px solid #ffb36b; box-shadow: 0 0 0 2px #1b0833; }
-.gamer-card[data-tpl="sunset"] .ga-head { font-family: 'Pixelify Sans', sans-serif; font-size: 14px; color: #ffe08a; text-shadow: 2px 2px 0 #1b0833; }
+.gamer-card[data-tpl="pixelmin"] .ga-cam { border: 0; background: #29366f; box-shadow: 0 -2px 0 #f4f4f4, 0 2px 0 #f4f4f4, -2px 0 0 #f4f4f4, 2px 0 0 #f4f4f4; }
+.gamer-card[data-tpl="pixelmin"] .ga-cam { background: transparent; }
+.gamer-card[data-tpl="pixelmin"] .ga-head { font-family: 'Silkscreen', monospace; font-size: 12px; color: #ffcd75; text-shadow: 2px 2px 0 #1a1c2c; }
 .gamer-card-name { margin-top: 8px; padding: 0 4px; font-size: 12px; font-weight: 800; }
 .gamer-card[aria-checked="true"] .gamer-card-name { text-decoration: underline; }
 .gamer-card-hint { padding: 0 4px; font-size: 10px; opacity: 0.55; margin-top: 2px; }
