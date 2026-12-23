@@ -3,43 +3,36 @@
 // Kata-kata alert per template ditulis dengan istilah gaming yang umum dipakai streamer.
 export const GAMER_TEMPLATES = [
   {
-    id: 'neon',
-    label: 'Neon Arena',
-    hint: 'Kaca neon, garis berlari, glitch RGB, dan scanline kamera',
-    colors: ['#00f0ff', '#ff2bd6', '#08061a'],
-    words: { gift: 'POWER UP', follow: 'NEW CHALLENGER', share: 'SIGNAL BOOST', level: 'LEVEL UP' },
+    id: 'retro',
+    label: 'Retro Console',
+    hint: 'Kotak menu konsol retro berbingkai ungu, kursor ▶, jendela yang terbuka',
+    colors: ['#b98cff', '#ff7ad9', '#150a33'],
+    words: { gift: 'GOT ITEM!', follow: 'NEW PLAYER', share: 'LINK SHARED', level: 'LEVEL UP!' },
   },
   {
-    id: 'tactical',
-    label: 'Tactical Ops',
-    hint: 'HUD militer, kunci target, radar, dan peluru pelacak',
-    colors: ['#9dff3a', '#ffb000', '#0c0e0c'],
-    words: { gift: 'AIRDROP INBOUND', follow: 'NEW RECRUIT', share: 'INTEL SHARED', level: 'RANK UP' },
+    id: 'quest',
+    label: '16-Bit Quest',
+    hint: 'Jendela dialog petualangan 16-bit, bingkai emas, teks diketik',
+    colors: ['#ffd34d', '#5be37d', '#16205e'],
+    words: { gift: 'TREASURE!', follow: 'A NEW HERO', share: 'WORD SPREADS', level: 'QUEST CLEAR' },
   },
   {
-    id: 'arcade',
-    label: 'Retro Arcade',
-    hint: 'Piksel CRT, warna berganti, garis semut, dan INSERT COIN',
-    colors: ['#ffd400', '#ff3b3b', '#000000'],
-    words: { gift: 'BONUS!', follow: '1UP!', share: 'CO-OP JOIN', level: 'STAGE CLEAR' },
+    id: 'pixelmin',
+    label: 'Pixel Minimal',
+    hint: 'Hitam-ungu minimal, tombol pixel, gerak rapi',
+    colors: ['#a25cff', '#e9d9ff', '#0b0a10'],
+    words: { gift: 'GIFT', follow: 'FOLLOW', share: 'SHARE', level: 'LEVEL UP' },
   },
   {
-    id: 'royale',
-    label: 'Battle Royale',
-    hint: 'Panel miring, tiang cahaya loot, dan kilau menyapu',
-    colors: ['#ff8a00', '#ffd23f', '#101826'],
-    words: { gift: 'LEGENDARY LOOT', follow: 'SQUAD UP', share: 'REINFORCEMENT', level: 'VICTORY' },
-  },
-  {
-    id: 'rpg',
-    label: 'Fantasy RPG',
-    hint: 'Bingkai emas, lingkaran sihir, gulungan, dan bar mana',
-    colors: ['#e8b54a', '#8b5cf6', '#1a0f07'],
-    words: { gift: 'TREASURE FOUND', follow: 'NEW ALLY', share: 'QUEST SHARED', level: 'LEVEL UP' },
+    id: 'sunset',
+    label: 'Pixel Sunset',
+    hint: 'Langit senja pixel bergerak, matahari, awan, transisi pita warna',
+    colors: ['#ff8a5c', '#ff4f9a', '#2a0f4f'],
+    words: { gift: 'SUPER GIFT', follow: 'NEW FRIEND', share: 'SHARED!', level: 'NEW LEVEL' },
   },
 ];
 
-export const DEFAULT_GAMER_TEMPLATE = 'neon';
+export const DEFAULT_GAMER_TEMPLATE = 'retro';
 
 export function isGamerTemplate(id) {
   return GAMER_TEMPLATES.some((t) => t.id === id);
@@ -65,6 +58,7 @@ export function isGamerCamPosition(id) {
 export const GAMER_FORMATS = [
   { id: 'landscape', label: 'Landscape 16:9', w: 1920, h: 1080 },
   { id: 'portrait', label: 'Portrait 9:16', w: 1080, h: 1920 },
+  { id: 'classic', label: 'Klasik 4:3', w: 1440, h: 1080 },
 ];
 
 export function gamerFormat(id) {
@@ -83,6 +77,9 @@ export const GAMER_FONTS = [
   { id: 'teko', label: 'Teko', css: "'Teko', sans-serif" },
   { id: 'bangers', label: 'Bangers', css: "'Bangers', cursive" },
   { id: 'poppins', label: 'Poppins', css: "'Poppins', sans-serif" },
+  { id: 'vt323', label: 'VT323 (pixel terminal)', css: "'VT323', monospace" },
+  { id: 'silkscreen', label: 'Silkscreen (pixel)', css: "'Silkscreen', monospace" },
+  { id: 'pixelify', label: 'Pixelify Sans (pixel)', css: "'Pixelify Sans', sans-serif" },
 ];
 
 export function gamerFontCss(id) {
@@ -134,6 +131,17 @@ export const GAMER_TEXT_FIELDS = {
     { id: 'goalTitle', label: 'Judul bar XP', max: 30, def: 'GIFT GOAL' },
     { id: 'lvl', label: 'Awalan level', max: 8, def: 'LVL' },
   ],
+  // Panel menu ala konsol: tombol yang bisa diganti namanya (kosong = tidak tampil) dan info live.
+  menu: [
+    { id: 'menuTitle', label: 'Judul panel', max: 20, def: 'MENU' },
+    { id: 'm1', label: 'Tombol 1', max: 20, def: 'ARTWORK' },
+    { id: 'm2', label: 'Tombol 2', max: 20, def: 'COMMANDS' },
+    { id: 'm3', label: 'Tombol 3', max: 20, def: 'DISCORD' },
+    { id: 'm4', label: 'Tombol 4', max: 20, def: '', ph: 'Kosong: tidak tampil' },
+    { id: 'm5', label: 'Tombol 5', max: 20, def: '', ph: 'Kosong: tidak tampil' },
+    { id: 'kLastFollow', label: 'Label follower terakhir', max: 16, def: 'LAST FOLLOW' },
+    { id: 'kTopGift', label: 'Label gifter teratas', max: 16, def: 'TOP GIFT' },
+  ],
 };
 
 // Arti gambar unggahan untuk setiap bagian.
@@ -143,6 +151,7 @@ export const GAMER_IMAGE_ROLES = {
   feed: 'Latar setiap baris killfeed',
   alerts: 'Gambar atau GIF di atas judul alert',
   xp: 'Ikon di kiri level',
+  menu: 'Latar panel menu',
 };
 
 // Mode terpisah: ukuran bagian (tanpa jarak tepi). Link OBS = ukuran ini + GAMER_SOLO_PAD di setiap sisi,
@@ -151,7 +160,8 @@ export const GAMER_SOLO_PAD = 40;
 
 export function gamerPartSize(part, { format = 'landscape', camw = 480, alertImg = false } = {}) {
   const portrait = format === 'portrait';
-  if (part === 'stats') return portrait ? { w: 1000, h: 128 } : { w: 1840, h: 68 };
+  if (part === 'stats') return portrait ? { w: 1000, h: 128 } : { w: format === 'classic' ? 1360 : 1840, h: 68 };
+  if (part === 'menu') return { w: 320, h: 340 };
   if (part === 'cam') return { w: camw, h: Math.round((camw * 9) / 16) };
   if (part === 'feed') return { w: 520, h: 400 };
   if (part === 'alerts') return { w: portrait ? 1000 : 1200, h: alertImg ? 640 : 420 };

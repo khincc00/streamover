@@ -186,6 +186,7 @@ const GAMER_PARTS = [
   { id: 'feed', label: 'Killfeed' },
   { id: 'alerts', label: 'Alert besar' },
   { id: 'xp', label: 'Bar XP (target gift)' },
+  { id: 'menu', label: 'Panel menu & info' },
 ];
 // mode 'single': satu link berisi semua bagian. 'split': satu link per bagian, ditambahkan satu per satu.
 const GAMER_MODES = [
@@ -583,6 +584,7 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('goal', g.goal);
     params.set('duration', g.duration * 1000);
     if (g.format === 'portrait') params.set('fmt', 'p');
+    if (g.format === 'classic') params.set('fmt', 'c');
     if (g.feedChat) params.set('feedchat', '1');
     if (g.accent) params.set('accent', g.accent.slice(1));
     for (const [id, value] of Object.entries(g.texts)) params.set(`x_${id}`, value);
@@ -2642,6 +2644,7 @@ function renderGamerControls() {
   // Pratinjau mengikuti format: portrait ditampilkan tegak.
   const stage = document.querySelector('[data-frame="gamer"]').closest('.stage');
   stage.classList.toggle('is-portrait', g.format === 'portrait');
+  stage.classList.toggle('is-classic', g.format === 'classic');
   stage.dataset.canvasW = fmt.w;
   fitStages();
 

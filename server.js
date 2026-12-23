@@ -1271,7 +1271,7 @@ app.get('/api/nowplaying/bg', (req, res) => {
 // ---- Gambar latar chat, alert, dan running text ----
 // 'chat' dipakai chat dan alert (keduanya memakai gaya yang sama). 'running' dipakai semua overlay running text.
 // 'gamer-<bagian>' dipakai satu bagian Gamer Studio (latar bar, bingkai kamera, gambar alert, dan lainnya).
-const OVERLAY_BG_SLOTS = new Set(['chat', 'running', 'gamer-stats', 'gamer-cam', 'gamer-feed', 'gamer-alerts', 'gamer-xp']);
+const OVERLAY_BG_SLOTS = new Set(['chat', 'running', 'gamer-stats', 'gamer-cam', 'gamer-feed', 'gamer-alerts', 'gamer-xp', 'gamer-menu']);
 
 function readOverlayBg(file) {
   const out = {};

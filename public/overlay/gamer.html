@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Overlay Gamer</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Rajdhani:wght@600;700&family=Press+Start+2P&family=Russo+One&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Teko:wght@500;700&family=Bangers&family=Poppins:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Rajdhani:wght@600;700&family=Press+Start+2P&family=Russo+One&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Teko:wght@500;700&family=Bangers&family=Poppins:wght@600;800&family=VT323&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
   <link rel="stylesheet" href="/overlay/gamer-templates.css">
 </head>
 <body>
@@ -37,6 +37,21 @@
     <ol id="feed" class="g-feed" data-part="feed" aria-live="polite"></ol>
 
     <div id="alertStage" class="g-alert-stage" data-part="alerts"></div>
+
+    <nav class="g-menu" data-part="menu" aria-label="Menu">
+      <div id="menuTitle" class="g-menu-title">MENU</div>
+      <ul class="g-menu-list">
+        <li class="g-menu-item"><span id="m1"></span></li>
+        <li class="g-menu-item"><span id="m2"></span></li>
+        <li class="g-menu-item"><span id="m3"></span></li>
+        <li class="g-menu-item"><span id="m4"></span></li>
+        <li class="g-menu-item"><span id="m5"></span></li>
+      </ul>
+      <div class="g-menu-info">
+        <div id="rowLastFollow" class="g-info-row"><span id="kLastFollow" class="g-info-k">LAST FOLLOW</span><span id="lastFollow" class="g-info-v">-</span></div>
+        <div id="rowTopGift" class="g-info-row"><span id="kTopGift" class="g-info-k">TOP GIFT</span><span id="topGift" class="g-info-v">-</span></div>
+      </div>
+    </nav>
 
     <footer class="g-xp" data-part="xp">
       <div class="g-xp-head">
@@ -109,8 +124,10 @@
     const mediaUrl = (file) => `/api/gamer-media/${file}?key=${encodeURIComponent(params.get('key') || '')}`;
 
     // Format kanvas: landscape 1920×1080 atau portrait 1080×1920.
-    const canvasFmt = gamerFormat(params.get('fmt') === 'p' ? 'portrait' : 'landscape');
+    const FMT_PARAM = { p: 'portrait', c: 'classic' };
+    const canvasFmt = gamerFormat(FMT_PARAM[params.get('fmt')] || 'landscape');
     if (canvasFmt.id === 'portrait') document.body.classList.add('fmt-p');
+    if (canvasFmt.id === 'classic') document.body.classList.add('fmt-c');
 
     const root = $('root');
     document.body.classList.add(`t-${tplId}`);
@@ -120,7 +137,7 @@
     const accent = hex(params.get('accent'));
     if (accent) root.style.setProperty('--acc', accent);
 
-    const PARTS = ['stats', 'cam', 'feed', 'alerts', 'xp'];
+    const PARTS = ['stats', 'cam', 'feed', 'alerts', 'xp', 'menu'];
     const partEl = (part) => root.querySelector(`[data-part="${part}"]`);
     // ?only=feed: mode terpisah, satu link OBS hanya menampilkan satu bagian.
     // Bagian lain disembunyikan tanpa kelas no-*, supaya posisi bagian ini sama seperti di overlay gabungan.
@@ -215,6 +232,7 @@
       placeAt(el, GAMER_SOLO_PAD, GAMER_SOLO_PAD);
       if (ONLY !== 'cam') el.style.width = `${size.w}px`;
       if (ONLY === 'stats' || ONLY === 'feed' || ONLY === 'alerts') el.style.height = `${size.h}px`;
+      if (ONLY === 'menu') el.style.width = `${size.w}px`;
       if (ONLY === 'feed') el.style.flexDirection = 'column';
       if (ONLY === 'alerts') el.style.alignItems = 'center';
     } else {
@@ -239,9 +257,22 @@
     if (HIDDEN.has('name')) $('camName').textContent = '';
     const LVL = txt('lvl');
 
+    // ---- Panel menu: tombol ala menu konsol. Kursor ▶ berpindah pelan dari tombol ke tombol. ----
+    for (const id of ['menuTitle', 'm1', 'm2', 'm3', 'm4', 'm5', 'kLastFollow', 'kTopGift']) $(id).textContent = txt(id);
+    $('rowLastFollow').hidden = !txt('kLastFollow');
+    $('rowTopGift').hidden = !txt('kTopGift');
+    const menuItems = [...root.querySelectorAll('.g-menu-item')].filter((li) => li.textContent.trim());
+    let menuCursor = 0;
+    function moveMenuCursor() {
+      menuItems.forEach((li, i) => li.classList.toggle('on', i === menuCursor));
+      menuCursor = (menuCursor + 1) % Math.max(1, menuItems.length);
+    }
+    moveMenuCursor();
+    setInterval(moveMenuCursor, 2600);
+
     // ---- State: hitungan sejak live dimulai. Disimpan di browser OBS supaya tidak hilang saat source dimuat ulang. ----
     const STORE_KEY = `streamover.gamer.${params.get('key') || 'local'}`;
-    const fresh = () => ({ follows: 0, diamonds: 0, liveSince: 0 });
+    const fresh = () => ({ follows: 0, diamonds: 0, liveSince: 0, lastFollow: '', topName: '', topTotal: 0, gifters: {} });
     let state = fresh();
     if (!DEMO) {
       try { state = { ...fresh(), ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') }; } catch { /* storage diblokir */ }
@@ -282,7 +313,19 @@
       requestAnimationFrame(step);
     }
 
+    function renderInfo() {
+      $('lastFollow').textContent = state.lastFollow || '-';
+      $('topGift').textContent = state.topName ? `${state.topName} · ${fmt(state.topTotal)}` : '-';
+    }
+    function flashInfo(id) {
+      const row = $(id);
+      row.classList.remove('ping');
+      void row.offsetWidth;
+      row.classList.add('ping');
+    }
+
     function renderStats() {
+      renderInfo();
       tween($('statViewers'), viewers);
       tween($('statFollows'), state.follows);
       tween($('statDiamonds'), state.diamonds);
@@ -639,11 +682,27 @@
       }
       if (msg.type === 'viewers') { viewers = msg.count || 0; renderStats(); return; }
       if (!['gift', 'follow', 'share', 'chat'].includes(msg.type)) return;
+      const who = msg.user?.nickname || msg.user?.uniqueId || 'Penonton';
       if (msg.type === 'gift') {
-        state.diamonds += (Number(msg.gift?.diamonds) || 0) * (Number(msg.gift?.count) || 1);
+        const d = (Number(msg.gift?.diamonds) || 0) * (Number(msg.gift?.count) || 1);
+        state.diamonds += d;
+        // Gifter teratas live ini: total diamond per penonton.
+        const key = msg.user?.uniqueId || who;
+        state.gifters = state.gifters || {};
+        state.gifters[key] = (state.gifters[key] || 0) + d;
+        if (state.gifters[key] >= state.topTotal) {
+          if (state.topName !== who) flashInfo('rowTopGift');
+          state.topName = who;
+          state.topTotal = state.gifters[key];
+        }
         save();
       }
-      if (msg.type === 'follow') { state.follows += 1; save(); }
+      if (msg.type === 'follow') {
+        state.follows += 1;
+        state.lastFollow = who;
+        flashInfo('rowLastFollow');
+        save();
+      }
       const data = eventData(msg);
       // Trigger kustom dicek untuk semua event, termasuk chat yang tidak tampil di killfeed.
       const keepAlert = runTriggers({ type: msg.type, giftName: msg.gift?.name, diamonds: data.rawDiamonds, text: msg.text }, data);
@@ -660,7 +719,7 @@
     // ---- Pratinjau panel: data contoh ----
     if (DEMO) {
       viewers = 1287;
-      state = { follows: 42, diamonds: Math.round(GOAL * 1.62), liveSince: 0 };
+      state = { follows: 42, diamonds: Math.round(GOAL * 1.62), liveSince: 0, lastFollow: 'Andi', topName: 'Budi', topTotal: 1000, gifters: { budi: 1000 } };
       lastLevel = null;
       renderStats();
       const samples = [
