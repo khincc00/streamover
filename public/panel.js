@@ -10,6 +10,8 @@ import { GLOBAL_THEMES } from '/shared/themes.js';
 import {
   GAMER_TEMPLATES, DEFAULT_GAMER_TEMPLATE, isGamerTemplate, GAMER_CAM_POSITIONS, isGamerCamPosition,
   GAMER_FORMATS, gamerFormat, GAMER_FONTS, GAMER_TEXT_FIELDS, GAMER_IMAGE_ROLES, gamerSoloCanvas,
+  GAMER_TEXT_VARS, GAMER_ALERT_KINDS, GAMER_ANIM_IN, GAMER_ANIM_OUT, GAMER_FX, normalizeAlertFx,
+  GAMER_TRIGGER_WHEN, GAMER_TRIGGER_POSITIONS, GAMER_TRIGGER_MAX, normalizeTriggers, mediaType,
 } from '/shared/gamerTemplates.js';
 import { NOTIFY_SOUNDS, NOTIFY_VOLUME, isNotifySound, playNotify } from '/shared/notifySound.js';
 import { RUNNING_ANIMATIONS, DEFAULT_RUNNING_ANIMATION, isRunningAnimation, RUNNING_DIRECTIONS, DEFAULT_RUNNING_DIRECTION, isRunningDirection, RUNNING_SPEED, isRunningTicker, RUNNING_ORIENTATIONS, DEFAULT_RUNNING_ORIENTATION, isRunningOrientation, RUNNING_DIRECTION_LABELS_V } from '/shared/runningTextTemplates.js';
@@ -194,7 +196,7 @@ const GAMER_DEFAULTS = {
   mode: 'single', format: 'landscape', pos: { landscape: {}, portrait: {} },
   tpl: DEFAULT_GAMER_TEMPLATE, cam: 'bl', camw: 480, goal: 1000,
   duration: 5, feedChat: false, accent: '', parts: { stats: true, cam: true, feed: true, alerts: true, xp: true },
-  texts: {}, style: {},
+  texts: {}, style: {}, fx: {}, triggers: [],
 };
 // Gaya kustom satu bagian. '' berarti ikut template. img: versi gambar unggahan (0 = tanpa gambar).
 const GAMER_STYLE_DEFAULTS = { acc: '', acc2: '', text: '', bg: '', bga: 80, font: '', plain: false, img: 0 };
@@ -265,6 +267,8 @@ function normalizeGamer(saved = {}) {
     feedChat: Boolean(g.feedChat),
     accent: /^#[0-9a-f]{6}$/i.test(g.accent) ? g.accent : '',
     parts,
+    fx: normalizeAlertFx(g.fx),
+    triggers: normalizeTriggers(g.triggers),
   };
 }
 
@@ -2710,6 +2714,8 @@ function renderGamerControls() {
   $('gamerAccentAuto').disabled = !g.accent;
   $('gamerActiveName').textContent = tpl.label;
   renderGamerStyleEditor();
+  renderGamerFx();
+  renderGamerTriggers();
 }
 
 // Warna bawaan template untuk isian warna yang belum dikustom.
@@ -2952,8 +2958,389 @@ function renderGamerStyleEditor() {
     texts.append(field);
   }
 
-  body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle, texts);
+  body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle);
+  if (partId === 'alerts') body.append(gamerVarsHint());
+  body.append(texts);
   $('gamerStyleReset').disabled = !gamerPartCustomized(partId);
+}
+
+// Daftar variabel teks yang bisa ditulis, misalnya {user} dan {gift}.
+function gamerVarsHint() {
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent = `Variabel: ${GAMER_TEXT_VARS.map((v) => `{${v.id}} ${v.label}`).join(' · ')}. Contoh: "{user} kirim {count} {gift}!"`;
+  return hint;
+}
+
+// Kolom pilihan (select) dengan label, dipakai editor animasi dan trigger.
+function selectField(label, items, value, onChange) {
+  const field = document.createElement('label');
+  field.className = 'field';
+  const title = document.createElement('span');
+  title.className = 'field-label';
+  title.textContent = label;
+  const select = document.createElement('select');
+  select.className = 'ui-input';
+  for (const it of items) {
+    const opt = document.createElement('option');
+    opt.value = it.id;
+    opt.textContent = it.label;
+    opt.selected = it.id === value;
+    select.append(opt);
+  }
+  select.addEventListener('change', () => onChange(select.value));
+  field.append(title, select);
+  return field;
+}
+
+function rangeField(label, { min, max, step = 1, value, format }, onInput) {
+  const field = document.createElement('div');
+  field.className = 'field';
+  const head = document.createElement('div');
+  head.className = 'field-head';
+  const title = document.createElement('span');
+  title.textContent = label;
+  const out = document.createElement('output');
+  out.textContent = format(value);
+  head.append(title, out);
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = min;
+  input.max = max;
+  input.step = step;
+  input.value = value;
+  input.setAttribute('aria-label', label);
+  input.addEventListener('input', () => {
+    out.textContent = format(Number(input.value));
+    onInput(Number(input.value));
+  });
+  field.append(head, input);
+  return field;
+}
+
+function checkField(label, checked, onChange) {
+  const wrap = document.createElement('label');
+  wrap.className = 'check';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = checked;
+  box.addEventListener('change', () => onChange(box.checked));
+  wrap.append(box, ` ${label}`);
+  return wrap;
+}
+
+// ---- Animasi alert per event ----
+// Disimpan di pengaturan akun. Overlay membacanya dari server, jadi link OBS tidak berubah.
+let gamerFxKind = 'gift';
+
+function changedGamerLive() {
+  saveSettings();
+}
+
+function renderGamerFx() {
+  const fx = settings.gamer.fx[gamerFxKind];
+  const tabs = $('gamerFxTabs');
+  tabs.replaceChildren();
+  for (const kind of GAMER_ALERT_KINDS) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(kind.id === gamerFxKind));
+    const f = settings.gamer.fx[kind.id];
+    const custom = f.in || f.out || !f.auto || f.emoji || f.dur || f.off;
+    chip.textContent = `${kind.label}${custom ? ' •' : ''}`;
+    chip.addEventListener('click', () => {
+      gamerFxKind = kind.id;
+      renderGamerFx();
+    });
+    tabs.append(chip);
+  }
+
+  const body = $('gamerFxBody');
+  body.replaceChildren();
+  const update = (rerender) => {
+    changedGamerLive();
+    if (rerender) renderGamerFx();
+  };
+
+  body.append(checkField('Matikan alert bawaan untuk event ini (trigger kustom tetap jalan)', fx.off, (v) => { fx.off = v; update(true); }));
+
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  grid.append(
+    selectField('Animasi masuk', GAMER_ANIM_IN, fx.in, (v) => { fx.in = v; update(true); }),
+    selectField('Animasi keluar', GAMER_ANIM_OUT, fx.out, (v) => { fx.out = v; update(true); }),
+  );
+  body.append(grid);
+
+  body.append(rangeField('Lama tampil', { min: 0, max: 15, value: fx.dur, format: (v) => (v ? `${v} detik` : 'Ikut pengaturan umum') }, (v) => { fx.dur = v; changedGamerLive(); }));
+
+  const fxTitle = document.createElement('div');
+  fxTitle.className = 'field-label';
+  fxTitle.textContent = 'Efek';
+  body.append(fxTitle);
+  body.append(checkField('Otomatis ikut template (efek besar hanya untuk gift mahal dan naik level)', fx.auto, (v) => { fx.auto = v; update(true); }));
+  if (!fx.auto) {
+    const list = document.createElement('div');
+    list.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2';
+    for (const e of GAMER_FX) list.append(checkField(e.label, fx.fx[e.id], (v) => { fx.fx[e.id] = v; update(true); }));
+    body.append(list);
+  }
+
+  const emojiField = document.createElement('label');
+  emojiField.className = 'field';
+  const emojiLabel = document.createElement('span');
+  emojiLabel.className = 'field-label';
+  emojiLabel.textContent = 'Partikel emoji (pisahkan dengan spasi, kosong: bentuk template)';
+  const emoji = document.createElement('input');
+  emoji.className = 'ui-input';
+  emoji.maxLength = 24;
+  emoji.placeholder = '🔥 💎 ⭐';
+  emoji.value = fx.emoji;
+  emoji.addEventListener('input', () => {
+    fx.emoji = emoji.value.trim();
+    changedGamerLive();
+  });
+  emojiField.append(emojiLabel, emoji);
+  body.append(emojiField);
+}
+
+// Tes alert untuk jenis event yang sedang diedit.
+async function testGamerFx() {
+  try {
+    if (gamerFxKind === 'level') await soundRequest('/api/gamer-test/level', { method: 'POST' });
+    else await soundRequest(`/api/test/${gamerFxKind}`, { method: 'POST' });
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+// ---- Trigger kustom ----
+const GAMER_MEDIA_MAX_BYTES = 15 * 1024 * 1024;
+
+async function uploadGamerMedia(file) {
+  if (file.size > GAMER_MEDIA_MAX_BYTES) throw new Error('File terlalu besar, maksimal 15 MB');
+  const data = await soundRequest('/api/gamer-media', {
+    method: 'POST',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    body: file,
+  });
+  return data.file;
+}
+
+function deleteGamerMedia(file) {
+  if (file) soundRequest(`/api/gamer-media/${file}`, { method: 'DELETE' }).catch(() => {});
+}
+
+// Tombol unggah + pratinjau kecil untuk media atau suara satu trigger.
+function mediaPicker({ label, accept, file, kind, onPick, onRemove }) {
+  const field = document.createElement('div');
+  field.className = 'field';
+  const title = document.createElement('div');
+  title.className = 'field-label';
+  title.textContent = label;
+  const row = document.createElement('div');
+  row.className = 'flex items-center gap-2 flex-wrap';
+  if (file) {
+    const url = `/api/gamer-media/${file}`;
+    const type = mediaType(file);
+    let preview;
+    if (type === 'video') {
+      preview = document.createElement('video');
+      preview.src = url;
+      preview.muted = true;
+      preview.loop = true;
+      preview.autoplay = true;
+      preview.playsInline = true;
+    } else if (type === 'audio') {
+      preview = document.createElement('audio');
+      preview.src = url;
+      preview.controls = true;
+    } else {
+      preview = document.createElement('img');
+      preview.src = url;
+      preview.alt = '';
+    }
+    preview.className = type === 'audio' ? 'trig-audio' : 'trig-thumb';
+    row.append(preview);
+  }
+  const upload = document.createElement('label');
+  upload.className = 'btn small';
+  upload.textContent = file ? 'Ganti' : 'Unggah';
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = accept;
+  input.hidden = true;
+  input.addEventListener('change', async () => {
+    const picked = input.files?.[0];
+    input.value = '';
+    if (!picked) return;
+    upload.textContent = 'Mengunggah…';
+    try {
+      const saved = await uploadGamerMedia(picked);
+      if (kind === 'audio' ? mediaType(saved) !== 'audio' : mediaType(saved) === 'audio') {
+        deleteGamerMedia(saved);
+        throw new Error(kind === 'audio' ? 'Pilih file suara (MP3, WAV, atau OGG)' : 'Pilih gambar atau video');
+      }
+      onPick(saved);
+    } catch (err) {
+      toast(err.message);
+      upload.textContent = file ? 'Ganti' : 'Unggah';
+    }
+  });
+  upload.append(input);
+  row.append(upload);
+  if (file) {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn ghost small';
+    remove.textContent = 'Hapus';
+    remove.addEventListener('click', onRemove);
+    row.append(remove);
+  }
+  field.append(title, row);
+  return field;
+}
+
+function renderGamerTriggers() {
+  const list = $('gamerTrigList');
+  const triggers = settings.gamer.triggers;
+  list.replaceChildren();
+  $('gamerTrigAdd').disabled = triggers.length >= GAMER_TRIGGER_MAX;
+  if (!triggers.length) {
+    const empty = document.createElement('p');
+    empty.className = 'hint';
+    empty.textContent = 'Belum ada trigger. Tambahkan satu, unggah animasinya, lalu tekan Tes untuk melihatnya di pratinjau.';
+    list.append(empty);
+    return;
+  }
+  triggers.forEach((t, index) => list.append(triggerCard(t, index)));
+}
+
+function triggerCard(t, index) {
+  const card = document.createElement('div');
+  card.className = 'ui-option trig-card space-y-3';
+  const rerender = () => { changedGamerLive(); renderGamerTriggers(); };
+
+  // Baris atas: aktif, nama, tes, hapus.
+  const head = document.createElement('div');
+  head.className = 'flex items-center gap-2 flex-wrap';
+  const on = document.createElement('input');
+  on.type = 'checkbox';
+  on.checked = t.on;
+  on.setAttribute('aria-label', 'Trigger aktif');
+  on.addEventListener('change', () => { t.on = on.checked; changedGamerLive(); });
+  const name = document.createElement('input');
+  name.className = 'ui-input flex-1 min-w-0';
+  name.maxLength = 30;
+  name.placeholder = `Trigger ${index + 1}`;
+  name.value = t.name;
+  name.setAttribute('aria-label', 'Nama trigger');
+  name.addEventListener('input', () => { t.name = name.value; changedGamerLive(); });
+  const test = document.createElement('button');
+  test.type = 'button';
+  test.className = 'btn small primary';
+  test.textContent = 'Tes';
+  test.addEventListener('click', async () => {
+    // Simpan dulu, supaya overlay membaca trigger yang terbaru.
+    await pushSettings(false);
+    soundRequest(`/api/gamer-test/trigger?id=${t.id}`, { method: 'POST' }).catch((err) => toast(err.message));
+  });
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'btn ghost danger small';
+  remove.textContent = 'Hapus';
+  remove.addEventListener('click', () => {
+    deleteGamerMedia(t.media);
+    deleteGamerMedia(t.sound);
+    settings.gamer.triggers.splice(index, 1);
+    rerender();
+  });
+  head.append(on, name, test, remove);
+  card.append(head);
+
+  // Kapan
+  const when = document.createElement('div');
+  when.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  when.append(selectField('Ketika', GAMER_TRIGGER_WHEN, t.when, (v) => { t.when = v; t.value = ''; rerender(); }));
+  const whenDef = GAMER_TRIGGER_WHEN.find((w) => w.id === t.when);
+  if (whenDef.value) {
+    const field = document.createElement('label');
+    field.className = 'field';
+    const title = document.createElement('span');
+    title.className = 'field-label';
+    title.textContent = whenDef.value === 'number' ? 'Minimal diamond' : (t.when === 'chat' ? 'Kata di chat' : 'Nama gift');
+    const input = document.createElement('input');
+    input.className = 'ui-input';
+    input.type = whenDef.value === 'number' ? 'number' : 'text';
+    input.maxLength = 40;
+    input.placeholder = whenDef.ph;
+    input.value = t.value;
+    input.addEventListener('input', () => { t.value = input.value.trim(); changedGamerLive(); });
+    field.append(title, input);
+    when.append(field);
+  }
+  card.append(when);
+
+  // Media dan suara
+  const media = document.createElement('div');
+  media.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  media.append(
+    mediaPicker({
+      label: 'Animasi (GIF, PNG, WebP, WebM, MP4)',
+      accept: 'image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4',
+      file: t.media,
+      kind: 'visual',
+      onPick: (file) => { deleteGamerMedia(t.media); t.media = file; rerender(); },
+      onRemove: () => { deleteGamerMedia(t.media); t.media = ''; rerender(); },
+    }),
+    mediaPicker({
+      label: 'Suara (MP3, WAV, OGG)',
+      accept: 'audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg',
+      file: t.sound,
+      kind: 'audio',
+      onPick: (file) => { deleteGamerMedia(t.sound); t.sound = file; rerender(); },
+      onRemove: () => { deleteGamerMedia(t.sound); t.sound = ''; rerender(); },
+    }),
+  );
+  card.append(media);
+
+  // Teks
+  const textField = document.createElement('label');
+  textField.className = 'field';
+  const textTitle = document.createElement('span');
+  textTitle.className = 'field-label';
+  textTitle.textContent = 'Teks (boleh kosong)';
+  const text = document.createElement('input');
+  text.className = 'ui-input';
+  text.maxLength = 80;
+  text.placeholder = '{user} kirim {gift}!';
+  text.value = t.text;
+  text.addEventListener('input', () => { t.text = text.value; changedGamerLive(); });
+  textField.append(textTitle, text);
+  card.append(textField);
+
+  // Tampilan
+  const look = document.createElement('div');
+  look.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  look.append(
+    selectField('Animasi masuk', GAMER_ANIM_IN.filter((a) => a.id), t.anim, (v) => { t.anim = v; changedGamerLive(); }),
+    selectField('Posisi', GAMER_TRIGGER_POSITIONS, t.pos, (v) => { t.pos = v; rerender(); }),
+  );
+  card.append(look);
+  const ranges = document.createElement('div');
+  ranges.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3';
+  if (t.pos !== 'full') {
+    ranges.append(rangeField('Ukuran', { min: 10, max: 100, step: 5, value: t.size, format: (v) => `${v}% lebar layar` }, (v) => { t.size = v; changedGamerLive(); }));
+  }
+  ranges.append(
+    rangeField('Lama tampil', { min: 1, max: 30, value: t.dur, format: (v) => `${v} detik` }, (v) => { t.dur = v; changedGamerLive(); }),
+    rangeField('Volume', { min: 0, max: 100, step: 5, value: t.volume, format: (v) => `${v}%` }, (v) => { t.volume = v; changedGamerLive(); }),
+  );
+  card.append(ranges);
+  card.append(checkField('Tetap tampilkan alert bawaan', t.keepAlert, (v) => { t.keepAlert = v; changedGamerLive(); }));
+  return card;
 }
 
 function gamerPartCustomized(partId) {
@@ -2990,6 +3377,16 @@ function bindGamer() {
   $('gamerFeedChat').addEventListener('change', () => {
     settings.gamer.feedChat = $('gamerFeedChat').checked;
     changedGamer();
+  });
+  $('gamerFxTest').addEventListener('click', testGamerFx);
+  $('gamerTestLevel').addEventListener('click', () => {
+    soundRequest('/api/gamer-test/level', { method: 'POST' }).catch((err) => toast(err.message));
+  });
+  $('gamerTrigAdd').addEventListener('click', () => {
+    if (settings.gamer.triggers.length >= GAMER_TRIGGER_MAX) return;
+    settings.gamer.triggers.push(...normalizeTriggers([{ when: 'gift' }]));
+    changedGamerLive();
+    renderGamerTriggers();
   });
   $('gamerAccentAuto').addEventListener('click', () => {
     settings.gamer.accent = '';

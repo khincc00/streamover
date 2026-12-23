@@ -18,6 +18,7 @@ import { MusicLibrary } from './src/library.js';
 import { Leaderboard, BOARDS, SAMPLE_BOARDS } from './src/leaderboard.js';
 import { searchVideo, searchVideos, checkEmbeddable, oembedInfo, parseVideoId, parsePlaylistId, isMixId, fetchPlaylistItems, fetchPlaylistPage, fetchEmbeddableIds, fetchEmbeddableIdsWithoutKey } from './src/youtube.js';
 import { SESSION_COOKIE, sessionTokenFrom, tooManyAttempts } from './src/auth.js';
+import { normalizeAlertFx, normalizeTriggers, GAMER_MEDIA_RE, GAMER_TRIGGER_MAX } from './public/shared/gamerTemplates.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -350,6 +351,7 @@ function contextFor(userId) {
     overlayBgDir: path.join(dir, 'overlaybg'),
     overlayBgFile: path.join(dir, 'overlaybg.json'),
     overlayBg: readOverlayBg(path.join(dir, 'overlaybg.json')), // chat and running text backgrounds: { chat, running } file names
+    gamerMediaDir: path.join(dir, 'gamermedia'), // animations and sounds for the gamer overlay's custom triggers
     overlaySndDir: path.join(dir, 'overlaysound'),
     overlaySndFile: path.join(dir, 'overlaysound.json'),
     overlaySnd: readOverlaySnd(path.join(dir, 'overlaysound.json')), // notification sounds for chat and alert: { chat, alert } file names
@@ -406,7 +408,8 @@ app.use('/api', (req, res, next) => {
 
   // The soundboard overlay in OBS plays the sound files with its overlay key instead of a login.
   // Only reading is allowed with an overlay key. Uploading and deleting still need the logged-in panel.
-  if (req.method === 'GET' && (pathname.startsWith('/api/soundboard/file/') || pathname === '/api/nowplaying/bg' || pathname.startsWith('/api/overlay-bg/') || pathname.startsWith('/api/overlay-sound/'))) {
+  if (req.method === 'GET' && (pathname.startsWith('/api/soundboard/file/') || pathname === '/api/nowplaying/bg' || pathname.startsWith('/api/overlay-bg/') || pathname.startsWith('/api/overlay-sound/')
+    || pathname.startsWith('/api/gamer-media/') || pathname === '/api/gamer-config')) {
     const user = store.byOverlayKey(req.query.key) || req.user;
     if (!user) return res.status(401).json({ error: 'Perlu kunci overlay' });
     req.ctx = contextFor(user.id);
@@ -1062,6 +1065,9 @@ app.post('/api/settings', (req, res) => {
   const tmp = `${req.ctx.settingsFile}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(next, null, 2));
   fs.renameSync(tmp, req.ctx.settingsFile);
+  // The gamer overlay reads its alert animations and custom triggers from the server, so it is told to
+  // read them again. That way changes reach OBS without copying the link again.
+  if (next.gamer) hub.broadcast(req.user.id, { type: 'gamer-config' });
   res.json({ ok: true });
 });
 
@@ -1384,6 +1390,69 @@ app.get('/api/overlay-sound/:slot', (req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.set('X-Content-Type-Options', 'nosniff');
   res.sendFile(path.join(ctx.overlaySndDir, file));
+});
+
+// ---- Gamer Studio: animasi alert dan trigger kustom ----
+// Overlay membaca bagian ini dengan kunci overlay. Isinya dirapikan lagi di sini, jadi overlay tidak
+// pernah menerima nilai yang aneh dari file pengaturan.
+app.get('/api/gamer-config', (req, res) => {
+  let gamer = {};
+  try {
+    gamer = JSON.parse(fs.readFileSync(req.ctx.settingsFile, 'utf8')).gamer || {};
+  } catch { /* belum ada pengaturan */ }
+  res.set('Cache-Control', 'no-store');
+  res.json({ fx: normalizeAlertFx(gamer.fx), triggers: normalizeTriggers(gamer.triggers) });
+});
+
+// Gambar, video, atau suara untuk trigger kustom. Jenisnya dilihat dari isi file, bukan dari namanya.
+const GAMER_MEDIA_MAX_BYTES = 15 * 1024 * 1024;
+function gamerMediaKind(buf) {
+  const image = imageKind(buf);
+  if (image) return NP_BG_EXT[image];
+  if (buf.length > 4 && buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return 'webm';
+  if (buf.length > 12 && buf.toString('ascii', 4, 8) === 'ftyp') return 'mp4';
+  return audioKind(buf);
+}
+
+app.post('/api/gamer-media', express.raw({ type: '*/*', limit: GAMER_MEDIA_MAX_BYTES }), (req, res) => {
+  const ctx = req.ctx;
+  const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  const ext = gamerMediaKind(body);
+  if (!ext) return res.status(400).json({ error: 'File harus gambar (PNG, JPG, WebP, GIF), video (WebM, MP4), atau suara (MP3, WAV, OGG)' });
+  fs.mkdirSync(ctx.gamerMediaDir, { recursive: true });
+  // Batas jumlah file, supaya satu akun tidak mengisi disk tanpa batas.
+  const count = fs.readdirSync(ctx.gamerMediaDir).length;
+  if (count >= GAMER_TRIGGER_MAX * 2 + 8) return res.status(400).json({ error: 'Terlalu banyak file. Hapus trigger yang tidak dipakai dulu.' });
+  const file = `${crypto.randomBytes(12).toString('hex')}.${ext}`;
+  fs.writeFileSync(path.join(ctx.gamerMediaDir, file), body);
+  res.json({ ok: true, file });
+});
+
+app.delete('/api/gamer-media/:file', (req, res) => {
+  const file = req.params.file;
+  if (!GAMER_MEDIA_RE.test(file)) return res.status(400).json({ error: 'Nama file tidak valid' });
+  fs.rm(path.join(req.ctx.gamerMediaDir, file), () => {});
+  res.json({ ok: true });
+});
+
+app.get('/api/gamer-media/:file', (req, res) => {
+  const file = req.params.file;
+  if (!GAMER_MEDIA_RE.test(file)) return res.status(404).json({ error: 'File tidak ada' });
+  const full = path.join(req.ctx.gamerMediaDir, file);
+  if (!fs.existsSync(full)) return res.status(404).json({ error: 'File tidak ada' });
+  res.set('Cache-Control', 'private, max-age=86400');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.sendFile(full);
+});
+
+// Tes dari panel: naik level, atau satu trigger kustom (dengan data contoh).
+app.post('/api/gamer-test/:kind', (req, res) => {
+  const kind = req.params.kind;
+  if (kind === 'level') hub.broadcast(req.user.id, { type: 'gamer-test', kind: 'level' });
+  else if (kind === 'trigger' && /^[a-z0-9]{4,16}$/.test(String(req.query.id || ''))) {
+    hub.broadcast(req.user.id, { type: 'gamer-test', kind: 'trigger', id: String(req.query.id) });
+  } else return res.status(400).json({ error: 'Tes tidak dikenal' });
+  res.json({ ok: true });
 });
 
 // ---- Live channel ----

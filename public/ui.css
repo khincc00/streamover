@@ -816,3 +816,15 @@ body.has-dock { padding-bottom: 140px; }
 
 /* Login: kartu kaca di atas latar yang sama */
 .auth .ui-card { border-radius: 24px; }
+
+/* Trigger kustom Gamer Studio */
+.trig-card { padding: 16px; }
+.trig-card:hover { background: var(--surface-2); }
+.trig-thumb {
+  width: 96px; height: 54px; border-radius: 10px; object-fit: contain;
+  border: 1px solid var(--border);
+  background: repeating-conic-gradient(rgba(127, 127, 127, 0.18) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+}
+.trig-audio { height: 32px; max-width: 220px; }
+.app-content .grid > .field { margin-bottom: 0; align-content: start; }
+@media (min-width: 640px) { .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

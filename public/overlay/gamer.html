@@ -49,6 +49,7 @@
     </footer>
 
     <div id="screenFlash" class="g-screen-flash" aria-hidden="true"></div>
+    <div id="fxLayer" class="g-fx-layer" aria-live="polite"></div>
   </div>
 
   <script type="module">
@@ -57,6 +58,7 @@
     import {
       DEFAULT_GAMER_TEMPLATE, gamerTemplate, isGamerTemplate, isGamerCamPosition,
       gamerFormat, gamerFontCss, gamerPartSize, gamerSoloCanvas, GAMER_SOLO_PAD, GAMER_TEXT_FIELDS,
+      fillGamerText, normalizeAlertFx, normalizeTriggers, triggerMatches, mediaType,
     } from '/shared/gamerTemplates.js';
 
     const params = new URLSearchParams(location.search);
@@ -80,6 +82,7 @@
     const OLD_TEXT = { title: 'title', game: 'game', name: 'name', goalTitle: 'goaltitle' };
     const TEXT_DEF = {};
     for (const fields of Object.values(GAMER_TEXT_FIELDS)) for (const f of fields) TEXT_DEF[f.id] = f;
+    const TEXT_SET = (id) => Boolean(params.get(`x_${id}`));
     function txt(id) {
       const f = TEXT_DEF[id];
       const raw = params.get(`x_${id}`) ?? (OLD_TEXT[id] ? params.get(OLD_TEXT[id]) : null);
@@ -87,6 +90,20 @@
       if (v) return v;
       return f.def === null ? tpl.words[f.word] : f.def;
     }
+
+    // ---- Animasi alert per event dan trigger kustom: dibaca dari server, bukan dari link ----
+    // Jadi perubahan di panel langsung sampai ke OBS tanpa menyalin link lagi.
+    let CFG = { fx: normalizeAlertFx({}), triggers: [] };
+    async function loadConfig() {
+      if (!params.get('key')) return;
+      try {
+        const res = await fetch(`/api/gamer-config?key=${encodeURIComponent(params.get('key'))}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        CFG = { fx: normalizeAlertFx(data.fx), triggers: normalizeTriggers(data.triggers) };
+      } catch { /* server belum bisa dihubungi: pakai pengaturan terakhir */ }
+    }
+    const mediaUrl = (file) => `/api/gamer-media/${file}?key=${encodeURIComponent(params.get('key') || '')}`;
 
     // Format kanvas: landscape 1920×1080 atau portrait 1080×1920.
     const canvasFmt = gamerFormat(params.get('fmt') === 'p' ? 'portrait' : 'landscape');
@@ -277,13 +294,27 @@
       $('xpFill').style.width = `${(into / GOAL) * 100}%`;
       $('xpTrack').style.setProperty('--p', `${(into / GOAL) * 100}%`);
       if (lastLevel !== null && level > lastLevel) {
-        enqueue({ kind: 'level', tier: 'legendary', tag: 'ACHIEVEMENT UNLOCKED', headline: txt('hLevel'), name: `LEVEL ${level}`, sub: txt('sLevel'), avatar: '' });
+        levelUp(level);
         const xp = root.querySelector('.g-xp');
         xp.classList.remove('flash');
         void xp.offsetWidth;
         xp.classList.add('flash');
       }
       lastLevel = level;
+    }
+
+    function levelItem(level) {
+      const data = { level, tier: 'LEGENDARY', user: '' };
+      return {
+        kind: 'level', tier: 'legendary', data,
+        tag: fillGamerText(txt('tLevel'), data), headline: fillGamerText(txt('hLevel'), data),
+        name: fillGamerText(txt('nLevel'), data), sub: fillGamerText(txt('sLevel'), data), avatar: '',
+      };
+    }
+    function levelUp(level) {
+      const item = levelItem(level);
+      const keep = runTriggers({ type: 'level' }, item.data);
+      if (keep) enqueue(item);
     }
 
     // ---- Timer live ----
@@ -341,15 +372,29 @@
       if (d >= 10) return 'rare';
       return 'common';
     }
-    function describe(msg) {
-      const name = msg.user?.nickname || msg.user?.uniqueId || 'Penonton';
+    // Data untuk variabel teks ({user}, {gift}, dan lainnya) dari satu event.
+    function eventData(msg) {
+      const user = msg.user?.nickname || msg.user?.uniqueId || 'Penonton';
+      const count = Number(msg.gift?.count) || 1;
+      const diamonds = (Number(msg.gift?.diamonds) || 0) * count;
+      const level = Math.floor(state.diamonds / GOAL) + 1;
+      return {
+        user, gift: msg.gift?.name || '', count, diamonds: fmt(diamonds), xp: fmt(diamonds), level,
+        tier: msg.type === 'gift' ? TIER_NAME[giftTier(diamonds)] : '', text: String(msg.text || '').slice(0, 80),
+        rawDiamonds: diamonds,
+      };
+    }
+    function describe(msg, data) {
+      const f = (id) => fillGamerText(txt(id), data);
+      const avatar = msg.user?.avatar;
       if (msg.type === 'gift') {
-        const d = (Number(msg.gift.diamonds) || 0) * (Number(msg.gift.count) || 1);
-        const tier = giftTier(d);
-        return { kind: 'gift', tier, tag: `${TIER_NAME[tier]} DROP`, headline: txt('hGift'), name, sub: `${msg.gift.name} ×${msg.gift.count}${d ? ` · +${fmt(d)} XP` : ''}`, avatar: msg.user?.avatar, image: msg.gift.image };
+        const tier = giftTier(data.rawDiamonds);
+        // Teks bawah bawaan tanpa "+0 XP" kalau gift tidak punya nilai diamond.
+        const sub = TEXT_SET('sGift') || data.rawDiamonds ? f('sGift') : fillGamerText('{gift} ×{count}', data);
+        return { kind: 'gift', tier, data, tag: f('tGift'), headline: f('hGift'), name: f('nGift'), sub, avatar, image: msg.gift.image };
       }
-      if (msg.type === 'follow') return { kind: 'follow', tier: 'rare', tag: '+1 FOLLOWER', headline: txt('hFollow'), name, sub: txt('sFollow'), avatar: msg.user?.avatar };
-      if (msg.type === 'share') return { kind: 'share', tier: 'rare', tag: 'LIVE SHARED', headline: txt('hShare'), name, sub: txt('sShare'), avatar: msg.user?.avatar };
+      if (msg.type === 'follow') return { kind: 'follow', tier: 'rare', data, tag: f('tFollow'), headline: f('hFollow'), name: f('nFollow'), sub: f('sFollow'), avatar };
+      if (msg.type === 'share') return { kind: 'share', tier: 'rare', data, tag: f('tShare'), headline: f('hShare'), name: f('nShare'), sub: f('sShare'), avatar };
       return null;
     }
 
@@ -371,9 +416,18 @@
 
     function alertCard(item) {
       const card = document.createElement('div');
+      const fxCfg = CFG.fx[item.kind] || CFG.fx.gift;
       card.className = `g-alert k-${item.kind}`;
       card.dataset.tier = item.tier || 'rare';
-      card.style.setProperty('--show', `${SHOW_MS}ms`);
+      card.style.setProperty('--show', `${item.show}ms`);
+      if (fxCfg.in) card.classList.add('a-in', `a-in-${fxCfg.in}`);
+      // Animasi masuk pilihan menimpa gerak template, jadi perlu animasi keluar pilihan juga (bawaan: hilang pelan).
+      if (fxCfg.out || fxCfg.in) card.dataset.out = fxCfg.out || 'fade';
+      // Efek manual: hanya yang dicentang di panel yang tampil (sinar juga untuk gift kecil).
+      if (!fxCfg.auto) {
+        card.classList.add('fx-manual');
+        for (const [id, on] of Object.entries(fxCfg.fx)) card.classList.toggle(`fx-${id}`, on);
+      }
 
       // Efek di belakang judul: gelombang kejut, sinar berputar, dan cahaya sesuai tingkat.
       const fx = document.createElement('div');
@@ -417,8 +471,14 @@
       const burst = document.createElement('div');
       burst.className = 'g-burst';
       const count = item.kind === 'level' ? 36 : 22;
+      // Partikel emoji pilihan sendiri, dipisah spasi: "🔥 💎 ⭐".
+      const emojis = (fxCfg.emoji || '').split(/\s+/).filter(Boolean);
       for (let i = 0; i < count; i++) {
         const p = document.createElement('i');
+        if (emojis.length) {
+          p.className = 'emoji';
+          p.textContent = emojis[i % emojis.length];
+        }
         const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
         const dist = 260 + Math.random() * 320;
         p.style.setProperty('--x', `${Math.cos(angle) * dist}px`);
@@ -441,8 +501,77 @@
       return card;
     }
 
+    function restartClass(el, cls) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    // ---- Trigger kustom: gambar, GIF, atau video sendiri yang diputar saat event tertentu ----
+    // Diputar bergantian di lapisan sendiri, jadi bisa tampil bersamaan dengan alert bawaan.
+    const fxQueue = [];
+    let fxBusy = false;
+    // Menjalankan trigger yang cocok. Hasilnya false kalau ada trigger yang menggantikan alert bawaan.
+    function runTriggers(ev, data) {
+      let keepAlert = true;
+      for (const t of CFG.triggers) {
+        if (!triggerMatches(t, ev)) continue;
+        fxQueue.push({ t, data });
+        if (!t.keepAlert) keepAlert = false;
+      }
+      playFx();
+      return keepAlert;
+    }
+    async function playFx() {
+      if (fxBusy) return;
+      const next = fxQueue.shift();
+      if (!next) return;
+      fxBusy = true;
+      const { t, data } = next;
+      const box = document.createElement('div');
+      box.className = `g-fxitem p-${t.pos} a-in a-in-${t.anim}`;
+      if (t.pos !== 'full') box.style.width = `${Math.round((W * t.size) / 100)}px`;
+      if (t.media) {
+        const kind = mediaType(t.media);
+        const el = document.createElement(kind === 'video' ? 'video' : 'img');
+        el.className = 'g-fxmedia';
+        el.src = mediaUrl(t.media);
+        if (kind === 'video') {
+          el.playsInline = true;
+          el.volume = t.volume / 100;
+          // OBS memutar suara video. Browser biasa kadang menolak suara, maka dicoba lagi tanpa suara.
+          el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+        } else {
+          el.alt = '';
+        }
+        box.append(el);
+      }
+      const text = fillGamerText(t.text, data).trim();
+      if (text) {
+        const label = document.createElement('div');
+        label.className = 'g-fxtext';
+        label.textContent = text;
+        box.append(label);
+      }
+      $('fxLayer').append(box);
+      if (t.sound) {
+        const audio = new Audio(mediaUrl(t.sound));
+        audio.volume = t.volume / 100;
+        audio.play().catch(() => {});
+      }
+      await new Promise((r) => setTimeout(r, t.dur * 1000));
+      box.classList.add('a-out-fade', 'out');
+      await new Promise((r) => setTimeout(r, 450));
+      box.remove();
+      fxBusy = false;
+      playFx();
+    }
+
     function enqueue(item) {
       if (!isShown('alerts')) return;
+      const fxCfg = CFG.fx[item.kind];
+      if (fxCfg?.off) return;
+      item.show = fxCfg?.dur ? fxCfg.dur * 1000 : SHOW_MS;
       queue.push(item);
       playNext();
     }
@@ -456,15 +585,15 @@
       $('alertStage').replaceChildren(card);
       playSound();
       root.classList.add('alerting');
-      // Gift besar dan naik level: layar berkedip dan bergetar sebentar.
-      if (item.tier === 'epic' || item.tier === 'legendary') {
-        for (const [el, cls] of [[$('screenFlash'), 'on'], [root, 'hit']]) {
-          el.classList.remove(cls);
-          void el.offsetWidth;
-          el.classList.add(cls);
-        }
-      }
-      await new Promise((r) => setTimeout(r, SHOW_MS));
+      // Gift besar dan naik level: layar berkedip dan bergetar sebentar. Efek manual: sesuai centang di panel.
+      const fxCfg = CFG.fx[item.kind] || CFG.fx.gift;
+      const big = item.tier === 'epic' || item.tier === 'legendary';
+      const doFlash = fxCfg.auto ? big : fxCfg.fx.flash;
+      const doShake = fxCfg.auto ? big : fxCfg.fx.shake;
+      if (doFlash) restartClass($('screenFlash'), 'on');
+      if (doShake) restartClass(root, 'hit');
+      await new Promise((r) => setTimeout(r, item.show));
+      if (card.dataset.out) card.classList.add(`a-out-${card.dataset.out}`);
       card.classList.add('out');
       await new Promise((r) => setTimeout(r, 450));
       root.classList.remove('alerting');
@@ -475,6 +604,20 @@
 
     // ---- Event dari live ----
     function handle(msg) {
+      if (msg.type === 'gamer-config') { loadConfig(); return; }
+      if (msg.type === 'gamer-test') {
+        if (msg.kind === 'level') levelUp(Math.floor(state.diamonds / GOAL) + 2);
+        if (msg.kind === 'trigger') {
+          // Tes satu trigger dari panel. Ambil pengaturan terbaru dulu, supaya yang baru dibuat ikut.
+          loadConfig().then(() => {
+            const t = CFG.triggers.find((x) => x.id === msg.id);
+            if (!t) return;
+            fxQueue.push({ t, data: { user: 'Sari', gift: 'Galaxy', count: 1, diamonds: '1.000', xp: '1.000', level: 5, tier: 'LEGENDARY', text: t.value || 'halo' } });
+            playFx();
+          });
+        }
+        return;
+      }
       if (msg.type === 'status') {
         if (msg.username && !nameOverride) $('camName').textContent = `@${msg.username}`;
         // Live baru: hitungan mulai dari nol.
@@ -490,16 +633,19 @@
         return;
       }
       if (msg.type === 'viewers') { viewers = msg.count || 0; renderStats(); return; }
+      if (!['gift', 'follow', 'share', 'chat'].includes(msg.type)) return;
       if (msg.type === 'gift') {
         state.diamonds += (Number(msg.gift?.diamonds) || 0) * (Number(msg.gift?.count) || 1);
         save();
       }
       if (msg.type === 'follow') { state.follows += 1; save(); }
+      const data = eventData(msg);
+      // Trigger kustom dicek untuk semua event, termasuk chat yang tidak tampil di killfeed.
+      const keepAlert = runTriggers({ type: msg.type, giftName: msg.gift?.name, diamonds: data.rawDiamonds, text: msg.text }, data);
       if (msg.type === 'chat' && !FEED_CHAT) return;
-      if (!['gift', 'follow', 'share', 'chat'].includes(msg.type)) return;
       pushFeed(msg);
-      const item = describe(msg);
-      if (item) enqueue(item);
+      const item = describe(msg, data);
+      if (item && keepAlert) enqueue(item);
       renderStats();
     }
 
@@ -604,7 +750,7 @@
       }
     }
 
-    connectHub(handle);
+    loadConfig().finally(() => connectHub(handle));
   </script>
 </body>
 </html>

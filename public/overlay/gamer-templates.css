@@ -1315,3 +1315,111 @@ body.demo {
 /* Mode terpisah: setiap bagian ditaruh di pojok kanvasnya sendiri tanpa animasi geser dari luar layar. */
 .solo .g-bar, .solo .g-xp { animation-name: g-fadein; }
 .solo .g-xp { transform: none; }
+
+/* =====================================================================
+   KUSTOM DARI PANEL: animasi masuk/keluar, efek manual, partikel emoji,
+   dan trigger kustom. Ditaruh paling akhir supaya menang dari template.
+   ===================================================================== */
+
+/* Efek manual: hanya yang dicentang yang tampil */
+.g-alert.fx-manual:not(.fx-ring) .g-ring,
+.g-alert.fx-manual:not(.fx-glow) .g-glow,
+.g-alert.fx-manual:not(.fx-particles) .g-burst { display: none; }
+.g-alert.fx-manual:not(.fx-rays)[data-tier] .g-rays { display: none; }
+.g-alert.fx-manual.fx-rays[data-tier] .g-rays { display: block; }
+
+/* Partikel emoji */
+.g-burst i.emoji {
+  width: auto;
+  height: auto;
+  background: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  border-radius: 0;
+  font-size: 40px;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+.g-burst i.emoji::before { content: none !important; }
+.g .g-burst i.emoji { animation: x-emoji 1900ms calc(var(--d) + 120ms) cubic-bezier(.15, .7, .3, 1) both; font-size: 54px; }
+@keyframes x-emoji {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) rotate(calc(var(--r) / 3)) scale(1.1); opacity: 0; }
+}
+
+/* Animasi masuk pilihan: gerak bawaan bagian dalam alert dimatikan supaya tidak bertabrakan */
+.g-alert.a-in > .g-alert-tag,
+.g-alert.a-in > .g-alert-head,
+.g-alert.a-in > .g-alert-body { animation: none; }
+.g .a-in { animation: 750ms cubic-bezier(.2, .9, .3, 1.2) both; }
+.g .a-in-slam { animation-name: g-slam; }
+.g .a-in-zoom { animation-name: x-zoom; }
+.g .a-in-drop { animation-name: x-drop; }
+.g .a-in-rise { animation-name: x-rise; }
+.g .a-in-left { animation-name: x-left; }
+.g .a-in-right { animation-name: x-right; }
+.g .a-in-flip { animation-name: x-flip; }
+.g .a-in-spin { animation-name: x-spin; animation-duration: 900ms; }
+.g .a-in-glitch { animation-name: g-glitch-in; animation-timing-function: steps(6); animation-duration: 600ms; }
+.g .a-in-bounce { animation-name: x-bounce; animation-duration: 900ms; animation-timing-function: ease-out; }
+.g .a-in-fade { animation-name: g-fadein; animation-duration: 900ms; animation-timing-function: ease-out; }
+
+/* Animasi keluar pilihan */
+.g .out.a-out-fade { animation: x-out-fade 450ms ease-in both; }
+.g .out.a-out-zoom { animation: x-out-zoom 450ms ease-in both; }
+.g .out.a-out-up { animation: x-out-up 450ms cubic-bezier(.5, 0, .9, .4) both; }
+.g .out.a-out-down { animation: x-out-down 450ms cubic-bezier(.5, 0, .9, .4) both; }
+.g .out.a-out-left { animation: x-out-left 450ms cubic-bezier(.5, 0, .9, .4) both; }
+.g .out.a-out-right { animation: x-out-right 450ms cubic-bezier(.5, 0, .9, .4) both; }
+.g .out.a-out-shrink { animation: x-out-shrink 450ms ease-in both; }
+.g .out.a-out-spin { animation: x-out-spin 450ms ease-in both; }
+
+@keyframes x-zoom { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes x-drop { 0% { transform: translateY(-700px); opacity: 0; } 70% { transform: translateY(24px); opacity: 1; } 100% { transform: none; } }
+@keyframes x-rise { 0% { transform: translateY(700px); opacity: 0; } 70% { transform: translateY(-24px); opacity: 1; } 100% { transform: none; } }
+@keyframes x-left { 0% { transform: translateX(-1500px) skewX(20deg); opacity: 0; } 70% { transform: translateX(30px) skewX(-6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes x-right { 0% { transform: translateX(1500px) skewX(-20deg); opacity: 0; } 70% { transform: translateX(-30px) skewX(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes x-flip { 0% { transform: perspective(900px) rotateX(-95deg); opacity: 0; } 70% { transform: perspective(900px) rotateX(12deg); opacity: 1; } 100% { transform: perspective(900px) rotateX(0); } }
+@keyframes x-spin { 0% { transform: rotate(-540deg) scale(0); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes x-bounce { 0% { transform: scale(0.3); opacity: 0; } 45% { transform: scale(1.18); opacity: 1; } 65% { transform: scale(0.9); } 82% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes x-out-fade { to { opacity: 0; } }
+@keyframes x-out-zoom { to { transform: scale(1.7); opacity: 0; } }
+@keyframes x-out-up { to { transform: translateY(-800px); opacity: 0; } }
+@keyframes x-out-down { to { transform: translateY(800px); opacity: 0; } }
+@keyframes x-out-left { to { transform: translateX(-1600px); opacity: 0; } }
+@keyframes x-out-right { to { transform: translateX(1600px); opacity: 0; } }
+@keyframes x-out-shrink { to { transform: scale(0); opacity: 0; } }
+@keyframes x-out-spin { to { transform: rotate(540deg) scale(0); opacity: 0; } }
+
+/* Lapisan trigger kustom: di atas semua bagian, seluas kanvas */
+.g-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+.g-fxitem {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  height: max-content;
+}
+.g-fxitem.p-center { left: 0; right: 0; top: 0; bottom: 0; margin: auto; }
+.g-fxitem.p-top { left: 0; right: 0; top: 40px; margin: 0 auto; }
+.g-fxitem.p-bottom { left: 0; right: 0; bottom: 40px; margin: 0 auto; }
+.g-fxitem.p-left { left: 40px; top: 0; bottom: 0; margin: auto 0; }
+.g-fxitem.p-right { right: 40px; top: 0; bottom: 0; margin: auto 0; }
+.g-fxitem.p-full { inset: 0; height: auto; justify-content: center; }
+.g-fxmedia { display: block; width: 100%; height: auto; max-height: calc(var(--ch, 1080px) - 80px); object-fit: contain; }
+.p-full .g-fxmedia { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
+.g-fxtext {
+  position: relative;
+  max-width: calc(var(--cw, 1920px) - 80px);
+  font-family: var(--font-head);
+  font-size: 64px;
+  line-height: 1.1;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 18px var(--acc), 0 4px 0 rgba(0, 0, 0, 0.55), 0 0 44px var(--acc2);
+  animation: g-tag-in 600ms 200ms cubic-bezier(.2, .9, .3, 1.3) both;
+}
+.t-arcade .g-fxtext { font-size: 40px; text-shadow: 5px 5px 0 var(--acc2), 10px 10px 0 #000; }
+.t-rpg .g-fxtext { color: var(--acc); text-shadow: 0 3px 0 #3a2208, 0 0 24px rgba(232, 181, 74, 0.8); }

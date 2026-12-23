@@ -1253,6 +1253,7 @@
               <button data-test="follow" class="ui-btn ui-btn-sm" type="button">Tes follow</button>
               <button data-test="share" class="ui-btn ui-btn-sm" type="button">Tes share</button>
               <button id="gamerTestChat" class="ui-btn ui-btn-sm" type="button">Tes chat</button>
+              <button id="gamerTestLevel" class="ui-btn ui-btn-sm" type="button">Tes naik level</button>
             </div>
             <p class="hint">Pratinjau memakai latar gelap dan contoh killfeed. Tekan tombol tes untuk melihat alert. Di OBS latarnya transparan, dan alert hanya muncul saat ada event dari live.</p>
           </div>
@@ -1313,6 +1314,29 @@
           </div>
           <div id="gamerStyleTabs" class="chips" role="tablist" aria-label="Bagian yang diedit"></div>
           <div id="gamerStyleBody" class="space-y-4"></div>
+        </div>
+
+        <div class="ui-card space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="ui-card-title">Animasi alert</h2>
+              <p class="hint mt-1">Atur gerak dan efek alert untuk setiap jenis event. Perubahan langsung sampai ke OBS tanpa salin link lagi. Teks alert diatur di Kustom per bagian → Alert besar.</p>
+            </div>
+            <button id="gamerFxTest" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Tes alert ini</button>
+          </div>
+          <div id="gamerFxTabs" class="chips" role="radiogroup" aria-label="Jenis event"></div>
+          <div id="gamerFxBody" class="space-y-4"></div>
+        </div>
+
+        <div class="ui-card space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="ui-card-title">Trigger kustom</h2>
+              <p class="hint mt-1">Putar animasi sendiri (GIF, PNG, WebP, atau video WebM/MP4) dengan suara dan teks saat sesuatu terjadi di live: gift tertentu, gift senilai minimal, follow, share, naik level, atau chat berisi kata. Video WebM transparan cocok untuk efek di atas game. Maksimal 12 trigger, file maksimal 15 MB.</p>
+            </div>
+            <button id="gamerTrigAdd" class="ui-btn ui-btn-primary ui-btn-sm" type="button">+ Tambah trigger</button>
+          </div>
+          <div id="gamerTrigList" class="space-y-3"></div>
         </div>
       </main>
     </section>
