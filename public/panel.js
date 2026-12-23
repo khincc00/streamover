@@ -734,6 +734,8 @@ function route() {
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  const label = document.querySelector(`.sidebar [data-nav="${view}"] .nav-label`);
+  if (label) $('pageTitle').textContent = label.textContent;
   refreshPreview();
   updateDock();
   if (view === 'soundboard') loadSoundboard().catch((err) => toast(err.message));
@@ -766,7 +768,8 @@ function renderStatus(status) {
   $('welcomeConnect').textContent = busy ? 'Menghubungkan…' : 'Hubungkan';
   $('welcomeError').textContent = status.error || '';
 
-  $('liveBadge').textContent = connected ? '● Live' : '○ Paused';
+  $('liveBadge').textContent = connected ? 'Live' : 'Offline';
+  $('liveBadge').className = connected ? 'live-pill' : 'ui-badge';
   $('headerUser').textContent = status.username ? `@${status.username}` : '-';
   $('settingsTikTok').textContent = status.username && state !== 'idle' ? `${STATE_LABEL[state]} · @${status.username}` : STATE_LABEL[state] || state;
   if (!connected) $('viewers').textContent = '0';
@@ -1633,7 +1636,7 @@ function renderRunningTemplates() {
   for (const template of RUNNING_TEXT_TEMPLATES) {
     const on = item.template === template.id;
     const card = document.createElement('button');
-    card.className = `text-left rounded-[14px] border p-3 bg-white/70 dark:bg-white/5 ${on ? 'border-black ring-1 ring-black dark:border-white dark:ring-white' : 'border-black/10 dark:border-white/10'}`;
+    card.className = `ui-option${on ? ' is-on' : ''}`;
     card.type = 'button';
     card.dataset.template = template.id;
     card.setAttribute('role', 'radio');
@@ -1763,7 +1766,7 @@ function renderRunningList() {
   for (const item of settings.runningTexts) {
     const on = item.id === settings.runningSelected;
     const chip = document.createElement('button');
-    chip.className = `h-8 px-3 rounded-full border text-[12px] font-bold ${on ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white' : 'bg-white/70 border-black/10 dark:bg-white/5 dark:border-white/10'}`;
+    chip.className = 'chip';
     chip.type = 'button';
     chip.setAttribute('role', 'radio');
     chip.setAttribute('aria-checked', String(on));
@@ -2102,7 +2105,7 @@ function renderLyricsTemplates() {
   for (const template of LYRICS_TEMPLATES) {
     const on = settings.lyricsTemplate === template.id;
     const card = document.createElement('button');
-    card.className = `text-left rounded-[14px] border p-3 bg-white/70 dark:bg-white/5 ${on ? 'border-black ring-1 ring-black dark:border-white dark:ring-white' : 'border-black/10 dark:border-white/10'}`;
+    card.className = `ui-option${on ? ' is-on' : ''}`;
     card.type = 'button';
     card.setAttribute('role', 'radio');
     card.setAttribute('aria-checked', String(on));
@@ -2436,14 +2439,14 @@ async function loadSoundboard() {
 function soundCard(slot) {
   const n = slot.slot + 1;
   const card = document.createElement('div');
-  card.className = 'rounded-[18px] border border-black/10 dark:border-white/10 p-3 space-y-2';
+  card.className = 'ui-option space-y-2';
 
   const head = document.createElement('div');
   head.className = 'text-[10px] font-bold tracking-normal opacity-60';
   head.textContent = `SLOT ${n}`;
 
   const name = document.createElement('input');
-  name.className = 'w-full rounded-[10px] border border-black/10 dark:border-white/10 bg-transparent px-2 py-1.5 text-[13px] outline-none';
+  name.className = 'ui-input';
   name.value = slot.name;
   name.placeholder = `Suara ${n}`;
   name.maxLength = 40;
@@ -2455,7 +2458,7 @@ function soundCard(slot) {
   buttons.className = 'flex gap-2 flex-wrap';
 
   const play = document.createElement('button');
-  play.className = 'h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold disabled:opacity-40';
+  play.className = 'ui-btn ui-btn-primary ui-btn-sm';
   play.type = 'button';
   play.textContent = 'Mainkan';
   play.disabled = !slot.hasFile;
@@ -2464,7 +2467,7 @@ function soundCard(slot) {
 
   // The label wraps a hidden file input, so the whole label opens the file picker.
   const upload = document.createElement('label');
-  upload.className = 'h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold leading-8 cursor-pointer';
+  upload.className = 'ui-btn ui-btn-sm';
   upload.textContent = slot.hasFile ? 'Ganti' : 'Unggah';
   const file = document.createElement('input');
   file.type = 'file';
@@ -2475,7 +2478,7 @@ function soundCard(slot) {
   upload.append(file);
 
   const remove = document.createElement('button');
-  remove.className = 'h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold disabled:opacity-40';
+  remove.className = 'ui-btn ui-btn-sm';
   remove.type = 'button';
   remove.textContent = 'Hapus';
   remove.disabled = !slot.hasFile;
@@ -2822,7 +2825,7 @@ function renderGamerStyleEditor() {
   fontLabel.textContent = 'Font';
   const font = document.createElement('select');
   font.id = 'gamerStyleFont';
-  font.className = 'w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none';
+  font.className = 'ui-input';
   for (const f of GAMER_FONTS) {
     const opt = document.createElement('option');
     opt.value = f.id;
@@ -2926,7 +2929,7 @@ function renderGamerStyleEditor() {
     label.textContent = f.label;
     const input = document.createElement('input');
     input.id = `gamerText_${f.id}`;
-    input.className = 'w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none';
+    input.className = 'ui-input';
     input.maxLength = f.max;
     input.value = g.texts[f.id] || '';
     input.placeholder = f.ph || (f.def === null ? tpl.words[f.word] : f.def);
@@ -3307,7 +3310,7 @@ function renderNowPlayingTemplates(key) {
   for (const template of NOWPLAYING_TEMPLATES) {
     const on = settings[templateKey] === template.id;
     const card = document.createElement('button');
-    card.className = `text-left rounded-[14px] border p-3 bg-white/70 dark:bg-white/5 ${on ? 'border-black ring-1 ring-black dark:border-white dark:ring-white' : 'border-black/10 dark:border-white/10'}`;
+    card.className = `ui-option${on ? ' is-on' : ''}`;
     card.type = 'button';
     card.dataset.template = template.id;
     card.setAttribute('role', 'radio');
@@ -3799,7 +3802,9 @@ function applyTheme() {
   root.dataset.theme = theme;
   root.classList.toggle('dark', theme === 'dark');
   const toggle = $('themeToggle');
-  toggle.textContent = theme === 'dark' ? 'Mode siang' : 'Mode malam';
+  const label = theme === 'dark' ? 'Ganti ke mode siang' : 'Ganti ke mode malam';
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
   toggle.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 

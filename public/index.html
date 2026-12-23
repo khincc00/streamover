@@ -5,192 +5,228 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Streamover</title>
   <script>(function(){var t=null;try{t=localStorage.getItem('streamover.theme')}catch(e){}var dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.classList.toggle('dark',dark);})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/template.css">
   <link rel="stylesheet" href="/panel.css">
+  <link rel="stylesheet" href="/ui.css">
   <link rel="stylesheet" href="/overlay/chat-templates.css">
   <link rel="stylesheet" href="/overlay/nowplaying-templates.css">
   <link rel="stylesheet" href="/overlay/running-text-templates.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe:wght@400&family=Pacifico:wght@400&family=Lobster:wght@400&family=Dancing+Script:wght@700&family=Bebas+Neue:wght@400&family=Anton:wght@400&family=Bangers:wght@400&family=Righteous:wght@400&family=Playfair+Display:wght@800&family=Montserrat:wght@800&display=swap">
 </head>
-<body class="mesh-bg">
-<div class="min-h-screen w-full overflow-x-clip">
-<div class="flex min-h-screen">
+<body class="app-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10M4 12h16M10 16h10"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12Z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  </defs>
+</svg>
 
-  <aside class="hidden md:flex w-[248px] shrink-0 p-3 pr-0 flex-col gap-3 sticky top-0 h-screen">
-    <div class="glass-strong rounded-[20px] p-4 flex items-center gap-3">
-      <div class="w-9 h-9 rounded-[12px] bg-black text-white flex items-center justify-center font-black text-[12px] tracking-normal">KH</div>
+<div class="app">
+
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="brand">
+      <div class="brand-mark"><svg><use href="#i-logo"/></svg></div>
       <div>
-        <div class="text-[13px] font-extrabold tracking-tight leading-none">KHINCC</div>
-        <div class="text-[10px] tracking-normal opacity-60 font-semibold">Overlay lab</div>
+        <div class="brand-name">Streamover</div>
+        <div class="brand-sub">Overlay studio</div>
       </div>
-      
     </div>
-    <div class="glass rounded-[20px] p-2 flex-1 flex flex-col">
-      <nav class="space-y-1">
-        <a href="#/" data-nav="home" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Dashboard</a>
-        <a href="#/studio" data-nav="studio" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Template &amp; Alert<span class="ml-auto text-[10px] bg-black/10 px-1.5 py-0.5 rounded-full">11</span></a>
-        <a href="#/musik" data-nav="musik" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Spotify Studio</a>
-        <a href="#/ytmusic" data-nav="ytmusic" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">YT Music Studio</a>
-        <a href="#/running" data-nav="running" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Running Text</a>
-        <a href="#/soundboard" data-nav="soundboard" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Soundboard</a>
-        <a href="#/board" data-nav="board" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Papan Skor</a>
-        <a href="#/gamer" data-nav="gamer" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Gamer Studio<span class="ml-auto text-[10px] bg-black/10 px-1.5 py-0.5 rounded-full">5</span></a>
-        <a href="#/streamers" data-nav="streamers" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Streamer<span id="streamersLiveBadge" class="live-badge ml-auto" hidden></span></a>
-        <a href="#/settings" data-nav="settings" class="nav-item w-full text-left px-3 py-2.5 rounded-[12px] text-[13px] font-medium flex items-center gap-3 transition hover:bg-black/5 text-[var(--text-soft)]">Settings</a>
-      </nav>
-      <div class="mt-auto p-3 rounded-[14px] bg-black text-white">
-        <div class="text-[11px] tracking-normal opacity-60">Template aktif</div>
-        <div id="activeTemplateName" class="mt-1 text-[12px] font-bold leading-tight">-</div>
+
+    <nav class="side-nav">
+      <div class="nav-group" style="padding-top:6px">
+        <a href="#/" data-nav="home" class="nav-link"><svg><use href="#i-home"/></svg><span class="nav-label">Dashboard</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Overlay</div>
+        <a href="#/studio" data-nav="studio" class="nav-link"><svg><use href="#i-layout"/></svg><span class="nav-label">Template &amp; Alert</span><span class="nav-count">11</span></a>
+        <a href="#/running" data-nav="running" class="nav-link"><svg><use href="#i-text"/></svg><span class="nav-label">Running Text</span></a>
+        <a href="#/board" data-nav="board" class="nav-link"><svg><use href="#i-trophy"/></svg><span class="nav-label">Papan Skor</span></a>
+        <a href="#/gamer" data-nav="gamer" class="nav-link"><svg><use href="#i-game"/></svg><span class="nav-label">Gamer Studio</span><span class="nav-count">5</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Musik &amp; suara</div>
+        <a href="#/musik" data-nav="musik" class="nav-link"><svg><use href="#i-music"/></svg><span class="nav-label">Spotify Studio</span></a>
+        <a href="#/ytmusic" data-nav="ytmusic" class="nav-link"><svg><use href="#i-play"/></svg><span class="nav-label">YT Music Studio</span></a>
+        <a href="#/soundboard" data-nav="soundboard" class="nav-link"><svg><use href="#i-sound"/></svg><span class="nav-label">Soundboard</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Komunitas</div>
+        <a href="#/streamers" data-nav="streamers" class="nav-link"><svg><use href="#i-users"/></svg><span class="nav-label">Streamer</span><span id="streamersLiveBadge" class="live-badge" hidden></span></a>
+      </div>
+    </nav>
+
+    <div class="side-foot">
+      <div class="active-tpl">
+        <div class="active-tpl-label">Template aktif</div>
+        <div id="activeTemplateName" class="active-tpl-name">-</div>
         <div id="activeTemplateColors" class="mt-2 flex gap-1"></div>
       </div>
+      <a href="#/settings" data-nav="settings" class="nav-link" style="margin:0"><svg><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a>
     </div>
   </aside>
 
-  <div class="flex-1 min-w-0">
-    <header class="sticky top-0 z-20 backdrop-blur-xl bg-[var(--bg)]/70 border-b border-black/5 dark:border-white/5">
-      <div class="px-4 md:px-6 h-[64px] flex items-center gap-3">
-        <div class="flex items-center gap-2 md:hidden">
-          <div class="w-8 h-8 rounded-[10px] bg-black text-white flex items-center justify-center font-black text-[11px]">KH</div>
-          <div class="text-[12px] font-bold">KHINCC</div>
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="mobile-brand"><div class="brand-mark"><svg><use href="#i-logo"/></svg></div>Streamover</div>
+        <div class="crumbs">
+          <span class="crumb-root">Streamover</span>
+          <span class="crumb-sep">/</span>
+          <span id="pageTitle" class="crumb-page">Dashboard</span>
         </div>
-        <div class="hidden md:flex items-center gap-2 text-[12px]">
-          <span class="opacity-50">Streamover</span>
-          <span class="opacity-20">/</span>
-          <span id="crumbTemplate" class="font-semibold">LIQUID GLASS</span>
-        </div>
-        <div class="ml-auto flex items-center gap-2 min-w-0">
-          <button id="themeToggle" type="button" class="shrink-0 h-8 px-3 rounded-full glass text-[11px] font-bold border border-black/10 dark:border-white/10" aria-label="Ganti tema siang dan malam">Mode malam</button>
-          <div id="status" class="status shrink-0 h-8 px-3 rounded-full flex items-center gap-2 text-[11px] font-bold border" data-state="idle" role="status" aria-live="polite">
+        <div class="topbar-actions">
+          <div class="pill pill-tpl pill-xl" title="Template chat &amp; alert yang dipakai"><span class="pill-dot" style="background:var(--accent)"></span><span id="crumbTemplate">-</span></div>
+          <div class="pill pill-lg">TikTok <b id="headerUser">-</b></div>
+          <div class="pill pill-2xl"><span class="pill-dot" style="background:#1DB954"></span><span id="spotifyPill">Spotify belum terhubung</span></div>
+          <div id="status" class="status" data-state="idle" role="status" aria-live="polite">
             <span class="dot" aria-hidden="true"></span>
             <span id="statusText">Belum terhubung</span>
           </div>
-          <div class="hidden xl:flex glass rounded-full px-3 h-8 items-center gap-2 text-[11px]">
-            
-            TikTok <span id="headerUser" class="font-bold">-</span>
-          </div>
-          <div class="hidden 2xl:flex glass rounded-full px-3 h-8 items-center gap-2 text-[11px]">
-            <span class="w-2 h-2 rounded-full bg-[#1DB954]"></span>
-            <span id="spotifyPill">Spotify belum terhubung</span>
-          </div>
-          <div id="accountInitial" class="shrink-0 w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-[11px] font-bold">K</div>
+          <button id="themeToggle" type="button" class="icon-btn theme-toggle" aria-label="Ganti tema siang dan malam" title="Ganti tema">
+            <svg class="icon-moon"><use href="#i-moon"/></svg><svg class="icon-sun"><use href="#i-sun"/></svg>
+          </button>
+          <a href="#/settings" id="accountInitial" class="avatar-btn" title="Akun">K</a>
         </div>
       </div>
-      <div class="md:hidden px-2 pb-2 flex gap-1 overflow-x-auto scrollbar-thin">
-        <a href="#/" data-nav="home" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">dashboard</a>
-        <a href="#/studio" data-nav="studio" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">template &amp; alert</a>
-        <a href="#/musik" data-nav="musik" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">spotify</a>
-        <a href="#/ytmusic" data-nav="ytmusic" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">yt music</a>
-        <a href="#/running" data-nav="running" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">running</a>
-        <a href="#/soundboard" data-nav="soundboard" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">soundboard</a>
-        <a href="#/board" data-nav="board" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">papan skor</a>
-        <a href="#/gamer" data-nav="gamer" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">gamer</a>
-        <a href="#/streamers" data-nav="streamers" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">streamer</a>
-        <a href="#/settings" data-nav="settings" class="nav-item shrink-0 px-3 py-1.5 rounded-full text-[11px] border bg-white/70 border-black/10">settings</a>
-      </div>
+      <nav class="mobile-nav" aria-label="Navigasi">
+        <a href="#/" data-nav="home" class="mnav-link">Dashboard</a>
+        <a href="#/studio" data-nav="studio" class="mnav-link">Template &amp; Alert</a>
+        <a href="#/running" data-nav="running" class="mnav-link">Running Text</a>
+        <a href="#/board" data-nav="board" class="mnav-link">Papan Skor</a>
+        <a href="#/gamer" data-nav="gamer" class="mnav-link">Gamer</a>
+        <a href="#/musik" data-nav="musik" class="mnav-link">Spotify</a>
+        <a href="#/ytmusic" data-nav="ytmusic" class="mnav-link">YT Music</a>
+        <a href="#/soundboard" data-nav="soundboard" class="mnav-link">Soundboard</a>
+        <a href="#/streamers" data-nav="streamers" class="mnav-link">Streamer</a>
+        <a href="#/settings" data-nav="settings" class="mnav-link">Settings</a>
+      </nav>
     </header>
+
+    <div class="app-content">
 
     <!-- ============ DASHBOARD ============ -->
     <section data-view="home" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <main class="ui-page space-y-6">
 
-        <section class="glass-strong rounded-[24px] p-5 space-y-3">
+        <div class="ui-page-head">
           <div>
-            <h2 class="text-[16px] font-bold tracking-tight">Tema global</h2>
-            <p class="hint mt-1">Satu pilihan untuk chat, alert, musik, running teks, dan papan skor, supaya tampilan streaming konsisten. Template tiap overlay tetap bisa diatur sendiri di halamannya masing-masing.</p>
+            <h1 class="ui-page-title">Dashboard</h1>
+            <p class="ui-page-desc">Pantau live, aktivitas penonton, dan link overlay untuk OBS di satu tempat.</p>
           </div>
-          <div id="globalThemeChips" class="chips" role="radiogroup" aria-label="Tema global"></div>
-          <p id="globalThemeStatus" class="hint"></p>
-        </section>
+        </div>
 
-        <section id="welcome" class="glass-strong rounded-[24px] p-6 max-w-[520px] mx-auto space-y-3" hidden>
-          <h1 class="text-[22px] font-black tracking-tight">Hubungkan akun TikTok kamu</h1>
-          <p class="text-[13px] opacity-70">Masukkan username TikTok tanpa @. Akun harus sedang live supaya chat, gift, dan penonton bisa tampil di overlay.</p>
-          <form id="welcomeForm" class="flex gap-2 flex-wrap" autocomplete="off">
-            <label class="flex-1 min-w-[200px] flex items-center rounded-[14px] bg-white border border-black/10 pl-4">
-              <span class="font-bold opacity-60">@</span>
-              <input id="welcomeUsername" name="username" class="flex-1 min-w-0 bg-transparent outline-none px-2 py-3 text-[13px]" placeholder="username TikTok" aria-label="Username TikTok">
+        <section id="welcome" class="ui-card welcome-card" hidden>
+          <div class="welcome-icon"><svg><use href="#i-link"/></svg></div>
+          <h2 class="ui-card-title" style="font-size:18px">Hubungkan akun TikTok kamu</h2>
+          <p class="hint mt-1">Masukkan username TikTok tanpa @. Akun harus sedang live supaya chat, gift, dan penonton bisa tampil di overlay.</p>
+          <form id="welcomeForm" class="mt-4 flex gap-2 flex-wrap" autocomplete="off">
+            <label class="ui-input-group flex-1 min-w-[200px]">
+              <span class="ui-input-prefix">@</span>
+              <input id="welcomeUsername" name="username" class="ui-input-bare" placeholder="username TikTok" aria-label="Username TikTok">
             </label>
-            <button id="welcomeConnect" class="h-10 px-5 rounded-full bg-black text-white text-[12px] font-bold" type="submit">Hubungkan</button>
+            <button id="welcomeConnect" class="ui-btn ui-btn-primary" style="height:40px" type="submit">Hubungkan</button>
           </form>
-          <p id="welcomeError" class="text-[12px] text-red-600" role="alert"></p>
-          <button id="welcomeSkip" class="text-[12px] underline opacity-60" type="button">Lewati, coba tanpa live</button>
+          <p id="welcomeError" class="error" role="alert"></p>
+          <button id="welcomeSkip" class="ui-btn ui-btn-sm mt-3" type="button" style="box-shadow:none;border-color:transparent;background:transparent;padding:0;color:var(--text-soft)">Lewati, coba tanpa live →</button>
         </section>
 
         <div id="dashboard" class="space-y-6">
 
-          <div id="connectCard" class="glass-strong rounded-[24px] p-5">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h2 class="text-[18px] font-bold tracking-tight">Koneksi TikTok</h2>
-              <span class="text-[11px] opacity-60">Akun TikTok harus sedang live</span>
+          <div id="connectCard" class="ui-card">
+            <div class="flex items-start justify-between flex-wrap gap-3">
+              <div>
+                <h2 class="ui-card-title">Koneksi TikTok</h2>
+                <p class="ui-card-sub mt-1">Akun TikTok harus sedang live supaya event masuk ke overlay.</p>
+              </div>
             </div>
             <form id="connectForm" class="mt-4 flex gap-2 flex-wrap" autocomplete="off">
-              <label class="flex-1 min-w-[200px] flex items-center rounded-[14px] bg-white border border-black/10 pl-4">
-                <span class="font-bold opacity-60">@</span>
-                <input id="username" name="username" class="flex-1 min-w-0 bg-transparent outline-none px-2 py-3 text-[13px]" placeholder="username TikTok" aria-label="Username TikTok">
+              <label class="ui-input-group flex-1 min-w-[200px]">
+                <span class="ui-input-prefix">@</span>
+                <input id="username" name="username" class="ui-input-bare" placeholder="username TikTok" aria-label="Username TikTok">
               </label>
-              <button id="connect" class="h-10 px-5 rounded-full bg-black text-white text-[12px] font-bold" type="submit">Hubungkan</button>
-              <button id="disconnect" class="h-10 px-5 rounded-full bg-white border border-black/10 text-[12px] font-bold" type="button">Putuskan</button>
+              <button id="connect" class="ui-btn ui-btn-primary" style="height:40px" type="submit">Hubungkan</button>
+              <button id="disconnect" class="ui-btn" style="height:40px" type="button">Putuskan</button>
             </form>
             <p id="error" class="error" role="alert"></p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 md:col-span-2">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div class="ui-stat ui-stat-accent">
+              <div class="ui-stat-label"><svg><use href="#i-eye"/></svg>Penonton</div>
+              <div id="viewers" class="ui-stat-value">0</div>
+              <div class="ui-stat-foot">Live sekarang</div>
+            </div>
+            <div class="ui-stat">
+              <div class="ui-stat-label"><svg><use href="#i-chat"/></svg>Chat</div>
+              <div class="ui-stat-value" data-count="chat">0</div>
+              <div class="ui-stat-foot">Pesan masuk</div>
+            </div>
+            <div class="ui-stat">
+              <div class="ui-stat-label"><svg><use href="#i-gift"/></svg>Gift</div>
+              <div class="ui-stat-value" data-count="gift">0</div>
+              <div class="ui-stat-foot">Gift masuk</div>
+            </div>
+            <div class="ui-stat">
+              <div class="ui-stat-label"><svg><use href="#i-users"/></svg>Follow &amp; share</div>
+              <div class="ui-stat-value"><span data-count="follow">0</span><span style="color:var(--text-faint);font-weight:500"> / </span><span data-count="share">0</span></div>
+              <div class="ui-stat-foot">Follow / share baru</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="ui-card lg:col-span-2">
               <div class="flex items-center justify-between flex-wrap gap-2">
-                <h2 class="text-[18px] font-bold tracking-tight">Live Overview</h2>
                 <div class="flex items-center gap-2">
-                  <span id="liveBadge" class="text-[11px] px-2 py-1 rounded-full font-bold bg-black/5 text-black/50">○ Paused</span>
-                  <span class="text-[11px] opacity-60">Follow <b data-count="follow">0</b> • Share <b data-count="share">0</b></span>
+                  <h2 class="ui-card-title">Aktivitas live</h2>
+                  <span id="liveBadge" class="ui-badge">Offline</span>
+                </div>
+                <div class="flex gap-2">
+                  <button data-test="chat" class="ui-btn ui-btn-sm" type="button">+ Chat manual</button>
+                  <button id="clearFeed" class="ui-btn ui-btn-sm" type="button">Bersihkan</button>
                 </div>
               </div>
-              <div class="mt-4 grid grid-cols-3 gap-3">
-                <div class="rounded-[16px] bg-black text-white p-4">
-                  <div class="text-[10px] opacity-60 tracking-normal">Penonton</div>
-                  <div id="viewers" class="text-[22px] font-bold mt-1">0</div>
-                  <div class="text-[11px] opacity-60">Live sekarang</div>
-                </div>
-                <div class="rounded-[16px] bg-white border border-black/5 p-4">
-                  <div class="text-[10px] opacity-60 tracking-normal">Chat</div>
-                  <div class="text-[22px] font-bold mt-1" data-count="chat">0</div>
-                  <div class="text-[11px] opacity-60">Pesan masuk</div>
-                </div>
-                <div class="rounded-[16px] bg-white border border-black/5 p-4">
-                  <div class="text-[10px] opacity-60 tracking-normal">Gift</div>
-                  <div class="text-[22px] font-bold mt-1" data-count="gift">0</div>
-                  <div class="text-[11px] opacity-60">Gift masuk</div>
-                </div>
-              </div>
-              <div class="mt-5">
-                <div class="flex items-center justify-between mb-2 gap-2">
-                  <div class="text-[12px] font-bold tracking-normal">Live chat • aktivitas</div>
-                  <div class="flex gap-2">
-                    <button data-test="chat" class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">+ Chat Manual</button>
-                    <button id="clearFeed" class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Bersihkan</button>
-                  </div>
-                </div>
-                <ul id="feed" class="feed rounded-[16px] border border-black/5 bg-white/60 p-3">
-                  <li class="empty">Belum ada aktivitas. Hubungkan ke live atau coba tes.</li>
-                </ul>
-              </div>
+              <ul id="feed" class="feed ui-well mt-4">
+                <li class="empty">Belum ada aktivitas. Hubungkan ke live atau coba tes.</li>
+              </ul>
             </div>
 
-            <div class="glass rounded-[24px] p-5">
-              <div class="text-[13px] font-bold">Template Aktif</div>
-              <div id="activeTemplateCard" class="mt-3 rounded-[14px] bg-black text-white p-3">
-                <div class="text-[11px] tracking-normal opacity-60">Chat &amp; alert</div>
-                <div id="dashTemplateName" class="mt-1 text-[12px] font-bold leading-tight">-</div>
-                <div id="dashTemplateDesc" class="mt-1 text-[11px] opacity-60"></div>
+            <div class="ui-card space-y-3">
+              <h2 class="ui-card-title">Ringkasan</h2>
+              <div id="activeTemplateCard" class="ui-callout">
+                <div class="ui-callout-label">Template chat &amp; alert</div>
+                <div id="dashTemplateName" class="ui-callout-title">-</div>
+                <div id="dashTemplateDesc" class="ui-callout-desc"></div>
               </div>
-              <div class="mt-4 rounded-[14px] bg-black text-white p-3">
-                <div class="text-[10px] tracking-normal opacity-60">Gift terakhir</div>
-                <div id="lastGift" class="mt-1 text-[12px] font-bold">Belum ada gift</div>
-                <button data-test="gift" class="mt-2 h-7 px-3 rounded-full bg-white text-black text-[10px] font-bold w-full" type="button">Trigger Gift Manual</button>
+              <div class="ui-callout">
+                <div class="ui-callout-label">Gift terakhir</div>
+                <div id="lastGift" class="ui-callout-title">Belum ada gift</div>
+                <button data-test="gift" class="ui-btn ui-btn-sm w-full mt-3" type="button">Kirim gift tes</button>
               </div>
             </div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5">
-            <h3 class="font-bold text-[14px] tracking-tight">OBS Browser Source URLs: 5 sumber (salin dan tempel ke OBS)</h3>
+          <div class="ui-card">
+            <div>
+              <h2 class="ui-card-title">Link Browser Source untuk OBS</h2>
+              <p class="ui-card-sub mt-1">Salin dan tempel ke OBS sebagai Browser Source. Template yang dipilih otomatis ikut di semua link.</p>
+            </div>
             <div class="mt-4 grid md:grid-cols-2 xl:grid-cols-3 gap-3">
               <div data-link="chat"></div>
               <div data-link="alerts"></div>
@@ -198,15 +234,24 @@
               <div data-link="youtube"></div>
               <div data-link="runningtext"></div>
             </div>
-            <div class="mt-4 text-[11px] opacity-60">Tip: Width 1920 Height 1080, FPS 30, Shutdown source when not visible. Template yang dipilih otomatis ikut di semua URL.</div>
+            <p class="hint mt-4">Disarankan: Width 1920, Height 1080, FPS 30, aktifkan "Shutdown source when not visible".</p>
           </div>
+
+          <section class="ui-card space-y-3">
+            <div>
+              <h2 class="ui-card-title">Tema global</h2>
+              <p class="ui-card-sub mt-1">Satu pilihan untuk chat, alert, musik, running text, dan papan skor supaya tampilan streaming konsisten. Template tiap overlay tetap bisa diatur sendiri di halamannya.</p>
+            </div>
+            <div id="globalThemeChips" class="chips" role="radiogroup" aria-label="Tema global"></div>
+            <p id="globalThemeStatus" class="hint"></p>
+          </section>
         </div>
       </main>
     </section>
 
     <!-- ============ TEMPLATE & ALERT STUDIO (Template chat dan Alert dalam satu halaman) ============ -->
     <section data-view="studio" class="min-w-0" hidden>
-      <div class="px-4 md:px-6 pt-6 max-w-[1280px] mx-auto">
+      <div class="ui-tabs-bar">
         <nav class="yt-tabs" aria-label="Pilih halaman template dan alert">
           <a href="#/chat" class="yt-tab" data-studio-tab="chat" aria-selected="true">Template chat</a>
           <a href="#/alert" class="yt-tab" data-studio-tab="alert" aria-selected="false">Alert</a>
@@ -215,20 +260,20 @@
 
     <!-- ============ TEMPLATE STUDIO ============ -->
     <div data-subview="chat" class="min-w-0" hidden>
-      <div class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
-        <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="ui-page space-y-6">
+        <div class="ui-page-head">
           <div>
-            <h1 class="text-[28px] font-black tracking-[-0.03em] leading-none">Template studio • 11</h1>
-            <p class="text-[13px] opacity-60 mt-2">11 gaya chat dan alert. Template yang dipilih dipakai di overlay chat dan alert untuk OBS.</p>
+            <h1 class="ui-page-title">Template chat</h1>
+            <p class="ui-page-desc">11 gaya untuk chat dan alert. Template yang dipilih langsung dipakai di overlay OBS.</p>
           </div>
           <div class="flex gap-2">
-            <div class="glass rounded-full px-3 h-8 flex items-center gap-2 text-[11px]">11 Templates Loaded</div>
+            <span class="ui-badge">11 template</span>
           </div>
         </div>
 
-        <div class="glass-strong rounded-[24px] p-4 border-2 border-black">
+        <div class="ui-card ui-card-tight">
           <div class="flex items-center gap-2 mb-3 flex-wrap">
-            <span class="px-2.5 py-1 rounded-full bg-black text-white text-[10px] font-black tracking-normal">Template dipakai</span>
+            <span class="ui-badge ui-badge-accent">Template dipakai</span>
             <span id="featuredDesc" class="text-[11px] opacity-60"></span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-4 items-start">
@@ -243,7 +288,7 @@
         <div id="chatGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3" role="radiogroup" aria-label="Template chat"><button class="text-left group relative" type="button" data-template="apple" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all ring-2 ring-black dark:ring-white scale-[1.02]" style="background: rgba(255, 255, 255, 0.72);"><div class="absolute -top-8 -left-8 w-24 h-24 rounded-full bg-[#E8D5FF] blur-[20px] opacity-80"></div><div class="absolute -top-6 right-8 w-20 h-20 rounded-full bg-[#D5E8FF] blur-[18px] opacity-80"></div><div class="absolute bottom-2 left-6 w-16 h-16 rounded-full bg-[#FFD6E8] blur-[16px] opacity-70"></div><div class="absolute top-0 left-0 right-0 h-7 bg-white/80 border-b border-white/60 flex items-center gap-1.5 px-3"><span class="w-2.5 h-2.5 rounded-full bg-[#FF5F57] border border-black/10"></span><span class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-black/10"></span><span class="w-2.5 h-2.5 rounded-full bg-[#28C940] border border-black/10"></span><span class="ml-auto min-w-0 max-w-[60%] truncate text-[8px] font-semibold tracking-normal opacity-40">LIQUID GLASS • BLUR 24px</span></div><div class="absolute top-10 left-3 right-3 h-[42%] bg-white/72 backdrop-blur-[8px] rounded-[14px] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] p-2"><div class="flex gap-2 items-center"><div class="w-5 h-5 rounded-full bg-black/5 border border-white"></div><div class="h-2 w-16 bg-black/10 rounded-full"></div><div class="ml-auto w-2 h-2 rounded-full bg-[#0A84FF]"></div></div><div class="mt-2 h-2 w-[80%] bg-black/5 rounded-full"></div><div class="mt-1 h-2 w-[60%] bg-black/5 rounded-full"></div></div><div class="absolute bottom-2 left-2 whitespace-nowrap text-[8px] font-bold tracking-[0.18em] px-1.5 py-0.5 rounded-full bg-black text-white">FEATURED • APPLE STYLE</div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight underline">APPLE GLASSMORPHISM / LIQUID GLASS</div><div class="text-[10px] opacity-50 mt-0.5">liquid glass, blur 24px, mesh blob, spring</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(232, 213, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(213, 232, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 214, 232);"></span></div></div></button><button class="text-left group relative" type="button" data-template="cyberpunk" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10" style="background: rgb(10, 10, 15);"><div class="absolute inset-0" style="background-image: linear-gradient(rgba(0,255,240,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,240,0.12) 1px, transparent 1px); background-size: 22px 22px;"></div><div class="absolute inset-0 opacity-40" style="background: linear-gradient(90deg, transparent, #00FFF022, transparent); animation: scan 2s linear infinite;"></div><div class="absolute top-3 left-3 right-12 h-[28%] bg-black border border-[#00FFF0] shadow-[0_0_12px_#00FFF0]" style="clip-path: polygon(0 0, 92% 0, 100% 30%, 100% 100%, 8% 100%, 0 70%);"></div><div class="absolute bottom-3 left-3 text-[9px] font-bold tracking-normal text-[#00FFF0]" style="font-family: JetBrains Mono;">HUD // 00FFF0</div><div class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FFE600] shadow-[0_0_8px_#FFE600]"></div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">CYBERPUNK / NEON FUTURISTIC</div><div class="text-[10px] opacity-50 mt-0.5">HUD angular, glitch, scanline</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 255, 240);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 0, 229);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 230, 0);"></span></div></div></button><button class="text-left group relative" type="button" data-template="y2k" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10" style="background: linear-gradient(135deg,#eef2ff,#fde2f3);"><div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/80 blur-[1px] border border-white shadow-[inset_0_2px_12px_white,0_8px_20px_rgba(0,0,0,0.12)]"></div><div class="absolute top-6 left-6 px-3 py-1.5 rounded-full bg-gradient-to-b from-white to-[#d9dbe3] border border-white text-[10px] font-black tracking-normal shadow-lg">Y2K</div><div class="absolute bottom-3 left-3 right-3 h-2 rounded-full bg-gradient-to-r from-[#C7D2FE] via-[#FF6EC7] to-[#C2FF53] blur-[0.5px]"></div><div class="absolute top-10 left-12 text-[14px]">✦˚₊‧</div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">Y2K / RETRO-FUTURISM</div><div class="text-[10px] opacity-50 mt-0.5">bubble chrome 3D, sparkle</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(199, 210, 254);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 110, 199);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(194, 255, 83);"></span></div></div></button><button class="text-left group relative" type="button" data-template="kawaii" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10" style="background: linear-gradient(135deg, #FFD6E8, #E8D5FF);"><div class="absolute top-3 left-1/2 -translate-x-1/2 flex gap-1"><div class="w-3 h-6 bg-white rounded-full rotate-[-20deg]"></div><div class="w-3 h-6 bg-white rounded-full rotate-[20deg]"></div></div><div class="absolute inset-4 top-8 rounded-[22px] bg-white/85 backdrop-blur shadow-[0_10px_24px_rgba(0,0,0,0.08)] border border-white"></div><div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px]">ฅ^•ﻌ•^ฅ ♡</div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">KAWAII ANIME / PASTEL</div><div class="text-[10px] opacity-50 mt-0.5">rounded 32px, cat ears</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 214, 232);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(232, 213, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(213, 255, 232);"></span></div></div></button><button class="text-left group relative" type="button" data-template="minimalis" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10 bg-white"><div class="absolute inset-0 p-4 flex flex-col gap-2"><div class="h-px bg-black/10"></div><div class="flex gap-2"><div class="w-6 h-6 rounded-full bg-black/5"></div><div class="flex-1 h-3 bg-black/5 rounded"></div></div><div class="h-px bg-black/10"></div><div class="flex gap-2"><div class="w-6 h-6 rounded-full bg-black/5"></div><div class="flex-1 h-3 bg-black/5 rounded"></div></div></div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">MINIMALIS MODERN</div><div class="text-[10px] opacity-50 mt-0.5">text only, 1px line</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 255, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(17, 17, 17);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(245, 245, 245);"></span></div></div></button><button class="text-left group relative" type="button" data-template="vaporwave" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10" style="background: rgb(26, 11, 46);"><div class="absolute bottom-0 left-0 right-0 h-[55%] bg-gradient-to-t from-[#FF6B9D] via-[#7B61FF] to-transparent opacity-80"></div><div class="absolute bottom-6 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-gradient-to-b from-[#FFEA5C] to-[#FF6B9D] shadow-[0_0_20px_#FF6B9D]"></div><div class="absolute inset-0 opacity-30" style="background-image: linear-gradient(rgba(255,255,255,0.2) 1px, transparent 1px); background-size: 100% 14px; transform: perspective(200px) rotateX(60deg); transform-origin: bottom;"></div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">VAPORWAVE / SYNTHWAVE</div><div class="text-[10px] opacity-50 mt-0.5">sunset gradient, VHS</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 107, 157);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(123, 97, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(46, 230, 255);"></span></div></div></button><button class="text-left group relative" type="button" data-template="grunge" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10 bg-[#F5F1E8]"><div class="absolute inset-0 opacity-[0.15]"></div><div class="absolute top-2 left-2 w-[70%] h-6 bg-white -rotate-2 shadow-sm border border-black/10 flex items-center px-2 text-[9px] font-black">TAPE</div><div class="absolute bottom-3 left-3 text-[18px] font-black tracking-tighter" style="font-family: Anton;">GRUNGE!</div><div class="absolute top-6 right-4 w-10 h-10 rounded-full bg-[#FF2A2A] blur-[6px] opacity-60"></div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">GRUNGE / STREET ART</div><div class="text-[10px] opacity-50 mt-0.5">torn paper, tape</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 42, 42);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 230, 0);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(18, 18, 18);"></span></div></div></button><button class="text-left group relative" type="button" data-template="esports" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10" style="background: rgb(14, 14, 16);"><div class="absolute inset-0 p-2 flex flex-col gap-1"><div class="flex gap-1"><div class="h-1 w-12 bg-[#00FF88]"></div><div class="h-1 w-6 bg-white/30"></div><div class="ml-auto w-3 h-3 border border-white/40"></div></div><div class="mt-2 h-6 bg-white/5 border border-white/10 flex items-center px-2 text-[8px] text-white/70 tracking-normal">KILLFEED // NEON_HUNTER [HEADSHOT]</div><div class="h-6 bg-white/5 border border-white/10 flex items-center px-2 text-[8px] text-white/70 tracking-normal">+100 XP</div></div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">CLEAN ESPORTS / TACTICAL</div><div class="text-[10px] opacity-50 mt-0.5">military HUD, killfeed</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 255, 136);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 150, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(14, 14, 16);"></span></div></div></button><button class="text-left group relative" type="button" data-template="pixel" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10 bg-[#f8f8f0] border-[3px] border-black" style="box-shadow: 4px 4px 0 black;"><div class="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-px p-2"><div class="bg-black/10 bg-[#FF0000] bg-[#0058F8]"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10 bg-[#0058F8]"></div><div class="bg-black/10"></div><div class="bg-black/10 bg-[#FF0000]"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10 bg-[#0058F8]"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10 bg-[#FF0000]"></div><div class="bg-black/10 bg-[#0058F8]"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10"></div><div class="bg-black/10 bg-[#0058F8]"></div><div class="bg-black/10 bg-[#FF0000]"></div><div class="bg-black/10"></div><div class="bg-black/10"></div></div><div class="absolute bottom-1 left-1 text-[7px]" style="font-family: &quot;Press Start 2P&quot;;">LVL 8</div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">PIXEL ART / 8-BIT RETRO</div><div class="text-[10px] opacity-50 mt-0.5">NES palette, 4px stepped</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 0, 0);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 88, 248);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 168, 0);"></span></div></div></button><button class="text-left group relative" type="button" data-template="cottage" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10" style="background: rgb(253, 246, 227);"><div class="absolute top-2 left-2 text-[#8A9A7B] text-[18px]">🌿</div><div class="absolute top-8 left-4 right-4 rounded-[12px] border border-[#8A9A7B]/30 bg-white/70 p-2"><div class="h-1 w-8 bg-[#C67B5C]/50 rounded-full mb-1"></div><div class="h-2 w-full bg-[#8A9A7B]/20 rounded"></div></div><div class="absolute bottom-2 right-3 text-[10px]">🍄</div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">COTTAGECORE / BOTANICAL</div><div class="text-[10px] opacity-50 mt-0.5">hand-drawn, linen</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(138, 154, 123);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(253, 246, 227);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(198, 123, 92);"></span></div></div></button><button class="text-left group relative" type="button" data-template="cinematic" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10 bg-black flex items-center justify-center"><div class="w-[92%] border-y border-white/50 py-2.5 px-3 flex items-center gap-2"><div class="w-7 h-7 shrink-0 bg-white/30"></div><div class="flex-1 min-w-0 flex flex-col items-center text-center"><div class="text-[11px] text-white uppercase tracking-normal" style="font-family: Georgia, serif;">halo semua!</div><div class="mt-1 text-[6px] tracking-[0.15em] uppercase text-white/70">RINA.LIVE</div></div></div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">SINEMATIK / FILM CREDIT</div><div class="text-[10px] opacity-50 mt-0.5">bilah hitam, garis tipis, huruf kredit</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 0, 0);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 255, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(187, 187, 187);"></span></div></div></button><button class="text-left group relative" type="button" data-template="comic" role="radio" aria-checked="false"><div class="relative w-full aspect-[16/10] rounded-[18px] overflow-hidden border transition-all border-white/60 dark:border-white/10 bg-[#FFEA00]" style="border-width: 4px; border-color: black;"><div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(black 1.8px, transparent 1.8px); background-size: 10px 10px;"></div><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 bg-[#FF0000] text-white px-3 py-1 border-[3px] border-black font-black text-[12px] tracking-normal" style="font-family: Bangers;">POW!</div><div class="absolute bottom-1 left-1 bg-white border-2 border-black text-[8px] px-1 font-black">BOOM</div></div><div class="mt-2 px-1"><div class="text-[11px] font-extrabold tracking-tight leading-tight">COMIC BOOK / POP ART</div><div class="text-[10px] opacity-50 mt-0.5">halftone, 4px border</div><div class="mt-1 flex gap-1"><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 0, 0);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(0, 87, 255);"></span><span class="w-3 h-3 rounded-full border border-black/10" style="background: rgb(255, 234, 0);"></span></div></div></button></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 items-start">
-          <div class="glass-strong rounded-[24px] p-5 h-fit lg:sticky lg:top-[72px]">
+          <div class="ui-card h-fit lg:sticky lg:top-[72px]">
             <h3 class="font-bold text-[13px] tracking-normal">Detail editor • <span id="detailName">-</span></h3>
             <div class="mt-4 space-y-4">
               <div class="field">
@@ -296,9 +341,9 @@
                 <div class="field-head mt-2"><label for="chatSndVolume">Volume</label><output id="chatSndVolumeOut">70%</output></div>
                 <input type="range" id="chatSndVolume" min="0" max="100" step="5" value="70">
                 <div class="flex items-center gap-2 flex-wrap mt-2">
-                  <label class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold leading-8 cursor-pointer text-center">Unggah suara<input id="chatSndFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg" style="display:none"></label>
-                  <button id="chatSndRemove" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold disabled:opacity-40" type="button">Hapus suara</button>
-                  <button id="chatSndTest" class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold" type="button">Coba suara</button>
+                  <label class="ui-btn ui-btn-sm">Unggah suara<input id="chatSndFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg" style="display:none"></label>
+                  <button id="chatSndRemove" class="ui-btn ui-btn-sm disabled:opacity-40" type="button">Hapus suara</button>
+                  <button id="chatSndTest" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Coba suara</button>
                 </div>
                 <p id="chatSndStatus" class="hint"></p>
                 <div class="text-[10px] opacity-60">Bunyi saat pesan chat masuk di OBS. Bawaannya mati, karena chat sering masuk. Suara sendiri maks 1 MB (MP3, WAV, atau OGG).</div>
@@ -309,8 +354,8 @@
                 <div class="flex items-center gap-3 flex-wrap">
                   <div id="chatBgPreview" class="w-28 h-16 rounded-[12px] border border-black/10 bg-cover bg-center"></div>
                   <div class="flex flex-col gap-2">
-                    <label class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold leading-8 cursor-pointer text-center">Unggah gambar<input id="chatBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
-                    <button id="chatBgRemove" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold disabled:opacity-40" type="button">Hapus gambar</button>
+                    <label class="ui-btn ui-btn-sm">Unggah gambar<input id="chatBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
+                    <button id="chatBgRemove" class="ui-btn ui-btn-sm disabled:opacity-40" type="button">Hapus gambar</button>
                   </div>
                 </div>
               </div>
@@ -332,23 +377,23 @@
             </div>
           </div>
 
-          <div class="glass rounded-[24px] p-4 md:p-6 space-y-4">
+          <div class="ui-card ui-card-tight md:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <div class="text-[11px] font-bold tracking-normal opacity-60">Live preview • overlay chat</div>
-              <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+              <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
             </div>
             <div class="stage" style="--scale: 0.4">
               <iframe data-frame="chat" title="Pratinjau chat" tabindex="-1"></iframe>
               <span class="stage-label">Chat</span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button data-test="chat" class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold" type="button">Tes chat</button>
-              <button data-test="gift" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes gift</button>
-              <button data-test="follow" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes follow</button>
-              <button data-test="share" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes share</button>
+              <button data-test="chat" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Tes chat</button>
+              <button data-test="gift" class="ui-btn ui-btn-sm" type="button">Tes gift</button>
+              <button data-test="follow" class="ui-btn ui-btn-sm" type="button">Tes follow</button>
+              <button data-test="share" class="ui-btn ui-btn-sm" type="button">Tes share</button>
             </div>
             <div class="space-y-2">
-              <div class="text-[12px] font-bold">Pakai di OBS</div>
+              <div class="ui-card-title">Pakai di OBS</div>
               <p class="hint">Tambahkan sebagai Browser Source. Link sudah memuat template, warna, dan perspektif yang dipilih, jadi salin ulang setelah mengubahnya.</p>
               <div data-link="chat"></div>
             </div>
@@ -359,40 +404,40 @@
 
     <!-- ============ ALERT STUDIO ============ -->
     <div data-subview="alert" class="min-w-0" hidden>
-      <div class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <div class="ui-page space-y-6">
         <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Alert studio</h1>
-            <div class="text-[11px] opacity-60">Gift • Follow • Share</div>
+          <div class="ui-page-head">
+            <h1 class="ui-page-title">Alert</h1>
+            <div class="ui-page-meta">Gift • Follow • Share</div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2 glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="md:col-span-2 ui-card space-y-3">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <h2 class="text-[16px] font-bold tracking-tight">Pratinjau</h2>
-                <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+                <h2 class="ui-card-title">Pratinjau</h2>
+                <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
               </div>
               <div class="stage" style="--scale: 0.4">
                 <iframe data-frame="alerts" title="Pratinjau alert" tabindex="-1"></iframe>
                 <span class="stage-label">Alert</span>
               </div>
               <div class="flex gap-2 flex-wrap">
-                <button data-test="gift" class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold" type="button">Tes gift</button>
-                <button data-test="follow" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes follow</button>
-                <button data-test="share" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes share</button>
+                <button data-test="gift" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Tes gift</button>
+                <button data-test="follow" class="ui-btn ui-btn-sm" type="button">Tes follow</button>
+                <button data-test="share" class="ui-btn ui-btn-sm" type="button">Tes share</button>
               </div>
               <div class="text-[10px] opacity-60">Alert hanya tampil saat ada event. Pratinjau kosong sampai tombol tes ditekan atau ada event sungguhan dari live.</div>
             </div>
-            <div class="glass rounded-[24px] p-5">
-              <div class="text-[12px] font-bold">Pakai di OBS</div>
+            <div class="ui-card">
+              <div class="ui-card-title">Pakai di OBS</div>
               <div class="mt-2 text-[11px] opacity-70">Salin link lalu tempel sebagai Browser Source. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</div>
               <div class="mt-3" data-link="alerts"></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5">
-              <h2 class="text-[16px] font-bold tracking-tight">Tampilan alert</h2>
+            <div class="ui-card">
+              <h2 class="ui-card-title">Tampilan alert</h2>
               <div class="mt-4 space-y-4">
                 <div class="field">
                   <div class="field-head"><label for="duration">Lama tampil</label><output id="durOut">4</output></div>
@@ -413,8 +458,8 @@
               </div>
             </div>
 
-            <div class="glass-strong rounded-[24px] p-5">
-              <h2 class="text-[16px] font-bold tracking-tight">Perspektif</h2>
+            <div class="ui-card">
+              <h2 class="ui-card-title">Perspektif</h2>
               <div class="mt-4 space-y-4">
                 <div class="field">
                   <div class="field-head"><span class="field-label">Perspektif alert</span><button class="btn ghost small js-persp-reset" type="button" data-persp="alerts">Reset</button></div>
@@ -435,9 +480,9 @@
             </div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
+          <div class="ui-card space-y-3">
             <div>
-              <h2 class="text-[16px] font-bold tracking-tight">Suara notifikasi alert</h2>
+              <h2 class="ui-card-title">Suara notifikasi alert</h2>
               <p class="hint mt-1">Bunyi saat alert muncul di OBS (gift, follow, dan share). Bawaannya Ding. Pilih Mati kalau tidak ingin bunyi.</p>
             </div>
             <div id="alertSndChips" class="chips" role="radiogroup" aria-label="Suara notifikasi alert"></div>
@@ -446,17 +491,17 @@
               <input type="range" id="alertSndVolume" min="0" max="100" step="5" value="70">
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <label class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold leading-8 cursor-pointer text-center">Unggah suara<input id="alertSndFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg" style="display:none"></label>
-              <button id="alertSndRemove" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold disabled:opacity-40" type="button">Hapus suara</button>
-              <button id="alertSndTest" class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold" type="button">Coba suara</button>
+              <label class="ui-btn ui-btn-sm">Unggah suara<input id="alertSndFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg" style="display:none"></label>
+              <button id="alertSndRemove" class="ui-btn ui-btn-sm disabled:opacity-40" type="button">Hapus suara</button>
+              <button id="alertSndTest" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Coba suara</button>
             </div>
             <p id="alertSndStatus" class="hint"></p>
             <p class="hint">Suara sendiri maks 1 MB (MP3, WAV, atau OGG).</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-4">
+            <div class="ui-card space-y-4">
               <div>
-                <h2 class="text-[16px] font-bold tracking-tight">Pembaca komentar</h2>
+                <h2 class="ui-card-title">Pembaca komentar</h2>
                 <p class="hint mt-1">Suara dibuat oleh browser di komputer OBS, jadi pastikan Browser Source ikut menangkap audionya. Gunakan suara yang ada di komputer itu.</p>
               </div>
               <label class="check"><input type="checkbox" id="ttsChat"> Pembaca komentar: baca komentar chat</label>
@@ -469,16 +514,16 @@
               </div>
               <div class="field">
                 <div class="field-head"><label for="ttsVoice">Suara</label></div>
-                <select id="ttsVoice" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
+                <select id="ttsVoice" class="ui-input"></select>
               </div>
               <div class="flex gap-2 flex-wrap">
-                <button id="ttsTest" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Coba suara</button>
-                <button data-test="join" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes bergabung</button>
+                <button id="ttsTest" class="ui-btn ui-btn-sm" type="button">Coba suara</button>
+                <button data-test="join" class="ui-btn ui-btn-sm" type="button">Tes bergabung</button>
               </div>
               <p class="hint">Komentar dipotong 200 karakter, tautan dibacakan sebagai "tautan", dan satu penonton hanya bisa masuk antrean sekali setiap 3 detik. Antrean berisi maksimal 6 pesan.</p>
             </div>
-            <div class="glass-strong rounded-[24px] p-5 space-y-3">
-              <h2 class="text-[16px] font-bold tracking-tight">Pakai di OBS</h2>
+            <div class="ui-card space-y-3">
+              <h2 class="ui-card-title">Pakai di OBS</h2>
               <p class="hint">Pembaca komentar tidak tampil di layar. Tambahkan sebagai Browser Source, lalu pastikan audionya tidak dimatikan (ukuran bebas, misalnya 1×1).</p>
               <div data-link="tts"></div>
             </div>
@@ -491,20 +536,20 @@
 
     <!-- ============ SPOTIFY STUDIO ============ -->
     <section data-view="musik" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <main class="ui-page space-y-6">
         <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Spotify studio</h1>
-            <div class="text-[11px] opacity-60">9 template Spotify</div>
+          <div class="ui-page-head">
+            <h1 class="ui-page-title">Spotify Studio</h1>
+            <div class="ui-page-meta">9 template Spotify</div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2 glass-strong rounded-[24px] p-5">
-              <div class="text-[12px] font-bold tracking-normal">Pilih template Spotify</div>
+            <div class="md:col-span-2 ui-card">
+              <div class="ui-card-title">Pilih template Spotify</div>
               <div id="spotifyGrid" class="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-2" role="radiogroup" aria-label="Template Spotify"></div>
             </div>
-            <div class="glass rounded-[24px] p-5">
-              <div class="text-[12px] font-bold">Adaptasi Warna</div>
+            <div class="ui-card">
+              <div class="ui-card-title">Adaptasi Warna</div>
               <div class="mt-2 text-[11px] opacity-70">Template Spotify ikut warna template chat yang dipilih: <span id="spotifyChatName" class="font-bold">-</span>.</div>
               <div class="mt-3 flex gap-2">
                 <div class="flex-1 h-8 rounded-[8px] border border-black/10" style="background: #E8D5FF"></div>
@@ -515,8 +560,8 @@
             </div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
-            <div class="text-[12px] font-bold tracking-normal">UKURAN & RATA TEKS</div>
+          <div class="ui-card space-y-3">
+            <div class="ui-card-title">UKURAN & RATA TEKS</div>
             <div class="yt-tabs" role="radiogroup" aria-label="Ukuran overlay">
               <button class="yt-tab js-np-fit" type="button" role="radio" data-value="content" aria-checked="true" aria-selected="true">Sesuai lagu</button>
               <button class="yt-tab js-np-fit" type="button" role="radio" data-value="fixed" aria-checked="false" aria-selected="false">Ukuran tetap</button>
@@ -534,32 +579,32 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-4">
-              <h2 class="text-[16px] font-bold tracking-tight">Spotify</h2>
+            <div class="ui-card space-y-4">
+              <h2 class="ui-card-title">Spotify</h2>
               <form id="spotifyForm" class="flex gap-2 flex-wrap" autocomplete="off">
-                <label class="flex-1 min-w-[200px] flex items-center rounded-[14px] bg-white border border-black/10 pl-4">
+                <label class="ui-input-group flex-1 min-w-[200px]">
                   <span class="text-[11px] font-bold opacity-60">Client ID</span>
-                  <input id="spotifyClientId" class="flex-1 min-w-0 bg-transparent outline-none px-2 py-3 text-[13px]" placeholder="Client ID dari dashboard Spotify" aria-label="Client ID Spotify" autocomplete="off">
+                  <input id="spotifyClientId" class="ui-input-bare" placeholder="Client ID dari dashboard Spotify" aria-label="Client ID Spotify" autocomplete="off">
                 </label>
-                <button class="h-10 px-5 rounded-full bg-white border border-black/10 text-[12px] font-bold" type="submit">Simpan</button>
+                <button class="ui-btn" type="submit">Simpan</button>
               </form>
               <div class="flex gap-2 flex-wrap">
-                <button id="spotifyConnect" class="h-10 px-5 rounded-full bg-black text-white text-[12px] font-bold" type="button">Hubungkan Spotify</button>
-                <button id="spotifyDisconnect" class="h-10 px-5 rounded-full bg-white border border-black/10 text-[12px] font-bold" type="button">Putuskan</button>
+                <button id="spotifyConnect" class="ui-btn ui-btn-primary" type="button">Hubungkan Spotify</button>
+                <button id="spotifyDisconnect" class="ui-btn" type="button">Putuskan</button>
               </div>
               <p id="spotifyText" class="hint">Belum terhubung</p>
               <p class="hint">Redirect URI di dashboard Spotify: <code id="spotifyRedirect">/api/spotify/callback</code></p>
             </div>
 
-            <div class="glass-strong rounded-[24px] p-5 space-y-4">
-              <h2 class="text-[16px] font-bold tracking-tight">Lagu dari Spotify</h2>
+            <div class="ui-card space-y-4">
+              <h2 class="ui-card-title">Lagu dari Spotify</h2>
               <label class="check"><input type="checkbox" id="autoQueue"> Masukkan otomatis ke antrean Spotify</label>
               <p class="hint">Hanya untuk Spotify. Akun harus Premium, dan Spotify harus sedang aktif di salah satu perangkat.</p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5">
+            <div class="ui-card">
               <div class="card-head">
                 <h2>Antrean request</h2>
                 <button id="queueClear" class="btn ghost small" type="button">Bersihkan</button>
@@ -569,10 +614,10 @@
                 <li class="empty">Belum ada permintaan.</li>
               </ol>
             </div>
-            <div class="glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="ui-card space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-[16px] font-bold tracking-tight">Pratinjau Spotify</h2>
-                <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+                <h2 class="ui-card-title">Pratinjau Spotify</h2>
+                <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
               </div>
               <div class="stage" style="--scale: 0.4">
                 <iframe data-frame="nowplaying" data-demo="1" title="Pratinjau Spotify" tabindex="-1"></iframe>
@@ -597,16 +642,16 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-4">
+            <div class="ui-card space-y-4">
               <div>
-                <h2 class="text-[16px] font-bold tracking-tight">Template Custom</h2>
+                <h2 class="ui-card-title">Template Custom</h2>
                 <p class="hint mt-1">Pilih "Custom" di daftar template di atas, lalu atur background, warna, dan font di sini. Berlaku untuk Spotify dan YT Music.</p>
               </div>
               <div class="flex items-center gap-3 flex-wrap">
                 <div id="npBgPreview" class="w-28 h-16 rounded-[12px] border border-black/10 bg-cover bg-center"></div>
                 <div class="flex flex-col gap-2">
-                  <label class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold leading-8 cursor-pointer text-center">Unggah background<input id="npBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
-                  <button id="npBgRemove" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold disabled:opacity-40" type="button">Hapus background</button>
+                  <label class="ui-btn ui-btn-sm">Unggah background<input id="npBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
+                  <button id="npBgRemove" class="ui-btn ui-btn-sm disabled:opacity-40" type="button">Hapus background</button>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-3">
@@ -616,21 +661,21 @@
               </div>
               <div class="field">
                 <div class="field-head"><label for="npFont">Jenis huruf</label></div>
-                <select id="npFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
+                <select id="npFont" class="ui-input"></select>
               </div>
             </div>
-            <div class="glass rounded-[24px] p-5 space-y-3">
-              <div class="text-[12px] font-bold">Pakai di OBS</div>
+            <div class="ui-card space-y-3">
+              <div class="ui-card-title">Pakai di OBS</div>
               <p class="hint">Link overlay lagu dengan template Custom sudah memuat warna, font, dan background. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</p>
               <div data-link="nowplaying"></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="ui-card space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-[16px] font-bold tracking-tight">Lirik Spotify</h2>
-                <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+                <h2 class="ui-card-title">Lirik Spotify</h2>
+                <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
               </div>
               <p class="hint">Lirik tersinkron dari LRCLIB, tanpa perlu login. Baris yang sedang dinyanyikan disorot dengan kilau. Lagu tanpa lirik tersinkron tidak menampilkan apa-apa. Podcast tidak punya lirik.</p>
               <div data-link="lyrics"></div>
@@ -649,7 +694,7 @@
               </div>
               <div class="field">
                 <div class="field-head"><label for="lyricsFont">Jenis huruf</label></div>
-                <select id="lyricsFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
+                <select id="lyricsFont" class="ui-input"></select>
               </div>
               <label class="color">Warna teks<input type="color" id="lyricsColor" value="#ffffff"></label>
               <div class="field">
@@ -678,13 +723,13 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-3">
-              <h2 class="text-[16px] font-bold tracking-tight">Pilih lirik lagu</h2>
+            <div class="ui-card space-y-3">
+              <h2 class="ui-card-title">Pilih lirik lagu</h2>
               <p class="hint">Kalau lirik otomatis salah atau tidak ditemukan, cari lagu yang benar lalu pilih. Pilihan disimpan untuk lagu itu, jadi lagu yang sama berikutnya memakai lirik yang sama. Lagu harus sedang diputar dulu, dari Spotify atau YT Music.</p>
               <div id="lyricsNow" class="text-[13px] font-bold">Belum ada lagu yang diputar</div>
               <div class="flex gap-2">
                 <input id="lyricsQuery" class="flex-1 min-w-0 rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" placeholder="Judul dan artis" aria-label="Cari lirik" autocomplete="off">
-                <button id="lyricsSearch" class="h-9 px-4 rounded-full bg-black text-white text-[11px] font-bold" type="button">Cari</button>
+                <button id="lyricsSearch" class="ui-btn ui-btn-primary" type="button">Cari</button>
               </div>
               <ol id="lyricsResults" class="queue mt-3"></ol>
               <button id="lyricsAuto" class="btn ghost small" type="button">Kembali ke lirik otomatis</button>
@@ -696,20 +741,20 @@
 
     <!-- ============ YT MUSIC STUDIO ============ -->
     <section data-view="ytmusic" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <main class="ui-page space-y-6">
         <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">YT Music studio</h1>
-            <div class="text-[11px] opacity-60">9 template YT Music</div>
+          <div class="ui-page-head">
+            <h1 class="ui-page-title">YT Music Studio</h1>
+            <div class="ui-page-meta">9 template YT Music</div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2 glass-strong rounded-[24px] p-5">
-              <div class="text-[12px] font-bold tracking-normal">Pilih template YT Music</div>
+            <div class="md:col-span-2 ui-card">
+              <div class="ui-card-title">Pilih template YT Music</div>
               <div id="ytGrid" class="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-2" role="radiogroup" aria-label="Template YT Music"></div>
             </div>
-            <div class="glass rounded-[24px] p-5">
-              <div class="text-[12px] font-bold">Adaptasi Warna</div>
+            <div class="ui-card">
+              <div class="ui-card-title">Adaptasi Warna</div>
               <div class="mt-2 text-[11px] opacity-70">Template YT Music ikut warna template chat yang dipilih: <span id="youtubeChatName" class="font-bold">-</span>.</div>
               <div class="mt-3 flex gap-2">
                 <div class="flex-1 h-8 rounded-[8px] border border-black/10" style="background: #E8D5FF"></div>
@@ -720,8 +765,8 @@
             </div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
-            <div class="text-[12px] font-bold tracking-normal">UKURAN & RATA TEKS</div>
+          <div class="ui-card space-y-3">
+            <div class="ui-card-title">UKURAN & RATA TEKS</div>
             <div class="yt-tabs" role="radiogroup" aria-label="Ukuran overlay">
               <button class="yt-tab js-np-fit" type="button" role="radio" data-value="content" aria-checked="true" aria-selected="true">Sesuai lagu</button>
               <button class="yt-tab js-np-fit" type="button" role="radio" data-value="fixed" aria-checked="false" aria-selected="false">Ukuran tetap</button>
@@ -739,8 +784,8 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-4">
-              <h2 class="text-[16px] font-bold tracking-tight">YT Music</h2>
+            <div class="ui-card space-y-4">
+              <h2 class="ui-card-title">YT Music</h2>
               <div class="yt-tabs" role="radiogroup" aria-label="Cara memutar lagu">
                 <button id="ytModePlayer" class="yt-tab" type="button" role="radio" aria-checked="true" aria-selected="true">Player YouTube</button>
                 <button id="ytModeExtension" class="yt-tab" type="button" role="radio" aria-checked="false" aria-selected="false">Tab YT Music (extension)</button>
@@ -769,17 +814,17 @@
               <button id="ytPlayNext" class="btn ghost small" type="button">Putar lagu berikutnya dari antrean</button>
             </div>
 
-            <div class="glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="ui-card space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-[16px] font-bold tracking-tight">Pratinjau YT Music</h2>
-                <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+                <h2 class="ui-card-title">Pratinjau YT Music</h2>
+                <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
               </div>
               <div class="stage" style="--scale: 0.4">
                 <iframe data-frame="youtube" data-demo="1" title="Pratinjau YT Music" tabindex="-1"></iframe>
                 <span class="stage-label">Musik</span>
               </div>
               <div class="space-y-2">
-                <div class="text-[12px] font-bold">Pakai di OBS</div>
+                <div class="ui-card-title">Pakai di OBS</div>
                 <p class="hint">Judul lagu dan lirik YT Music. Tambahkan sebagai Browser Source, lalu salin ulang setelah mengubah template atau perspektif.</p>
                 <div data-link="youtube"></div>
                 <div data-link="lyricsyt"></div>
@@ -804,7 +849,7 @@
         </div>
 
         <!-- Playlist, antrian request, dan blacklist -->
-        <div class="glass-strong rounded-[24px] p-5 space-y-4">
+        <div class="ui-card space-y-4">
           <div class="lib-head">
             <h3>Playlist &amp; antrian</h3>
             <div class="yt-tabs" role="tablist" aria-label="Bagian YT Music">
@@ -890,17 +935,17 @@
 
     <!-- ============ RUNNING TEXT STUDIO ============ -->
     <section data-view="running" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <main class="ui-page space-y-6">
         <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Running text studio</h1>
-            <div class="text-[11px] opacity-60">7 template • kata tampil bergantian</div>
+          <div class="ui-page-head">
+            <h1 class="ui-page-title">Running Text</h1>
+            <div class="ui-page-meta">7 template • kata tampil bergantian</div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
+          <div class="ui-card space-y-3">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <h2 class="text-[16px] font-bold tracking-tight">Daftar overlay</h2>
+                <h2 class="ui-card-title">Daftar overlay</h2>
                 <div class="text-[11px] opacity-60">Tiap overlay punya template, font, dan link OBS sendiri. Maksimal 6.</div>
               </div>
               <button class="btn small" type="button" id="runningAdd">+ Tambah overlay</button>
@@ -909,29 +954,29 @@
             <div class="flex flex-wrap items-end gap-3">
               <div class="field flex-1 min-w-[200px]">
                 <div class="field-head"><label for="runningName">Nama overlay</label></div>
-                <input type="text" id="runningName" maxlength="30" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none">
+                <input type="text" id="runningName" maxlength="30" class="ui-input">
               </div>
               <button class="btn ghost small" type="button" id="runningRemove">Hapus overlay ini</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2 glass-strong rounded-[24px] p-5">
-              <div class="text-[12px] font-bold tracking-normal">Pilih template</div>
+            <div class="md:col-span-2 ui-card">
+              <div class="ui-card-title">Pilih template</div>
               <div id="runningGrid" class="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-2" role="radiogroup" aria-label="Template running text"></div>
             </div>
-            <div class="glass rounded-[24px] p-5">
-              <div class="text-[12px] font-bold">Pakai di OBS</div>
+            <div class="ui-card">
+              <div class="ui-card-title">Pakai di OBS</div>
               <div class="mt-2 text-[11px] opacity-70">Salin link lalu tempel sebagai Browser Source. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</div>
               <div class="mt-3" data-link="runningtext"></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass-strong rounded-[24px] p-5 space-y-3">
+            <div class="ui-card space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-[16px] font-bold tracking-tight">Pratinjau</h2>
-                <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+                <h2 class="ui-card-title">Pratinjau</h2>
+                <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
               </div>
               <div class="stage" style="--scale: 0.4; background: #111">
                 <iframe data-frame="runningtext" title="Pratinjau running text" tabindex="-1"></iframe>
@@ -940,16 +985,16 @@
               <div class="text-[10px] opacity-60">Latar hitam hanya untuk pratinjau. Di OBS, latarnya transparan.</div>
             </div>
 
-            <div class="glass-strong rounded-[24px] p-5 space-y-4">
-              <h2 class="text-[16px] font-bold tracking-tight">Isi teks</h2>
+            <div class="ui-card space-y-4">
+              <h2 class="ui-card-title">Isi teks</h2>
               <div class="field">
                 <div class="field-head"><label for="runningWords">Daftar kata</label></div>
-                <input type="text" id="runningWords" maxlength="400" placeholder="Photography,Videography,Streaming,Tutorial" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none">
+                <input type="text" id="runningWords" maxlength="400" placeholder="Photography,Videography,Streaming,Tutorial" class="ui-input">
                 <div class="text-[10px] opacity-60">Pisahkan tiap kata dengan koma. Kosong berarti pakai kata default.</div>
               </div>
               <div class="field">
                 <div class="field-head"><label for="runningFont">Jenis huruf</label></div>
-                <select id="runningFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
+                <select id="runningFont" class="ui-input"></select>
                 <div class="text-[10px] opacity-60">Mengganti huruf bawaan template. Efeknya (bayangan, garis, kapsul) tetap dipakai.</div>
               </div>
               <div class="field">
@@ -986,8 +1031,8 @@
                 <div class="flex items-center gap-3 flex-wrap">
                   <div id="runBgPreview" class="w-28 h-16 rounded-[12px] border border-black/10 bg-cover bg-center"></div>
                   <div class="flex flex-col gap-2">
-                    <label class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold leading-8 cursor-pointer text-center">Unggah gambar<input id="runBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
-                    <button id="runBgRemove" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold disabled:opacity-40" type="button">Hapus gambar</button>
+                    <label class="ui-btn ui-btn-sm">Unggah gambar<input id="runBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
+                    <button id="runBgRemove" class="ui-btn ui-btn-sm disabled:opacity-40" type="button">Hapus gambar</button>
                   </div>
                 </div>
               </div>
@@ -1014,28 +1059,28 @@
 
     <!-- ============ SOUNDBOARD ============ -->
     <section data-view="soundboard" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <main class="ui-page space-y-6">
         <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Soundboard</h1>
-            <div class="text-[11px] opacity-60">10 slot • MP3, WAV, atau OGG • maks 5 MB</div>
+          <div class="ui-page-head">
+            <h1 class="ui-page-title">Soundboard</h1>
+            <div class="ui-page-meta">10 slot • MP3, WAV, atau OGG • maks 5 MB</div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5">
+          <div class="ui-card">
             <div id="soundGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3"></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="glass rounded-[24px] p-5 space-y-4">
-              <div class="text-[12px] font-bold">Pengaturan</div>
+            <div class="ui-card space-y-4">
+              <div class="ui-card-title">Pengaturan</div>
               <div class="field">
                 <div class="field-head"><label for="soundVolume">Volume</label><output id="soundVolumeOut">100%</output></div>
                 <input type="range" id="soundVolume" min="0" max="100" value="100">
               </div>
-              <button id="soundStop" class="h-9 px-4 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Hentikan semua</button>
+              <button id="soundStop" class="ui-btn" type="button">Hentikan semua</button>
             </div>
-            <div class="glass rounded-[24px] p-5 space-y-3">
-              <div class="text-[12px] font-bold">Pakai di OBS</div>
+            <div class="ui-card space-y-3">
+              <div class="ui-card-title">Pakai di OBS</div>
               <p class="hint">Tambahkan sebagai Browser Source. Suara diputar oleh overlay ini, jadi audionya ikut tertangkap OBS. Overlay tidak tampil di layar.</p>
               <div data-link="soundboard"></div>
             </div>
@@ -1046,28 +1091,30 @@
 
     <!-- ============ PAPAN SKOR ============ -->
     <section data-view="board" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
-        <div class="flex items-end justify-between gap-3 flex-wrap">
-          <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Papan skor</h1>
-          <div class="text-[11px] opacity-60">Top gifter: peringkat berdasarkan diamond. Top tap: peringkat berdasarkan tap layar.</div>
+      <main class="ui-page space-y-6">
+        <div class="ui-page-head">
+          <div>
+            <h1 class="ui-page-title">Papan Skor</h1>
+            <p class="ui-page-desc">Top gifter: peringkat berdasarkan diamond. Top tap: peringkat berdasarkan tap layar.</p>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
-            <div class="text-[12px] font-bold">Top gifter</div>
+          <div class="ui-card space-y-3">
+            <div class="ui-card-title">Top gifter</div>
             <div class="stage" style="--scale: 0.4"><iframe data-frame="gifters" data-demo="1" title="Pratinjau top gifter" tabindex="-1"></iframe><span class="stage-label">Gifter</span></div>
             <div data-link="gifters"></div>
           </div>
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
-            <div class="text-[12px] font-bold">Top tap</div>
+          <div class="ui-card space-y-3">
+            <div class="ui-card-title">Top tap</div>
             <div class="stage" style="--scale: 0.4"><iframe data-frame="tappers" data-demo="1" title="Pratinjau top tap" tabindex="-1"></iframe><span class="stage-label">TAP</span></div>
             <div data-link="tappers"></div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass-strong rounded-[24px] p-5 space-y-4">
-            <div class="text-[12px] font-bold">Tampilan</div>
+          <div class="ui-card space-y-4">
+            <div class="ui-card-title">Tampilan</div>
             <div class="field">
               <div class="field-label">Tema</div>
               <div class="chips js-boardtheme"></div>
@@ -1089,11 +1136,11 @@
             <label class="color">Warna latar<input type="color" id="boardBg" value="#000000"></label>
             <div class="field">
               <div class="field-label">Jenis huruf daftar</div>
-              <select id="boardFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
+              <select id="boardFont" class="ui-input"></select>
             </div>
             <div class="field">
               <div class="field-label">Jenis huruf judul</div>
-              <select id="boardTitleFont" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none"></select>
+              <select id="boardTitleFont" class="ui-input"></select>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <label class="color">Warna judul<input type="color" id="boardTitleColor" value="#6ee7ff"></label>
@@ -1106,15 +1153,15 @@
             </div>
           </div>
 
-          <div class="glass rounded-[24px] p-5 space-y-4">
-            <div class="text-[12px] font-bold">Judul &amp; perspektif</div>
+          <div class="ui-card space-y-4">
+            <div class="ui-card-title">Judul &amp; perspektif</div>
             <div class="field">
               <label for="boardTitleGift" class="field-label">Judul top gifter</label>
-              <input id="boardTitleGift" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="40" placeholder="Top Gifter">
+              <input id="boardTitleGift" class="ui-input" maxlength="40" placeholder="Top Gifter">
             </div>
             <div class="field">
               <label for="boardTitleTap" class="field-label">Judul top tap</label>
-              <input id="boardTitleTap" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none" maxlength="40" placeholder="Top Tap">
+              <input id="boardTitleTap" class="ui-input" maxlength="40" placeholder="Top Tap">
             </div>
             <div class="field">
               <div class="field-head"><span class="field-label">Perspektif papan</span><button class="btn ghost small js-persp-reset" type="button" data-persp="boards">Reset</button></div>
@@ -1132,8 +1179,8 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-2">
-              <button id="boardReset" class="h-9 px-4 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Mulai dari nol</button>
-              <button id="boardTest" class="h-9 px-4 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Kirim contoh ke overlay</button>
+              <button id="boardReset" class="ui-btn" type="button">Mulai dari nol</button>
+              <button id="boardTest" class="ui-btn" type="button">Kirim contoh ke overlay</button>
             </div>
             <p class="hint">Skor dihitung sejak live dimulai, dan mulai dari nol setiap kali live baru tersambung. Pratinjau di atas selalu menampilkan contoh. Tombol contoh hanya mengirim data ke overlay, tidak mengubah skor asli.</p>
           </div>
@@ -1143,24 +1190,24 @@
 
     <!-- ============ STREAMER ============ -->
     <section data-view="streamers" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
+      <main class="ui-page space-y-6">
         <div class="space-y-5">
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Streamer</h1>
-            <div id="streamersSummary" class="text-[11px] opacity-60" aria-live="polite"></div>
+          <div class="ui-page-head">
+            <h1 class="ui-page-title">Streamer</h1>
+            <div id="streamersSummary" class="ui-page-meta" aria-live="polite"></div>
           </div>
 
-          <div class="glass-strong rounded-[24px] p-5 space-y-3">
+          <div class="ui-card space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h2 class="text-[16px] font-bold tracking-tight">Sedang live</h2>
-              <button id="streamersRefresh" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Muat ulang</button>
+              <h2 class="ui-card-title">Sedang live</h2>
+              <button id="streamersRefresh" class="ui-btn ui-btn-sm" type="button">Muat ulang</button>
             </div>
             <div id="streamersLive" class="streamer-grid"></div>
             <p id="streamersLiveEmpty" class="hint" hidden>Belum ada yang live saat ini.</p>
           </div>
 
-          <div class="glass rounded-[24px] p-5 space-y-3">
-            <h2 class="text-[16px] font-bold tracking-tight">Semua yang sudah daftar</h2>
+          <div class="ui-card space-y-3">
+            <h2 class="ui-card-title">Semua yang sudah daftar</h2>
             <p class="hint">Status live terbaca saat streamer menghubungkan live TikTok-nya di panel Streamover. Daftar diperbarui otomatis tiap 20 detik.</p>
             <ul id="streamersAll" class="divide-y divide-black/5 dark:divide-white/10"></ul>
           </div>
@@ -1170,17 +1217,17 @@
 
     <!-- ============ GAMER STUDIO ============ -->
     <section data-view="gamer" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
-        <div class="flex items-end justify-between gap-3 flex-wrap">
+      <main class="ui-page space-y-6">
+        <div class="ui-page-head">
           <div>
-            <h1 class="text-[22px] md:text-[26px] font-black tracking-[-0.02em]">Gamer Studio</h1>
-            <p class="hint mt-1">Satu overlay lengkap untuk streaming game: bar status, bingkai kamera, killfeed, alert besar, dan bar XP dari gift. Pasang satu link di OBS di atas tangkapan game.</p>
+            <h1 class="ui-page-title">Gamer Studio</h1>
+            <p class="ui-page-desc">Satu overlay lengkap untuk streaming game: bar status, bingkai kamera, killfeed, alert besar, dan bar XP dari gift. Pasang satu link di OBS di atas tangkapan game.</p>
           </div>
-          <div class="text-[11px] opacity-60">Template dipakai: <b id="gamerActiveName">-</b></div>
+          <div class="ui-page-meta">Template dipakai: <b id="gamerActiveName">-</b></div>
         </div>
 
-        <div class="glass-strong rounded-[24px] p-5 flex items-center gap-4 flex-wrap">
-          <div class="text-[13px] font-bold">Format</div>
+        <div class="ui-card flex items-center gap-4 flex-wrap">
+          <div class="ui-card-title">Format</div>
           <div class="chips js-gamerformat" role="radiogroup" aria-label="Format overlay gamer"></div>
           <p id="gamerFormatHint" class="hint flex-1 min-w-[220px]"></p>
         </div>
@@ -1188,10 +1235,10 @@
         <div id="gamerGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3" role="radiogroup" aria-label="Template gamer"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="md:col-span-2 glass-strong rounded-[24px] p-5 space-y-3">
+          <div class="md:col-span-2 ui-card space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h2 class="text-[16px] font-bold tracking-tight">Pratinjau</h2>
-              <button class="h-7 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold js-reload" type="button">Muat ulang</button>
+              <h2 class="ui-card-title">Pratinjau</h2>
+              <button class="ui-btn ui-btn-sm js-reload" type="button">Muat ulang</button>
             </div>
             <div class="stage is-editable" style="--scale: 0.4">
               <iframe data-frame="gamer" data-demo="1" data-edit="1" title="Pratinjau overlay gamer. Drag setiap bagian untuk memindahkan posisinya"></iframe>
@@ -1202,28 +1249,28 @@
               <button id="gamerPosReset" class="btn ghost small" type="button">Reset posisi</button>
             </div>
             <div class="flex gap-2 flex-wrap">
-              <button data-test="gift" class="h-8 px-3 rounded-full bg-black text-white text-[11px] font-bold" type="button">Tes gift</button>
-              <button data-test="follow" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes follow</button>
-              <button data-test="share" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes share</button>
-              <button id="gamerTestChat" class="h-8 px-3 rounded-full bg-white border border-black/10 text-[11px] font-bold" type="button">Tes chat</button>
+              <button data-test="gift" class="ui-btn ui-btn-primary ui-btn-sm" type="button">Tes gift</button>
+              <button data-test="follow" class="ui-btn ui-btn-sm" type="button">Tes follow</button>
+              <button data-test="share" class="ui-btn ui-btn-sm" type="button">Tes share</button>
+              <button id="gamerTestChat" class="ui-btn ui-btn-sm" type="button">Tes chat</button>
             </div>
             <p class="hint">Pratinjau memakai latar gelap dan contoh killfeed. Tekan tombol tes untuk melihat alert. Di OBS latarnya transparan, dan alert hanya muncul saat ada event dari live.</p>
           </div>
-          <div class="glass rounded-[24px] p-5 space-y-3">
-            <div class="text-[12px] font-bold">Pakai di OBS</div>
+          <div class="ui-card space-y-3">
+            <div class="ui-card-title">Pakai di OBS</div>
             <p class="text-[11px] opacity-70">Tambahkan Browser Source dengan ukuran yang tertera di bawah link, di atas tangkapan game, lalu taruh webcam kamu tepat di dalam bingkai kamera. Setiap perubahan menghasilkan link baru, jadi salin ulang setelah mengedit.</p>
             <div data-link="gamer"></div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass-strong rounded-[24px] p-5 space-y-4">
+          <div class="ui-card space-y-4">
             <div class="field">
               <div class="field-label">Mode overlay</div>
               <div class="chips js-gamermode" role="radiogroup" aria-label="Mode overlay gamer"></div>
               <p id="gamerModeHint" class="hint"></p>
             </div>
-            <div id="gamerPartsTitle" class="text-[12px] font-bold">Bagian overlay</div>
+            <div id="gamerPartsTitle" class="ui-card-title">Bagian overlay</div>
             <div id="gamerParts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
             <div class="field">
               <div class="field-label">Posisi bingkai kamera</div>
@@ -1245,21 +1292,21 @@
             <p class="hint">Bunyi alert gamer mengikuti pengaturan suara notifikasi di halaman Alert.</p>
           </div>
 
-          <div class="glass rounded-[24px] p-5 space-y-4">
-            <div class="text-[12px] font-bold">Target gift</div>
+          <div class="ui-card space-y-4">
+            <div class="ui-card-title">Target gift</div>
             <div class="field">
               <label for="gamerGoal" class="field-label">Target diamond per level</label>
-              <input id="gamerGoal" type="number" min="10" max="100000" step="10" class="w-full rounded-[12px] border border-black/10 dark:border-white/10 bg-transparent px-3 py-2 text-[13px] outline-none">
+              <input id="gamerGoal" type="number" min="10" max="100000" step="10" class="ui-input">
             </div>
             <p class="hint">Setiap diamond dari gift mengisi bar XP. Saat penuh, level naik dengan animasi besar, lalu bar mulai lagi. Hitungan follow, diamond, dan level mulai dari nol setiap live baru tersambung.</p>
             <p class="hint">Judul stream, nama game, nama kamera, dan judul bar XP sekarang ada di kartu Kustom per bagian di bawah.</p>
           </div>
         </div>
 
-        <div class="glass-strong rounded-[24px] p-5 space-y-4">
+        <div class="ui-card space-y-4">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 class="text-[16px] font-bold tracking-tight">Kustom per bagian</h2>
+              <h2 class="ui-card-title">Kustom per bagian</h2>
               <p class="hint mt-1">Atur warna, font, teks, dan gambar setiap bagian sendiri-sendiri. Yang tidak diubah tetap ikut template. Bagian bertanda • sudah dikustom.</p>
             </div>
             <button id="gamerStyleReset" class="btn ghost small" type="button">Reset bagian ini</button>
@@ -1272,23 +1319,30 @@
 
     <!-- ============ SETTINGS ============ -->
     <section data-view="settings" class="min-w-0" hidden>
-      <main class="p-4 md:p-6 max-w-[1280px] mx-auto space-y-6">
-        <div class="glass-strong rounded-[24px] p-6 max-w-[720px]">
-          <h1 class="text-[22px] font-black">Settings • Akun &amp; Koneksi</h1>
-          <div class="mt-4 space-y-3 text-[13px]">
-            <div class="flex justify-between py-2 border-b border-black/5"><span>Akun Streamover</span><span id="accountName" class="opacity-60">-</span></div>
-            <div class="flex justify-between py-2 border-b border-black/5"><span>TikTok</span><span id="settingsTikTok" class="opacity-60">Belum terhubung</span></div>
-            <div class="flex justify-between py-2 border-b border-black/5"><span>Spotify</span><span id="settingsSpotify" class="opacity-60">Belum terhubung</span></div>
-            <div class="flex justify-between py-2"><span>YT Music</span><span id="settingsYouTube" class="opacity-60">Belum terhubung</span></div>
-          </div>
-          <div class="mt-6">
-            <button id="logout" class="h-9 px-4 rounded-full bg-black text-white text-[11px] font-bold" type="button" hidden>Keluar</button>
+      <main class="ui-page space-y-6">
+        <div class="ui-page-head">
+          <div>
+            <h1 class="ui-page-title">Settings</h1>
+            <p class="ui-page-desc">Akun, koneksi layanan, dan alat uji overlay.</p>
           </div>
         </div>
 
-        <div class="glass-strong rounded-[24px] p-6 max-w-[720px] space-y-3">
-          <h2 class="text-[16px] font-bold tracking-tight">YouTube API</h2>
-          <p class="text-[12px] opacity-60">Dipakai untuk mencari request dari chat dan mengimpor playlist YouTube. Tanpa key, request dicari dan playlist diimpor lewat halaman YouTube. Import tanpa key mengambil sekitar 100 lagu pertama.</p>
+        <div class="ui-card max-w-[720px]">
+          <h2 class="ui-card-title">Akun &amp; koneksi</h2>
+          <div class="ui-rows mt-2">
+            <div class="ui-row"><span>Akun Streamover</span><span id="accountName" class="opacity-60">-</span></div>
+            <div class="ui-row"><span>TikTok</span><span id="settingsTikTok" class="opacity-60">Belum terhubung</span></div>
+            <div class="ui-row"><span>Spotify</span><span id="settingsSpotify" class="opacity-60">Belum terhubung</span></div>
+            <div class="ui-row"><span>YT Music</span><span id="settingsYouTube" class="opacity-60">Belum terhubung</span></div>
+          </div>
+          <div class="mt-4">
+            <button id="logout" class="ui-btn ui-btn-danger" type="button" hidden>Keluar</button>
+          </div>
+        </div>
+
+        <div class="ui-card max-w-[720px] space-y-3">
+          <h2 class="ui-card-title">YouTube API</h2>
+          <p class="hint">Dipakai untuk mencari request dari chat dan mengimpor playlist YouTube. Tanpa key, request dicari dan playlist diimpor lewat halaman YouTube. Import tanpa key mengambil sekitar 100 lagu pertama.</p>
           <p id="ytKeyStatus" class="hint" role="status">Belum terhubung</p>
           <div class="lib-row">
             <input id="ytKeyInput" type="password" autocomplete="off" placeholder="Tempel API key dari Google Cloud" aria-label="YouTube API key">
@@ -1297,9 +1351,9 @@
           </div>
         </div>
 
-        <div class="glass-strong rounded-[24px] p-6 max-w-[720px]">
-          <h2 class="text-[16px] font-bold tracking-tight">Tes overlay</h2>
-          <p class="mt-1 text-[12px] opacity-60">Kirim event contoh ke overlay tanpa harus live.</p>
+        <div class="ui-card max-w-[720px]">
+          <h2 class="ui-card-title">Tes overlay</h2>
+          <p class="hint mt-1">Kirim event contoh ke overlay tanpa harus live.</p>
           <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
             <button class="test" type="button" data-test="chat">Chat</button>
             <button class="test" type="button" data-test="gift">Gift</button>
