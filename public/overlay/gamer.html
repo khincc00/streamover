@@ -83,7 +83,10 @@
     const TEXT_DEF = {};
     for (const fields of Object.values(GAMER_TEXT_FIELDS)) for (const f of fields) TEXT_DEF[f.id] = f;
     const TEXT_SET = (id) => Boolean(params.get(`x_${id}`));
+    // ?hide=hGift,tagFollow: teks yang dimatikan di panel. Teks itu kosong, dan elemen kosong tidak ditampilkan.
+    const HIDDEN = new Set((params.get('hide') || '').split(',').filter(Boolean));
     function txt(id) {
+      if (HIDDEN.has(id)) return '';
       const f = TEXT_DEF[id];
       const raw = params.get(`x_${id}`) ?? (OLD_TEXT[id] ? params.get(OLD_TEXT[id]) : null);
       const v = (raw || '').slice(0, f.max);
@@ -233,6 +236,7 @@
     for (const id of ['kViewers', 'kFollows', 'kDiamonds']) $(id).textContent = txt(id);
     const nameOverride = txt('name');
     if (nameOverride) $('camName').textContent = nameOverride;
+    if (HIDDEN.has('name')) $('camName').textContent = '';
     const LVL = txt('lvl');
 
     // ---- State: hitungan sejak live dimulai. Disimpan di browser OBS supaya tidak hilang saat source dimuat ulang. ----
@@ -289,7 +293,7 @@
     function renderXp() {
       const level = Math.floor(state.diamonds / GOAL) + 1;
       const into = state.diamonds % GOAL;
-      $('xpLevel').textContent = `${LVL} ${level}`;
+      $('xpLevel').textContent = `${LVL} ${level}`.trim();
       $('xpNums').textContent = `${fmt(into)} / ${fmt(GOAL)}`;
       $('xpFill').style.width = `${(into / GOAL) * 100}%`;
       $('xpTrack').style.setProperty('--p', `${(into / GOAL) * 100}%`);
@@ -322,6 +326,7 @@
       const live = DEMO || (liveState === 'connected' && state.liveSince);
       root.classList.toggle('is-live', Boolean(live));
       if (!live) { $('liveText').textContent = txt('offline'); return; }
+      if (HIDDEN.has('live')) { $('liveText').textContent = ''; return; }
       const since = DEMO ? demoStart : state.liveSince;
       const s = Math.max(0, Math.floor((Date.now() - since) / 1000));
       const hh = String(Math.floor(s / 3600)).padStart(2, '0');
@@ -390,7 +395,7 @@
       if (msg.type === 'gift') {
         const tier = giftTier(data.rawDiamonds);
         // Teks bawah bawaan tanpa "+0 XP" kalau gift tidak punya nilai diamond.
-        const sub = TEXT_SET('sGift') || data.rawDiamonds ? f('sGift') : fillGamerText('{gift} ×{count}', data);
+        const sub = TEXT_SET('sGift') || HIDDEN.has('sGift') || data.rawDiamonds ? f('sGift') : fillGamerText('{gift} ×{count}', data);
         return { kind: 'gift', tier, data, tag: f('tGift'), headline: f('hGift'), name: f('nGift'), sub, avatar, image: msg.gift.image };
       }
       if (msg.type === 'follow') return { kind: 'follow', tier: 'rare', data, tag: f('tFollow'), headline: f('hFollow'), name: f('nFollow'), sub: f('sFollow'), avatar };
@@ -619,7 +624,7 @@
         return;
       }
       if (msg.type === 'status') {
-        if (msg.username && !nameOverride) $('camName').textContent = `@${msg.username}`;
+        if (msg.username && !nameOverride && !HIDDEN.has('name')) $('camName').textContent = `@${msg.username}`;
         // Live baru: hitungan mulai dari nol.
         if (msg.state === 'connecting' && liveState !== 'connecting' && !DEMO) {
           state = fresh();

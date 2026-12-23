@@ -196,11 +196,13 @@ const GAMER_DEFAULTS = {
   mode: 'single', format: 'landscape', pos: { landscape: {}, portrait: {} },
   tpl: DEFAULT_GAMER_TEMPLATE, cam: 'bl', camw: 480, goal: 1000,
   duration: 5, feedChat: false, accent: '', parts: { stats: true, cam: true, feed: true, alerts: true, xp: true },
-  texts: {}, style: {}, fx: {}, triggers: [],
+  texts: {}, style: {}, fx: {}, triggers: [], hide: [],
 };
 // Gaya kustom satu bagian. '' berarti ikut template. img: versi gambar unggahan (0 = tanpa gambar).
 const GAMER_STYLE_DEFAULTS = { acc: '', acc2: '', text: '', bg: '', bga: 80, font: '', plain: false, img: 0 };
 const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
+
+const GAMER_TEXT_IDS = new Set(Object.values(GAMER_TEXT_FIELDS).flat().map((f) => f.id));
 
 // Ukuran bagian hasil tarik pegangan di pratinjau: 0.4 sampai 2.5, kelipatan 0.05. 1 berarti ukuran asli.
 function gamerScale(v) {
@@ -268,6 +270,7 @@ function normalizeGamer(saved = {}) {
     accent: /^#[0-9a-f]{6}$/i.test(g.accent) ? g.accent : '',
     parts,
     fx: normalizeAlertFx(g.fx),
+    hide: Array.isArray(g.hide) ? g.hide.filter((id) => GAMER_TEXT_IDS.has(id)) : [],
     triggers: normalizeTriggers(g.triggers),
   };
 }
@@ -583,6 +586,7 @@ function overlayUrl(key, item = selectedRunningText()) {
     if (g.feedChat) params.set('feedchat', '1');
     if (g.accent) params.set('accent', g.accent.slice(1));
     for (const [id, value] of Object.entries(g.texts)) params.set(`x_${id}`, value);
+    if (g.hide.length) params.set('hide', g.hide.join(','));
     for (const part of GAMER_PARTS) {
       if (!g.parts[part.id]) params.set(part.id, '0');
       const p = g.pos[g.format][part.id];
@@ -2935,33 +2939,62 @@ function renderGamerStyleEditor() {
   textsTitle.textContent = 'Teks';
   const texts = document.createElement('div');
   texts.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-  for (const f of GAMER_TEXT_FIELDS[partId]) {
-    const field = document.createElement('div');
-    field.className = 'field';
-    const label = document.createElement('label');
-    label.className = 'field-label';
-    label.htmlFor = `gamerText_${f.id}`;
-    label.textContent = f.label;
-    const input = document.createElement('input');
-    input.id = `gamerText_${f.id}`;
-    input.className = 'ui-input';
-    input.maxLength = f.max;
-    input.value = g.texts[f.id] || '';
-    input.placeholder = f.ph || (f.def === null ? tpl.words[f.word] : f.def);
-    input.addEventListener('input', () => {
-      const v = input.value.trim().slice(0, f.max);
-      if (v) g.texts[f.id] = v;
-      else delete g.texts[f.id];
-      changed();
-    });
-    field.append(label, input);
-    texts.append(field);
-  }
+  for (const f of GAMER_TEXT_FIELDS[partId]) texts.append(gamerTextField(f, tpl));
 
-  body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle);
-  if (partId === 'alerts') body.append(gamerVarsHint());
-  body.append(texts);
+  if (partId === 'alerts') {
+    // Teks alert diatur per event di kartu Animasi alert, bersama gerak dan efeknya.
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = 'Teks alert (label atas, judul, nama, teks bawah) diatur per event di kartu Animasi alert di bawah.';
+    body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle, note);
+  } else {
+    body.append(colorsTitle, colors, alphaWrap, fontField, plainLabel, imgField, textsTitle, texts);
+  }
   $('gamerStyleReset').disabled = !gamerPartCustomized(partId);
+}
+
+// Satu teks overlay: kolom isian dan sakelar Tampil. Kosong berarti teks bawaan template (terlihat sebagai contoh).
+// Tampil dimatikan berarti teks itu tidak muncul sama sekali di overlay.
+function gamerTextField(f, tpl) {
+  const g = settings.gamer;
+  const field = document.createElement('div');
+  field.className = 'field';
+  const head = document.createElement('div');
+  head.className = 'field-head';
+  const label = document.createElement('label');
+  label.htmlFor = `gamerText_${f.id}`;
+  label.textContent = f.label;
+  const shown = !g.hide.includes(f.id);
+  const toggle = document.createElement('label');
+  toggle.className = 'check text-toggle';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = shown;
+  box.setAttribute('aria-label', `Tampilkan ${f.label}`);
+  toggle.append(box, ' Tampil');
+  head.append(label, toggle);
+  const input = document.createElement('input');
+  input.id = `gamerText_${f.id}`;
+  input.className = 'ui-input';
+  input.maxLength = f.max;
+  input.value = g.texts[f.id] || '';
+  input.placeholder = f.ph || (f.def === null ? tpl.words[f.word] : f.def) || 'Kosong';
+  input.disabled = !shown;
+  input.addEventListener('input', () => {
+    const v = input.value.trim().slice(0, f.max);
+    if (v) g.texts[f.id] = v;
+    else delete g.texts[f.id];
+    changedGamer();
+  });
+  box.addEventListener('change', () => {
+    g.hide = box.checked ? g.hide.filter((id) => id !== f.id) : [...g.hide, f.id];
+    input.disabled = !box.checked;
+    field.classList.toggle('dimmed', !box.checked);
+    changedGamer();
+  });
+  field.classList.toggle('dimmed', !shown);
+  field.append(head, input);
+  return field;
 }
 
 // Daftar variabel teks yang bisa ditulis, misalnya {user} dan {gift}.
@@ -3065,6 +3098,17 @@ function renderGamerFx() {
   };
 
   body.append(checkField('Matikan alert bawaan untuk event ini (trigger kustom tetap jalan)', fx.off, (v) => { fx.off = v; update(true); }));
+
+  // Teks alert event ini: label atas, judul, nama, dan teks bawah.
+  const suffix = gamerFxKind.charAt(0).toUpperCase() + gamerFxKind.slice(1);
+  const tpl = GAMER_TEMPLATES.find((t) => t.id === settings.gamer.tpl);
+  const textTitle = document.createElement('div');
+  textTitle.className = 'field-label';
+  textTitle.textContent = 'Teks alert (kosong: teks bawaan template, matikan Tampil untuk menghilangkannya)';
+  const texts = document.createElement('div');
+  texts.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  for (const f of GAMER_TEXT_FIELDS.alerts.filter((x) => x.id.slice(1) === suffix)) texts.append(gamerTextField(f, tpl));
+  body.append(textTitle, gamerVarsHint(), texts);
 
   const grid = document.createElement('div');
   grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
@@ -3346,7 +3390,7 @@ function triggerCard(t, index) {
 function gamerPartCustomized(partId) {
   const st = settings.gamer.style[partId];
   const custom = st.acc || st.acc2 || st.text || st.bg || st.font || st.plain || st.img;
-  return Boolean(custom || GAMER_TEXT_FIELDS[partId].some((f) => settings.gamer.texts[f.id]));
+  return Boolean(custom || GAMER_TEXT_FIELDS[partId].some((f) => settings.gamer.texts[f.id] || settings.gamer.hide.includes(f.id)));
 }
 
 function changedGamer() {
@@ -3406,6 +3450,8 @@ function bindGamer() {
     }
     settings.gamer.style[partId] = { ...GAMER_STYLE_DEFAULTS };
     for (const f of GAMER_TEXT_FIELDS[partId]) delete settings.gamer.texts[f.id];
+    const partTexts = new Set(GAMER_TEXT_FIELDS[partId].map((f) => f.id));
+    settings.gamer.hide = settings.gamer.hide.filter((id) => !partTexts.has(id));
     renderGamerStyleEditor();
     changedGamer();
     toast('Bagian ini kembali ke template');

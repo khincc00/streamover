@@ -1423,3 +1423,10 @@ body.demo {
 }
 .t-arcade .g-fxtext { font-size: 40px; text-shadow: 5px 5px 0 var(--acc2), 10px 10px 0 #000; }
 .t-rpg .g-fxtext { color: var(--acc); text-shadow: 0 3px 0 #3a2208, 0 0 24px rgba(232, 181, 74, 0.8); }
+
+/* Teks yang dimatikan di panel: elemennya kosong, jadi tidak ditampilkan */
+.g-alert-head:empty, .g-alert-name:empty, .g-alert-sub:empty, .g-alert-text:not(:has(:not(:empty))),
+.g-feed-tag:empty, .g-feed-detail:empty, .g-stat-k:empty, .g-xp-label:empty, .g-xp-lvl:empty,
+.g-title:empty, .g-game:empty, #liveText:empty, #camName:empty { display: none; }
+.g-cam-plate:not(:has(#camName:not(:empty))) { display: none; }
+.g-xp-nums:empty { display: none; }
