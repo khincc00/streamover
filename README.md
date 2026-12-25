@@ -49,7 +49,7 @@ Menu di sisi kiri (di HP, menu ada di bagian atas):
 | **Dashboard** | Koneksi TikTok, live overview, aktivitas penonton, dan link OBS utama |
 | **Template & Alert** | Template chat, pengaturan alert, dan pembaca komentar |
 | **Spotify Studio** | Lagu Spotify, antrean request, template lagu, lirik, dan pilihan lirik |
-| **YT Music Studio** | Mode pemutar, playlist, antrean request, daftar blokir |
+| **YT Music Studio** | Mode pemutar, template lagu, lirik, pilihan lirik, playlist, antrean request, daftar blokir |
 | **Running Text** | Sampai 6 running text, masing-masing dengan link OBS sendiri |
 | **Soundboard** | 10 slot suara |
 | **Papan Skor** | Top gifter dan top tap |
@@ -131,8 +131,8 @@ Bagian di halaman ini:
 
 - **Lirik Spotify:** `http://127.0.0.1:3000/overlay/lyrics.html`. Lirik tersinkron diambil dari [LRCLIB](https://lrclib.net) setiap lagu berganti, tanpa login dan tanpa cookie Spotify. Lagu yang tidak punya lirik tersinkron hanya menampilkan pesan kosong, dan podcast tidak punya lirik.
 - Untuk menggeser waktu lirik, tambahkan `&offset=<ms>` (positif = lirik muncul lebih lambat, negatif = lebih cepat). Ukuran baris aktif bisa diubah dengan `&size=<px>` (bawaan 56).
-- Jenis huruf, warna teks, dan perspektif lirik bisa diatur di halaman ini.
-- **Pilih lirik lagu:** kalau lirik otomatis salah atau tidak ditemukan, cari lagu yang benar lalu pilih. Pilihan disimpan untuk lagu itu. Lagu harus sedang diputar dulu. Tombol **Kembali ke lirik otomatis** menghapus pilihan.
+- Template, jenis huruf, warna teks, efek, dan perspektif lirik bisa diatur di Spotify Studio maupun YT Music Studio. Pengaturannya dipakai bersama oleh keduanya.
+- **Pilih lirik lagu:** kalau lirik otomatis salah atau tidak ditemukan, cari lagu yang benar lalu pilih. Pilihan disimpan untuk lagu itu. Lagu harus sedang diputar dulu di sumber halaman itu (Spotify atau YT Music). Tombol **Kembali ke lirik otomatis** menghapus pilihan.
 - **Lirik YT Music:** `http://127.0.0.1:3000/overlay/lyrics.html?source=youtube`. Judul YouTube dibersihkan dulu (keterangan seperti "(Official Video)" dibuang). Kalau LRCLIB tidak menemukan lirik dan akun Spotify sudah terhubung, judul dicari lewat Spotify untuk dicocokkan ulang.
 
 ### Permintaan lagu dari chat
@@ -149,13 +149,14 @@ Bagian di halaman ini:
 
 YT Music punya halaman sendiri, terpisah dari Spotify. Ada dua cara memutar lagu, dan bisa dipilih di kartu **YT Music**:
 
-- **Player YouTube** (bawaan). Lagu diputar di dock bawah panel dengan player YouTube. Audionya keluar dari browser yang membuka panel. Tiap lagu di playlist perlu link YouTube. Kalau mau disiarkan, tangkap audio browser di OBS.
+- **Player YouTube** (bawaan). Lagu diputar di dock bawah panel dengan player YouTube. Pemutarnya tetap siaga di bawah layar di semua halaman selama ada lagu, dan tombol panah mengecilkannya menjadi mini player. Tombol jendela kecil membuka mini player di jendela sendiri yang selalu di atas aplikasi lain, juga saat browser diminimize (Chrome atau Edge di komputer; tab panel harus tetap terbuka). Audionya keluar dari browser yang membuka panel. Tiap lagu di playlist perlu link YouTube. Kalau mau disiarkan, tangkap audio browser di OBS.
 - **Tab YT Music (extension)**. Lagu dicari dan diputar di tab `music.youtube.com` yang terbuka di Chrome. Cukup isi judul dan artis. Pasang extension dari folder `extension/` lewat `chrome://extensions` (Mode developer, Load unpacked). Buka panel di `http://127.0.0.1:3000` sekali agar kunci tersimpan, lalu biarkan tab YT Music terbuka. Kontrolnya bergantung pada struktur halaman YT Music, jadi bisa berhenti kalau YouTube mengubah halamannya. Extension mengirim ke server utama `https://streamover.khincreator.com` secara bawaan. Buka panel di alamat itu sekali (atau tempel link overlay dari panel di halaman **Options** extension), supaya alamat dan kunci tersimpan. Kalau server dijalankan di komputer sendiri, buka panel di `127.0.0.1:3000` dan extension akan mengikuti alamat itu. Setelah update extension, muat ulang extension di `chrome://extensions`.
 
 Bagian di halaman ini:
 
 - **Mode putar:** pilih player YouTube atau tab YT Music (extension).
 - **Urutan putar:** **Berurutan** atau **Acak**.
+- **Lirik YT Music:** link OBS, pratinjau, template, gaya, dan **Pilih lirik lagu**. Lihat [Lirik](#lirik).
 - **Playlist & antrian:**
   - **Import playlist:** tempel link playlist atau Mix YouTube / YouTube Music (link apa pun yang berisi `list=…`, termasuk `youtu.be`) lalu klik **Import playlist**. Dengan key, playlist dibaca lewat YouTube API (sampai 200 lagu). Tanpa key, atau kalau API menolak, playlist dibaca dari halaman YouTube (sekitar 100 lagu pertama). **Mix** (`list=RD…`) dibuat YouTube untuk tiap penonton dan tidak bisa dibaca API, jadi selalu dibaca dari halaman, sekitar 25 lagu. Lagu yang tidak bisa diputar di luar YouTube dilewati atau diganti versi lain.
   - Tambah, ubah nama, dan hapus playlist. Tambah atau hapus lagu di dalam playlist.
@@ -213,7 +214,7 @@ Overlay untuk streaming game (`/overlay/gamer.html`). Pasang di OBS di atas tang
 - **Bagian overlay:** bar status atas (timer live, judul, nama game, penonton, follow, diamond), bingkai kamera, killfeed, alert besar, dan bar XP. Tiap bagian bisa dimatikan.
 - **Mode overlay:** **Satu overlay** (semua bagian di satu link seukuran format) atau **Terpisah per bagian** (setiap bagian ditambahkan satu per satu dan punya link OBS sendiri, dengan parameter `only=`). Di mode terpisah, setiap link seukuran bagiannya sendiri, bukan ukuran layout. Ukuran Browser Source yang pas tertulis di bawah tiap link (sudah termasuk jarak tepi 40 px untuk hiasan).
 - **Kustom per bagian:** setiap bagian punya warna sendiri (aksen, aksen 2, teks, latar panel dan kepekatannya), font, pilihan **Polos** (tanpa hiasan template), gambar unggahan (PNG, JPG, WebP, atau GIF, maks 3 MB), dan semua teksnya (judul, label, judul dan teks alert, awalan level). Gambar dipakai sebagai latar bar status, bingkai di atas kamera, latar baris killfeed, gambar di atas judul alert, atau ikon bar XP. Parameter: `<bagian>_acc`, `_acc2`, `_tc`, `_bg`, `_bga`, `_font`, `_plain`, `_img`, dan teks `x_<id>`.
-- **Atur posisi:** drag setiap bagian di pratinjau. Posisi menempel ke kotak 10 px (tahan Shift untuk geser halus) dan ikut di link OBS (`xy_<bagian>=x,y`). Salin ulang link setelah menggeser. **Reset posisi** mengembalikan tata letak template.
+- **Atur posisi:** drag setiap bagian di pratinjau. Posisi menempel ke kotak 10 px (tahan Shift untuk geser halus) dan langsung sampai ke OBS (parameter `xy_<bagian>=x,y`). **Reset posisi** mengembalikan tata letak template.
 - **Bar XP:** diamond dari gift mengisi bar. Saat target per level tercapai, level naik dengan animasi besar.
 - **Hitungan** follow, diamond, dan level disimpan di browser OBS dan mulai dari nol setiap live baru tersambung.
 - Bunyi alert mengikuti suara notifikasi di halaman Alert.
@@ -234,11 +235,12 @@ Daftar semua akun Streamover yang sudah daftar. Menu **Streamer** di panel.
 - **Akun Streamover:** nama akun dan tombol **Keluar**.
 - **Status koneksi:** TikTok, Spotify, dan YT Music.
 - **YouTube API:** tempel key dari Google Cloud (YouTube Data API v3). Dipakai untuk mencari request dan mengimpor playlist. Tanpa key, request dicari dan playlist diimpor lewat halaman YouTube.
-- **Tes overlay:** kirim contoh chat, gift, follow, dan share ke overlay tanpa harus live. Tombol **+ Chat Manual** dan **Trigger Gift Manual** di Dashboard juga memakai contoh ini.
+- **Tes overlay:** kirim contoh chat, gift, follow, dan share ke overlay tanpa harus live. Tombol **Tes chat** dan **Kirim gift tes** di Dashboard juga memakai contoh ini.
+- **Ketik chat sendiri:** isi nama (boleh kosong) dan isi chat, lalu tekan Enter atau **Kirim**. Ada di Dashboard, Template chat, Gamer Studio, dan Settings. Chat ini diperlakukan seperti chat sungguhan, jadi `!req judul lagu` masuk ke antrean dan pembaca komentar ikut membacanya.
 
 ## Daftar overlay dan parameter URL
 
-Semua link disalin dari panel, karena link itu sudah berisi pengaturanmu dan kunci overlay. Daftar di bawah untuk referensi. Parameter yang tidak disebut memakai nilai bawaan.
+Link dari panel hanya berisi nama overlay (`live`, misalnya `live=chat`) dan kunci overlay. Pengaturannya disimpan di server dan diambil saat overlay dibuka, jadi link-nya tetap sama. Parameter di bawah untuk referensi, atau untuk link buatan sendiri tanpa `live`. Parameter yang tidak disebut memakai nilai bawaan.
 
 | Overlay | File | Parameter utama |
 |---|---|---|
@@ -265,7 +267,8 @@ Keterangan:
 2. Di OBS, tambahkan **Browser Source** untuk tiap overlay. Salin link dari panel, lalu tempel.
 3. Ukuran yang disarankan: chat 500×700, alert 1280×720, dan papan skor serta lirik 1920×1080 (sesuaikan dengan kanvas).
 4. Background overlay sudah transparan. Tidak perlu Chroma Key.
-5. Setiap perubahan pengaturan menghasilkan link baru. Salin ulang link dari panel lalu tempel ke Browser Source, atau klik kanan source → **Refresh** setelah link diganti.
+5. Link tidak berubah saat template atau pengaturan diganti. Overlay di OBS memuat ulang dirinya sendiri dalam sekitar satu detik setelah perubahan di panel. Yang tetap diatur di OBS hanya ukuran Browser Source.
+6. Link versi lama (yang memuat `template=...` dan parameter lain) masih jalan, tetapi tampilannya tidak ikut panel. Ganti sekali dengan link baru dari panel.
 
 Overlay chat dan alert tidak butuh login. Kunci overlay di link sudah cukup.
 

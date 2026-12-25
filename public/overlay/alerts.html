@@ -31,6 +31,7 @@
   <div id="stage" class="chat"></div>
   <script type="module">
     import { connectHub } from '/shared/ws.js';
+    import { carry } from '/shared/live.js';
     import { avatarNode } from '/shared/chatRow.js';
     import { DEFAULT_CHAT_TEMPLATE, isChatTemplate } from '/shared/chatTemplates.js';
     import { applyStyle, styleFromParams } from '/shared/chatStyle.js';
@@ -113,6 +114,10 @@
       busy = false;
       playNext();
     }
+
+    // Alert yang masih antre tetap tampil setelah tampilannya diganti dari panel.
+    queue.push(...(carry(() => queue) || []));
+    playNext();
 
     connectHub((msg) => {
       const item = describe(msg);

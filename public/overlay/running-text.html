@@ -61,6 +61,7 @@
     </div>
   </div>
   <script type="module">
+    import { connectHub } from '/shared/ws.js';
     import { perspectiveFromParams, applyPerspective } from '/shared/perspective.js';
     import { applyOverlayBg } from '/shared/overlayBg.js';
     import { DEFAULT_RUNNING_TEXT_TEMPLATE, DEFAULT_RUNNING_TEXT_FONT, isRunningTextTemplate, runningTextFontStyle, RUNNING_SPEED, isRunningTicker } from '/shared/runningTextTemplates.js';
@@ -75,6 +76,8 @@
     const OUT_MS = 420;
 
     const params = new URLSearchParams(location.search);
+    // Link tetap (?live=...) menunggu perubahan dari panel. Link lama tidak butuh sambungan.
+    if (params.get('live')) connectHub(() => {});
 
     // Kata dipisah koma, dibatasi supaya URL dan layar tetap masuk akal.
     const words = (params.get('words') || '')

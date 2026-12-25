@@ -1,3 +1,5 @@
+import { onLinkVersions } from '/shared/live.js';
+
 // Connects to the local hub and reconnects if the server restarts.
 export function connectHub(onMessage) {
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -13,7 +15,9 @@ export function connectHub(onMessage) {
     };
     ws.onmessage = (event) => {
       try {
-        onMessage(JSON.parse(event.data));
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'overlay-links') onLinkVersions(msg.versions);
+        else onMessage(msg);
       } catch {
         // Ignore malformed messages.
       }

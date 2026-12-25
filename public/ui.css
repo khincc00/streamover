@@ -1150,3 +1150,202 @@ input[type="range"], .check input, input[type="checkbox"], input[type="radio"] {
 :root[data-theme="dark"] .ui-stat-accent .ui-stat-label svg { color: #0b0b0c; background: rgba(0, 0, 0, 0.08); }
 :root[data-theme="dark"] .chip[aria-checked="true"],
 :root[data-theme="dark"] .ui-btn.is-on { background: var(--ink); color: #0b0b0c; border-color: var(--ink); }
+
+/* =====================================================================
+   KISI KARTU: satu sumber ukuran untuk semua halaman.
+   --gap      jarak antar kartu (mendatar dan menurun)
+   --pad      padding kartu
+   --gap-in   jarak antar kotak di dalam kartu
+   --pad-in   padding kotak di dalam kartu
+   --rhythm   jarak antar isi di dalam kartu
+   ===================================================================== */
+:root { --gap: 20px; --pad: 20px; --gap-in: 12px; --pad-in: 14px; --rhythm: 16px; }
+@media (max-width: 767px) { :root { --gap: 16px; --pad: 16px; --pad-in: 12px; } }
+
+/* Kartu */
+.ui-card, .ui-stat { padding: var(--pad); border-radius: 20px; min-width: 0; }
+.ui-option, .link, .ui-callout, .trig-card, .streamer-card { padding: var(--pad-in); border-radius: 14px; }
+
+/* Jarak antar kartu. :not([hidden]) menyamai kekhususan utilitas space-y. */
+.ui-page.space-y-6 > :not([hidden]) ~ :not([hidden]),
+.ui-page .space-y-5 > :not([hidden]) ~ :not([hidden]),
+.ui-page #dashboard > :not([hidden]) ~ :not([hidden]) { margin-top: var(--gap); margin-bottom: 0; }
+.ui-page .grid.gap-4, .ui-page .grid.gap-3.md\:gap-4 { gap: var(--gap); }
+.ui-card .grid.gap-2, .ui-card .grid.gap-3 { gap: var(--gap-in); }
+[data-lyrics-slot]:empty, .queue:empty { display: none; }
+.ui-card .yt-tabs + .yt-tabs { margin-left: 8px; }
+.ui-card .text-\[10px\].opacity-60 { font-size: 11.5px; line-height: 1.45; }
+
+/* Kartu yang berdampingan selalu sama tinggi. Di kolom bertumpuk, kartu terakhir mengisi sisanya. */
+.card-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.card-col > :last-child { flex: 1 0 auto; }
+.ui-page .grid:has(> .md\:col-span-2),
+.ui-page .grid:has(> .lg\:col-span-2) { align-items: stretch; }
+@media (min-width: 1024px) {
+  .ui-page .grid:has(> .md\:col-span-2) > :not(.md\:col-span-2),
+  .ui-page .grid:has(> .lg\:col-span-2) > :not(.lg\:col-span-2) { position: relative; top: auto; }
+}
+.ui-page .grid:has(> #gamerPosRow[hidden]) { grid-template-columns: minmax(0, 1fr); }
+
+/* Irama di dalam kartu */
+.ui-card.space-y-3 > :not([hidden]) ~ :not([hidden]),
+.ui-card.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: var(--rhythm); margin-bottom: 0; }
+.ui-card > .ui-card-title + .hint:not([hidden]):not([hidden]):not([hidden]),
+.ui-card > .ui-card-title + .ui-card-sub { margin-top: 4px; }
+.ui-card .field { margin-bottom: 0; }
+.ui-card .field .field { margin-top: 8px; }
+/* Margin utilitas yang kalah oleh margin: 0 bawaan daftar dan keterangan */
+.ui-page .mt-1 { margin-top: 4px; }
+.ui-page .mt-2 { margin-top: 8px; }
+.ui-page .mt-3 { margin-top: 12px; }
+.ui-page .mt-4 { margin-top: 16px; }
+.check + .hint { margin: 0; }
+.color-row { margin-top: 0; gap: 16px; }
+.ui-card-title { min-height: 20px; }
+.ui-card > .flex.justify-between:first-child { min-height: 30px; }
+
+/* Kartu aktivitas mengisi tinggi barisnya */
+.ui-card:has(> #feed) { display: flex; flex-direction: column; }
+.ui-card > #feed { flex: 1; align-content: start; }
+.ui-card > #feed:has(> .empty) { align-content: center; }
+#feed > .empty { background: transparent; border: 0; box-shadow: none; }
+
+/* Label "chat" memakai nama kelas yang sama dengan overlay chat, jadi gayanya dikembalikan ke gaya label */
+.feed .badge.chat { display: inline-block; width: auto; font: 600 11px/1.3 var(--font); padding: 3px 8px; }
+/* Scrollbar mengikuti tema */
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+/* Overlay memakai skema terang. Kalau berbeda, browser memberi iframe latar putih dan transparansinya hilang. */
+.stage iframe { color-scheme: light; }
+
+/* Ketik chat tes sendiri: nama, isi, dan tombol kirim dalam satu baris */
+.chat-test { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.ui-card > .grid + .chat-test { margin-top: var(--gap-in); }
+.ui-card:has(> #feed) > .chat-test { margin: 16px 0 12px; }
+@media (max-width: 767px) {
+  .chat-test { grid-template-columns: minmax(0, 1fr) auto; }
+  .chat-test > [name="name"] { grid-column: 1 / -1; }
+}
+
+/* Kisi pilihan template */
+.tpl-grid { display: grid; gap: var(--gap-in); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .tpl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .tpl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .tpl-grid.tpl-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.tpl-grid-open { gap: var(--gap); }
+.tpl-grid .ui-option { display: flex; flex-direction: column; min-width: 0; }
+.tpl-grid .ui-option > :first-child { width: 100%; }
+/* Isi tombol rata atas, supaya gambar dalam satu baris sejajar walau panjang teksnya berbeda */
+.tpl-grid > button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+/* Contoh huruf running text diperkecil supaya katanya tidak terpotong */
+#runningGrid .rt-word { zoom: 0.72; }
+/* Yang dipilih ditandai garis saja, tidak membesar, supaya tepinya tetap sejajar */
+#chatGrid .scale-\[1\.02\], #featuredArt .scale-\[1\.02\] { transform: none; }
+#featuredArt .ring-2 { box-shadow: none; }
+#chatGrid .rounded-\[18px\], #featuredArt .rounded-\[18px\], .gamer-art { border-radius: 14px; }
+
+/* Tombol nonaktif tidak bergaris terang */
+.ui-btn.ui-btn-primary:disabled,
+:root[data-theme="dark"] .ui-btn.ui-btn-primary:disabled { border-color: transparent; }
+#soundGrid .ui-option .ui-btn { padding: 0 4px; font-size: 11.5px; }
+.gamer-colors { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap-in); }
+.gamer-color, .gamer-part-row { padding: 10px 12px; }
+
+/* Baris tombol playlist boleh turun baris, dan teks panjang tidak melebarkan kartu */
+.lib-actions { flex-shrink: 1; min-width: 0; }
+.lib-list, .lib-list > *, .lib-head > * { min-width: 0; }
+.hint code { overflow-wrap: anywhere; }
+.topbar-actions .status { min-width: 0; overflow: hidden; }
+.topbar-actions .status > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Pemutar YT Music: bilah bawah dan mini player ---------- */
+.dock-seek { left: 22px; right: 22px; width: auto; }
+.dock-btn { flex-shrink: 0; }
+#dockStart { color: #111114; }
+#dockMini, #dockPop:not([hidden]) { display: grid; place-items: center; }
+#dockPop[aria-pressed="true"] { background: #fff; color: #111114; }
+#dockMini svg, #dockPop svg { width: 18px; height: 18px; }
+.dock.is-mini #dockMini svg { transform: rotate(180deg); }
+body.has-dock .toast { bottom: 136px; }
+@media (min-width: 768px) {
+  .dock.is-mini {
+    left: auto; right: 20px; bottom: 20px;
+    width: 320px; height: auto; padding: 14px;
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto auto; gap: 12px 8px;
+  }
+  .dock.is-mini .dock-video { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .dock.is-mini .dock-video.quiet { position: absolute; }
+  .dock.is-mini .dock-info { grid-column: 2 / -1; }
+  .dock.is-mini .dock-thumb[hidden] + .dock-info { grid-column: 1 / -1; }
+  .dock.is-mini .dock-controls { grid-column: 1 / 3; }
+  .dock.is-mini .dock-btn { width: 38px; height: 38px; font-size: 14px; }
+  .dock.is-mini .dock-start { grid-column: 1 / -1; }
+  .dock.is-mini .dock-time, .dock.is-mini .dock-volume { display: none; }
+  body.has-mini { padding-bottom: 0; }
+  body.has-mini .toast { bottom: 20px; }
+}
+
+/* ---------- HP ---------- */
+@media (max-width: 767px) {
+  .ui-page { padding: 16px 16px 40px; }
+  .ui-tabs-bar { padding: 16px 16px 0; }
+  .ui-tabs-bar .yt-tabs { display: flex; }
+  .ui-page-title { font-size: 24px; }
+  .ui-page-head { gap: 6px 12px; }
+  .mobile-nav { padding: 0 16px 10px; scroll-padding: 0 16px; }
+  .ui-stat-value { font-size: 28px; }
+
+  /* Tinggi sentuh sama untuk semua tombol dan isian. 16px mencegah iPhone memperbesar halaman saat mengetik. */
+  .ui-btn, .btn, .chip, .yt-tab, .ui-btn-sm, .btn.small { min-height: 40px; }
+  .app-content input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]),
+  .app-content select, .app-content textarea { font-size: 16px; min-height: 44px; }
+  .ui-input-group { height: 44px; }
+  .check { min-height: 32px; }
+
+  /* Tab selebar kartu dengan bagian yang sama lebar */
+  .ui-card .yt-tabs, .ui-card .yt-tabs + .yt-tabs { display: flex; margin-left: 0; }
+  .yt-tab { flex: 1 1 0; justify-content: center; text-align: center; padding: 0 8px; line-height: 1.2; }
+
+  /* Baris isian: kolom penuh, tombol di bawahnya berbagi lebar */
+  .form-row > .ui-input-group { flex: 1 1 100%; }
+  .form-row > .ui-btn { flex: 1 1 0; }
+  .lib-row input { flex: 1 1 100%; height: 44px; }
+  .lib-row > code { flex: 1 1 100% !important; }
+  .lib-row .btn { flex: 1 1 auto; }
+  .lib-row[role="group"] { flex-wrap: nowrap; gap: 6px; }
+  .lib-row[role="group"] .btn { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 11.5px; }
+
+  /* Posisi & ukuran: nama dan Reset di atas, tiga kolom angka di bawahnya */
+  .pos-row { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; }
+  .pos-row .pos-name { grid-column: 1 / 3; }
+  .pos-row > .btn { grid-column: 3; grid-row: 1; justify-self: end; }
+  .pos-head > :first-child, .pos-head > :last-child { display: none; }
+
+  /* Pemutar: video kecil di kiri, judul dan tombol di kanan */
+  .dock, .dock.is-mini {
+    left: 16px; right: 16px; bottom: 12px;
+    height: auto; padding: 14px 12px 12px;
+    display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 8px 12px;
+  }
+  .dock-video { grid-row: 1 / 3; width: 128px; height: 72px; }
+  .dock-video.quiet { position: absolute; }
+  .dock-thumb, #dockVideoToggle, #dockPop:not([hidden]) { display: none; }
+  .dock-info { grid-column: 2 / -1; }
+  .dock-controls { grid-column: 2; gap: 6px; }
+  .dock-btn { width: 40px; height: 40px; }
+  .dock-start { grid-column: 2; grid-row: 2; }
+  #dockMini { grid-column: 3; grid-row: 2; }
+  .dock:has(.dock-start:not([hidden])) .dock-controls { display: none; }
+  /* Mini di HP: satu baris tipis */
+  .dock.is-mini { grid-template-columns: 64px minmax(0, 1fr) auto auto; align-items: center; }
+  .dock.is-mini .dock-video { grid-row: 1; width: 64px; height: 36px; border-radius: 8px; }
+  .dock.is-mini .dock-info { grid-column: 2; }
+  .dock.is-mini .dock-status, .dock.is-mini #dockPrev, .dock.is-mini #dockNext { display: none; }
+  .dock.is-mini .dock-controls, .dock.is-mini .dock-start { grid-column: 3; grid-row: 1; }
+  .dock.is-mini #dockMini { grid-column: 4; grid-row: 1; }
+  body.has-dock { padding-bottom: 124px; }
+  body.has-dock.has-mini { padding-bottom: 88px; }
+}
+@media (max-width: 379px) { .topbar-row { gap: 8px; } }
+@media (min-width: 768px) and (max-width: 1099px) { .dock-video { width: 157px; } .dock-thumb { display: none; } }

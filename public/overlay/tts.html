@@ -16,6 +16,7 @@
 <body>
   <script type="module">
     import { connectHub } from '/shared/ws.js';
+    import { carry } from '/shared/live.js';
 
     // Pengaturan dari panel lewat URL. Setiap pilihan bisa dimatikan sendiri.
     const params = new URLSearchParams(location.search);
@@ -40,6 +41,7 @@
 
     const queue = [];
     let speaking = false;
+    let current = ''; // Kalimat yang sedang dibacakan
     let token = 0; // Mengenali pembicaraan yang sedang berjalan. Callback dari yang lama diabaikan.
     let voice = null;
 
@@ -60,6 +62,7 @@
     function speakNext() {
       if (speaking || queue.length === 0) return;
       const text = queue.shift();
+      current = text;
       const id = ++token;
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = voice?.lang || 'id-ID';
@@ -117,6 +120,13 @@
     function joinSentence(msg) {
       const name = cleanText(msg.user?.nickname);
       return name ? `${name} bergabung ke live ini` : null;
+    }
+
+    // Saat pengaturan diganti dari panel, kalimat yang terpotong diulang dan antrean dilanjutkan.
+    const waiting = carry(() => (speaking ? [current, ...queue] : [...queue]));
+    if (waiting?.length) {
+      queue.push(...waiting);
+      setTimeout(speakNext, 300); // memberi waktu daftar suara dimuat
     }
 
     connectHub((msg) => {

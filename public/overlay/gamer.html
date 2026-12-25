@@ -69,6 +69,7 @@
 
   <script type="module">
     import { connectHub } from '/shared/ws.js';
+    import { carry } from '/shared/live.js';
     import { notifierFromParams } from '/shared/notifySound.js';
     import {
       DEFAULT_GAMER_TEMPLATE, gamerTemplate, isGamerTemplate, isGamerCamPosition,
@@ -402,8 +403,11 @@
       li.append(tag, name, detail);
       return li;
     }
+    const recentFeed = [];
     function pushFeed(msg) {
       if (!isShown('feed')) return;
+      recentFeed.push(msg);
+      if (recentFeed.length > FEED_MAX) recentFeed.shift();
       const feed = $('feed');
       const row = feedRow(msg);
       feed.prepend(row);
@@ -901,7 +905,20 @@
       setTimeout(reportAll, 1400);
     }
 
-    loadConfig().finally(() => connectHub(handle));
+    // Isi yang sedang tampil bertahan saat overlay diganti dari panel.
+    const before = carry(() => ({ viewers, liveState, feed: recentFeed, queue }));
+    if (before && !DEMO) {
+      viewers = before.viewers;
+      liveState = before.liveState;
+      before.feed.forEach(pushFeed);
+      renderStats();
+      tick();
+    }
+
+    loadConfig().finally(() => {
+      before?.queue.forEach(enqueue);
+      connectHub(handle);
+    });
   </script>
 </body>
 </html>

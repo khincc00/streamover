@@ -34,7 +34,7 @@ const PANEL_SETTING_KEYS = [
   'runningTexts', 'runningSelected', 'npFit', 'npAlign', 'npWidth', 'lyricsTemplate', 'lyricsCodeBg', 'lyricsFont', 'lyricsColor', 'lyricsShadow', 'lyricsStroke', 'lyricsStrokeColor', 'lyricsGlow',
   'npBgColor', 'npTextColor', 'npAccentColor', 'npFont', 'npBgVer', 'chatBg', 'chatBgVer', 'runBgVer',
   'chatSnd', 'chatSndVol', 'chatSndVer', 'alertSnd', 'alertSndVol', 'alertSndVer',
-  'ttsChat', 'ttsAlert', 'ttsPrefix', 'ttsRate', 'ttsVoice', 'chatAlign', 'alertAlign',
+  'ttsChat', 'ttsAlert', 'ttsJoin', 'ttsPrefix', 'ttsRate', 'ttsVoice', 'chatAlign', 'alertAlign',
   'board', 'gamer',
 ];
 
@@ -321,6 +321,50 @@ async function queueOnSpotify(ctx, item) {
   }
 }
 
+// ---- Constant OBS links ----
+// The link in OBS only names an overlay (?live=chat). What it looks like is kept here, as the query string
+// the panel builds for it, so a change in the panel reaches OBS without a new link.
+const LINK_ID_RE = /^[a-z]{2,20}(-[A-Za-z0-9_-]{1,40})?$/;
+const LINK_MAX = 60;
+const LINK_MAX_CHARS = 20000;
+
+function cleanOverlayLinks(raw) {
+  const entries = Object.entries(raw && typeof raw === 'object' ? raw : {})
+    .filter(([id, query]) => LINK_ID_RE.test(id) && typeof query === 'string' && query.length <= LINK_MAX_CHARS);
+  return new Map(entries.slice(0, LINK_MAX));
+}
+
+function readOverlayLinks(file) {
+  try {
+    return cleanOverlayLinks(JSON.parse(fs.readFileSync(file, 'utf8')));
+  } catch {
+    return new Map();
+  }
+}
+
+// An empty version means the overlay doesn't exist (any more).
+function linkVersion(query) {
+  return query === undefined ? '' : crypto.createHash('sha1').update(query).digest('hex').slice(0, 12);
+}
+
+function overlayLinksMessage(ctx) {
+  return {
+    type: 'overlay-links',
+    versions: Object.fromEntries([...ctx.links].map(([id, query]) => [id, linkVersion(query)])),
+  };
+}
+
+function saveOverlayLinks(ctx, raw) {
+  const next = cleanOverlayLinks(raw);
+  const json = JSON.stringify(Object.fromEntries(next), null, 2);
+  if (json === JSON.stringify(Object.fromEntries(ctx.links), null, 2)) return;
+  const tmp = `${ctx.linksFile}.tmp`;
+  fs.writeFileSync(tmp, json);
+  fs.renameSync(tmp, ctx.linksFile);
+  ctx.links = next;
+  hub.broadcast(ctx.userId, overlayLinksMessage(ctx));
+}
+
 function contextFor(userId) {
   const existing = contexts.get(userId);
   if (existing) return existing;
@@ -332,6 +376,8 @@ function contextFor(userId) {
     userId,
     dir,
     settingsFile: path.join(dir, 'settings.json'),
+    linksFile: path.join(dir, 'overlaylinks.json'),
+    links: readOverlayLinks(path.join(dir, 'overlaylinks.json')), // settings behind the constant OBS links: overlay id -> query string
     musicFile: path.join(dir, 'music.json'),
     autoQueue: music.autoQueue,
     ytMode: music.ytMode, // 'player' (YouTube player) or 'extension' (YT Music tab)
@@ -409,7 +455,7 @@ app.use('/api', (req, res, next) => {
   // The soundboard overlay in OBS plays the sound files with its overlay key instead of a login.
   // Only reading is allowed with an overlay key. Uploading and deleting still need the logged-in panel.
   if (req.method === 'GET' && (pathname.startsWith('/api/soundboard/file/') || pathname === '/api/nowplaying/bg' || pathname.startsWith('/api/overlay-bg/') || pathname.startsWith('/api/overlay-sound/')
-    || pathname.startsWith('/api/gamer-media/') || pathname === '/api/gamer-config')) {
+    || pathname.startsWith('/api/gamer-media/') || pathname === '/api/gamer-config' || pathname === '/api/overlay-link')) {
     const user = store.byOverlayKey(req.query.key) || req.user;
     if (!user) return res.status(401).json({ error: 'Perlu kunci overlay' });
     req.ctx = contextFor(user.id);
@@ -492,6 +538,13 @@ app.post('/api/test/:kind', (req, res) => {
   const make = SAMPLES[req.params.kind];
   if (!make) return res.status(404).json({ error: 'Jenis tes tidak dikenal' });
   const sample = make();
+  // A chat typed in the panel: the text, and optionally who sends it. Without them the sample is sent as is.
+  if (req.params.kind === 'chat') {
+    const text = String(req.body?.text ?? '').trim().slice(0, 300);
+    const name = String(req.body?.name ?? '').trim().replace(/^@/, '').slice(0, 30);
+    if (text) sample.text = text;
+    if (name) sample.user = { uniqueId: name, nickname: name, avatar: '' };
+  }
   if (FEED_TYPES.has(sample.type)) req.ctx.feed.add(sample);
   if (sample.type === 'chat') handleChat(req.ctx, sample);
   if (sample.type === 'gift' || sample.type === 'like') req.ctx.board.add(sample);
@@ -1068,7 +1121,15 @@ app.post('/api/settings', (req, res) => {
   // The gamer overlay reads its alert animations and custom triggers from the server, so it is told to
   // read them again. That way changes reach OBS without copying the link again.
   if (next.gamer) hub.broadcast(req.user.id, { type: 'gamer-config' });
+  if (req.body?.overlayLinks) saveOverlayLinks(req.ctx, req.body.overlayLinks);
   res.json({ ok: true });
+});
+
+// Read by an overlay with a constant link before it starts.
+app.get('/api/overlay-link', (req, res) => {
+  const query = req.ctx.links.get(String(req.query.id || ''));
+  res.set('Cache-Control', 'no-store');
+  res.json({ query: query ?? '', v: linkVersion(query) });
 });
 
 // ---- Lirik: cari dan pilih lirik per lagu ----
@@ -1472,6 +1533,7 @@ const hub = createHub(server, {
     const ctx = contextFor(userId);
     return [
       { type: 'status', ...ctx.live.status() },
+      overlayLinksMessage(ctx),
       nowPlayingMessage(ctx, 'spotify'),
       nowPlayingMessage(ctx, 'youtube'),
       lyricsMessage(ctx, 'spotify'),
@@ -1499,7 +1561,9 @@ async function shutdown() {
     ctx.feed.flush();
     await ctx.live.stop();
   }
+  hub.close();
   server.close(() => process.exit(0));
+  server.closeAllConnections();
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

@@ -35,5 +35,12 @@ export function createHub(server, { resolveUser, snapshotFor }) {
     return false;
   }
 
-  return { broadcast, hasClients };
+  // Without this the server waits for every overlay to disconnect by itself, which never happens, so the old
+  // process stays alive and the overlays never reconnect to the new one.
+  function close() {
+    for (const client of wss.clients) client.terminate();
+    wss.close();
+  }
+
+  return { broadcast, hasClients, close };
 }

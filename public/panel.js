@@ -1,4 +1,5 @@
 import { connectHub } from '/shared/ws.js';
+import { createMiniPlayer, miniPlayerSupported } from '/miniPlayer.js';
 import { startYouTubePlayer } from '/shared/ytPlayer.js';
 import { chatRow } from '/shared/chatRow.js';
 import { CHAT_TEMPLATES, DEFAULT_CHAT_TEMPLATE, isChatTemplate } from '/shared/chatTemplates.js';
@@ -464,7 +465,7 @@ async function pushSettings(keepalive) {
     const res = await fetch('/api/settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(settings),
+      body: JSON.stringify({ ...settings, overlayLinks: overlayLinks() }),
       keepalive,
     });
     // A 404 here means the running server is older than this panel and needs a restart.
@@ -479,9 +480,12 @@ window.addEventListener('pagehide', () => {
   if (saveTimer) pushSettings(true);
 });
 
+// Tanpa salinan dari server, pengaturan browser ini tidak boleh langsung dikirim ke overlay di OBS.
+let settingsLoaded = false;
 async function loadSettings() {
   try {
     const saved = await api('/api/settings');
+    settingsLoaded = true;
     if (Object.keys(saved).length) {
       // Daftar default dari startup tidak boleh menutupi running text versi lama di server.
       if (!Array.isArray(saved.runningTexts)) delete settings.runningTexts;
@@ -539,9 +543,10 @@ function addStyleParams(params) {
   }
 }
 
-// Overlay URLs carry the current settings so OBS and the preview match.
+// Pengaturan satu overlay sebagai query string. Pratinjau memakainya langsung, dan OBS mengambilnya dari server
+// lewat link tetap (lihat obsUrl), jadi keduanya selalu sama.
 // Item running text dikirim sendiri, jadi tiap overlay punya link sendiri. Untuk overlay lain item diabaikan.
-function overlayUrl(key, item = selectedRunningText()) {
+function overlayParams(key, item = selectedRunningText()) {
   const params = new URLSearchParams();
   if (key === 'chat') {
     params.set('size', settings.size);
@@ -593,7 +598,8 @@ function overlayUrl(key, item = selectedRunningText()) {
       if (!g.parts[part.id]) params.set(part.id, '0');
       const p = g.pos[g.format][part.id];
       // Mode terpisah: setiap link seukuran bagiannya, jadi posisi dari layout tidak dipakai.
-      if (p && g.mode !== 'split') params.set(`xy_${part.id}`, p.s && p.s !== 1 ? `${p.x},${p.y},${p.s}` : `${p.x},${p.y}`);
+      // Link gabungan di OBS (item.whole) tetap memakai posisinya walaupun panel sedang di mode terpisah.
+      if (p && !item?.part && (g.mode !== 'split' || item?.whole)) params.set(`xy_${part.id}`, p.s && p.s !== 1 ? `${p.x},${p.y},${p.s}` : `${p.x},${p.y}`);
       const st = g.style[part.id];
       if (st.acc) params.set(`${part.id}_acc`, st.acc.slice(1));
       if (st.acc2) params.set(`${part.id}_acc2`, st.acc2.slice(1));
@@ -676,10 +682,43 @@ function overlayUrl(key, item = selectedRunningText()) {
     params.set('ry', persp.ry);
     params.set('pd', persp.depth);
   }
-  // Only set when the server has a password, so OBS can open the overlay without logging in.
+  return params;
+}
+
+// Alamat dengan semua pengaturan di dalamnya, untuk pratinjau di panel.
+function overlayUrl(key, item) {
+  const params = overlayParams(key, item);
   if (overlayKey) params.set('key', overlayKey);
   const query = params.toString();
   return `${location.origin}/overlay/${OVERLAYS[key].file}${query ? `?${query}` : ''}`;
+}
+
+// Id overlay di link OBS. Tidak bergantung pada nama, urutan, atau template, jadi link-nya tidak pernah berubah.
+function linkId(key, item) {
+  if (key === 'runningtext') return `runningtext-${item.id}`;
+  return key === 'gamer' && item?.part ? `gamer-${item.part}` : key;
+}
+
+// Link untuk OBS: hanya menyebut overlay yang mana. Overlay soundboard tidak punya pengaturan.
+function obsUrl(key, item) {
+  const params = new URLSearchParams();
+  if (key !== 'soundboard') params.set('live', linkId(key, item));
+  if (overlayKey) params.set('key', overlayKey);
+  return `${location.origin}/overlay/${OVERLAYS[key].file}?${params}`;
+}
+
+// Pengaturan semua overlay, dikirim ke server setiap kali pengaturan disimpan.
+// Semua bagian gamer selalu ikut, supaya link-nya tetap jalan saat mode atau bagiannya diganti.
+function overlayLinks() {
+  const links = {};
+  const add = (key, item) => { links[linkId(key, item)] = overlayParams(key, item).toString(); };
+  for (const key of Object.keys(OVERLAYS)) {
+    if (key === 'soundboard') continue;
+    if (key === 'runningtext') settings.runningTexts.forEach((item) => add(key, item));
+    else add(key, key === 'gamer' ? { whole: true } : undefined);
+  }
+  for (const part of GAMER_PARTS) add('gamer', { part: part.id });
+  return links;
 }
 
 // Whether the server asks for a password, and the key OBS overlays need when it does.
@@ -728,12 +767,21 @@ function currentStudioTab() {
   return STUDIO_TABS[currentRouteName()] || 'chat';
 }
 
-// Pemutar YT Music di bawah layar hanya tampil di YT Music Studio. Halaman lain tidak menampilkannya,
-// dan pemutarnya tetap berjalan di belakang layar.
+// Pemutar YT Music siaga di bawah layar. Di YT Music Studio selalu tampil, di halaman lain selama ada lagu.
+// Mini player hanya mengubah tampilannya lewat CSS: iframe yang dipindah akan memuat ulang dan memutus lagu.
+const DOCK_MINI_KEY = 'dockMini';
+let dockHasTrack = false;
+let dockMini = readLocal(DOCK_MINI_KEY) === '1';
+
 function updateDock() {
-  const hidden = ytMode === 'extension' || !overlayKey || currentView() !== 'ytmusic';
+  const hidden = ytMode === 'extension' || !overlayKey || (currentView() !== 'ytmusic' && !dockHasTrack);
   $('dock').hidden = hidden;
+  $('dock').classList.toggle('is-mini', dockMini);
   document.body.classList.toggle('has-dock', !hidden);
+  document.body.classList.toggle('has-mini', !hidden && dockMini);
+  const label = dockMini ? 'Besarkan pemutar' : 'Kecilkan pemutar';
+  $('dockMini').title = label;
+  $('dockMini').setAttribute('aria-label', label);
 }
 
 function route() {
@@ -753,8 +801,13 @@ function route() {
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  // Di HP, menu yang aktif digeser ke tengah supaya selalu terlihat.
+  const nav = document.querySelector('.mobile-nav');
+  const active = nav?.querySelector('[aria-current="page"]');
+  if (active) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
   const label = document.querySelector(`.sidebar [data-nav="${view}"] .nav-label`);
   if (label) $('pageTitle').textContent = label.textContent;
+  placeLyricsMenu(view);
   refreshPreview();
   updateDock();
   if (view === 'soundboard') loadSoundboard().catch((err) => toast(err.message));
@@ -840,6 +893,8 @@ function renderDock({ state, lastError, needsClick, current }) {
   $('dockNow').textContent = current ? `${current.title}${current.artist ? `, ${current.artist}` : ''}` : 'Belum ada lagu';
   $('dockStatus').textContent = [lastError, `Status: ${state}`].filter(Boolean).join(' ');
   $('dockStart').hidden = !needsClick;
+  dockHasTrack = Boolean(current);
+  updateDock();
   // The thumbnail of the video that is playing, set only when it changes.
   const thumb = $('dockThumb');
   const src = current?.videoId ? `https://i.ytimg.com/vi/${current.videoId}/mqdefault.jpg` : '';
@@ -848,11 +903,29 @@ function renderDock({ state, lastError, needsClick, current }) {
     thumb.src = src;
   }
   thumb.hidden = !src;
+  dockNeedsClick = needsClick;
+  miniPlayer.update({
+    title: current?.title || '',
+    artist: current?.artist || '',
+    image: src,
+    playing: state === 'memutar' || state === 'memuat',
+    note: needsClick ? 'Klik Mulai di panel dulu' : lastError,
+  });
 }
 
 // Progress bar and time in the dock. While the bar is being dragged it isn't moved by the player.
 let dockSeeking = false;
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+// Jendela mini yang tetap tampil walau browser diminimize.
+let dockNeedsClick = false;
+const miniPlayer = createMiniPlayer({
+  clock,
+  getProgress: () => dockPlayer?.progress() ?? { current: 0, duration: 0 },
+  onControl: (action) => playerControl(action),
+  onSeek: (ratio) => dockPlayer?.seek(ratio),
+  onChange: (open) => $('dockPop').setAttribute('aria-pressed', String(open)),
+});
 
 function updateDockProgress() {
   if (!dockPlayer) return;
@@ -870,7 +943,7 @@ function renderYtMode() {
   }
   $('ytModeHint').textContent = extension
     ? 'Lagu dicari dan diputar di tab music.youtube.com yang terbuka di Chrome. Cukup isi judul dan artis, link tidak perlu.'
-    : 'Lagu diputar di player YouTube, di dock bawah panel. Audionya keluar dari browser ini. Tiap lagu di playlist perlu link YouTube.';
+    : 'Lagu diputar di player YouTube, di pemutar bawah panel, yang tetap tampil di semua halaman selama ada lagu. Audionya keluar dari browser ini. Tiap lagu di playlist perlu link YouTube.';
   $('ytExtensionSteps').hidden = !extension;
   for (const [id, order] of [['ytOrderPlaylist', 'playlist'], ['ytOrderShuffle', 'shuffle']]) {
     const on = playOrder === order;
@@ -1321,6 +1394,17 @@ function bindLibrary() {
     dockSeeking = false;
   });
   $('dockVolume').addEventListener('input', () => dockPlayer?.setVolume(Number($('dockVolume').value)));
+  $('dockPop').hidden = !miniPlayerSupported;
+  $('dockPop').addEventListener('click', () => {
+    // Klik ini sekaligus mengizinkan suara, supaya tidak perlu kembali ke panel untuk klik Mulai.
+    if (dockNeedsClick) dockPlayer?.unlock();
+    miniPlayer.toggle().catch(() => toast('Mini player tidak bisa dibuka di browser ini'));
+  });
+  $('dockMini').addEventListener('click', () => {
+    dockMini = !dockMini;
+    writeLocal(DOCK_MINI_KEY, dockMini ? '1' : '0');
+    updateDock();
+  });
   $('dockVideoToggle').addEventListener('click', () => $('dockVideo').classList.toggle('quiet'));
   for (const [id, mode] of [['ytModePlayer', 'player'], ['ytModeExtension', 'extension']]) {
     $(id).addEventListener('click', async () => {
@@ -1508,7 +1592,7 @@ function renderLinks() {
     }
 
     for (const { item, label: name } of targets) {
-      const url = overlayUrl(key, item);
+      const url = obsUrl(key, item);
 
       const card = document.createElement('div');
       card.className = 'link';
@@ -1553,7 +1637,7 @@ function renderLinks() {
           : gamerFormat(g.format);
         const hint = document.createElement('p');
         hint.className = 'hint';
-        hint.textContent = `Ukuran Browser Source: ${size.w} × ${size.h}`;
+        hint.textContent = `Ukuran Browser Source: ${size.w} × ${size.h}. Kalau angka ini berubah, sesuaikan juga di OBS.`;
         card.append(hint);
       }
       wrap.append(card);
@@ -2112,7 +2196,7 @@ function bindNpOptions() {
   renderNpOptions();
 }
 
-// ---- Lirik Spotify: jenis huruf dan warna. Perspektif memakai bindPerspective seperti overlay lain. ----
+// ---- Lirik Spotify dan YT Music: jenis huruf dan warna. Perspektif memakai bindPerspective seperti overlay lain. ----
 
 
 // Kartu template lirik. Contohnya tiga baris kecil yang meniru gaya tiap template.
@@ -2262,10 +2346,32 @@ function bindTts() {
 // The last song each source reported. The hub sends these to the panel as nowplaying messages.
 const latestTrack = { spotify: null, youtube: null };
 
-// The song the picker works on: the one playing now, in the order YT Music, Spotify.
+// The music page the lyrics menu is on now: 'spotify' or 'youtube'.
+let lyricsSource = 'spotify';
+
+// Both music pages show the same lyrics menu. It moves to the page being opened, and its link, preview,
+// and song picker then work on that page's source. The style settings are shared by both.
+function placeLyricsMenu(view) {
+  const source = { musik: 'spotify', ytmusic: 'youtube' }[view];
+  if (!source || source === lyricsSource) return;
+  lyricsSource = source;
+  const key = source === 'youtube' ? 'lyricsyt' : 'lyrics';
+  document.querySelector(`[data-lyrics-slot="${source}"]`).append($('lyricsMenu'));
+  $('lyricsTitle').textContent = OVERLAYS[key].label;
+  $('lyricsSourceName').textContent = source === 'youtube' ? 'YT Music' : 'Spotify';
+  $('lyricsLink').dataset.link = key;
+  $('lyricsFrame').dataset.frame = key;
+  // The search belongs to the other source's song, so it starts over.
+  delete $('lyricsQuery').dataset.key;
+  $('lyricsQuery').value = '';
+  $('lyricsResults').replaceChildren();
+  renderLyricsNow();
+  renderLinks();
+}
+
+// The song the picker works on: the last one reported by the source of the open page.
 function lyricsTrack() {
-  const order = [latestTrack.youtube, latestTrack.spotify];
-  return order.find((t) => t?.playing) || order.find(Boolean) || null;
+  return latestTrack[lyricsSource];
 }
 
 function renderLyricsNow() {
@@ -3575,22 +3681,7 @@ function bindGamer() {
     const button = $('gamerTestChat');
     button.disabled = true;
     try {
-      if (!settings.gamer.feedChat) {
-        settings.gamer.feedChat = true;
-        $('gamerFeedChat').checked = true;
-        saveSettings();
-        renderLinks();
-        const frame = document.querySelector('[data-frame="gamer"]');
-        await new Promise((resolve) => {
-          frame.addEventListener('load', resolve, { once: true });
-          clearTimeout(previewTimer);
-          refreshPreview();
-          setTimeout(resolve, 4000);
-        });
-        // Waktu untuk overlay tersambung ke server setelah dimuat ulang.
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        toast('Chat di killfeed dinyalakan');
-      }
+      await showGamerChat();
       await api('/api/test/chat', {});
     } catch (err) {
       toast(err.message);
@@ -4243,6 +4334,47 @@ for (const button of document.querySelectorAll('.js-reload')) {
   button.addEventListener('click', () => refreshPreview());
 }
 
+// Chat tes di killfeed hanya terlihat kalau "Tampilkan chat di killfeed" aktif, jadi dinyalakan dulu
+// dan pratinjaunya ditunggu sampai selesai dimuat.
+async function showGamerChat() {
+  if (settings.gamer.feedChat) return;
+  settings.gamer.feedChat = true;
+  $('gamerFeedChat').checked = true;
+  saveSettings();
+  renderLinks();
+  const frame = document.querySelector('[data-frame="gamer"]');
+  await new Promise((resolve) => {
+    frame.addEventListener('load', resolve, { once: true });
+    clearTimeout(previewTimer);
+    refreshPreview();
+    setTimeout(resolve, 4000);
+  });
+  // Waktu untuk overlay tersambung ke server setelah dimuat ulang.
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  toast('Chat di killfeed dinyalakan');
+}
+
+// Chat yang diketik sendiri. Namanya tetap terisi setelah dikirim, jadi beberapa chat bisa dikirim berurutan.
+for (const form of document.querySelectorAll('.chat-test')) {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const { name, text } = form.elements;
+    if (!text.value.trim()) return toast('Ketik isi chatnya dulu');
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      if (form.dataset.gamer) await showGamerChat();
+      await api('/api/test/chat', { name: name.value, text: text.value });
+      text.value = '';
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      button.disabled = false;
+      text.focus();
+    }
+  });
+}
+
 for (const button of document.querySelectorAll('[data-test]')) {
   button.addEventListener('click', () => {
     api(`/api/test/${button.dataset.test}`, {}).catch((err) => {
@@ -4405,6 +4537,8 @@ applyTheme();
 await loadSettings();
 // The overlay key has to be known before the overlay links are drawn.
 await loadSession();
+// Overlay di OBS disamakan dengan pengaturan yang tersimpan, misalnya setelah panel diperbarui.
+if (settingsLoaded) saveSettings();
 
 bindSetting('size', 'size', 'sizeOut');
 bindSetting('max', 'max', 'maxOut');

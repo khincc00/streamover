@@ -23,6 +23,7 @@
   <div id="list" class="chat"></div>
   <script type="module">
     import { connectHub } from '/shared/ws.js';
+    import { carry } from '/shared/live.js';
     import { chatRow } from '/shared/chatRow.js';
     import { DEFAULT_CHAT_TEMPLATE, isChatTemplate } from '/shared/chatTemplates.js';
     import { applyStyle, styleFromParams } from '/shared/chatStyle.js';
@@ -50,11 +51,27 @@
     // Bunyi saat ada pesan chat masuk. Mati kalau dipilih Mati di panel.
     const playSound = notifierFromParams(params, 'chat');
 
+    // Chat yang sedang tampil tetap ada saat tampilannya diganti dari panel.
+    const recent = [];
+    for (const item of carry(() => (latestOnly ? [] : recent)) || []) {
+      if (latestOnly) break;
+      recent.push(item);
+      const row = chatRow(item);
+      row.style.animation = 'none';
+      list.append(row);
+    }
+    const trim = () => {
+      while (recent.length > max) recent.shift();
+      while (list.children.length > max) list.firstElementChild.remove();
+    };
+    trim();
+
     connectHub((msg) => {
       if (msg.type !== 'chat') return;
       playSound();
 
-      const row = chatRow({ nickname: msg.user.nickname, avatar: msg.user.avatar, text: msg.text });
+      const item = { nickname: msg.user.nickname, avatar: msg.user.avatar, text: msg.text };
+      const row = chatRow(item);
       if (latestOnly) {
         // A new message replaces the old one and restarts the timer.
         list.replaceChildren(row);
@@ -62,8 +79,9 @@
         hideTimer = setTimeout(() => row.remove(), hold);
         return;
       }
+      recent.push(item);
       list.append(row);
-      while (list.children.length > max) list.firstElementChild.remove();
+      trim();
     });
   </script>
 </body>
